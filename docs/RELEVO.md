@@ -9,8 +9,13 @@
   `<mods>-type<N>`/`spell<N>`; al quitar, vuelve lo de Blizzard), comandos `/fh bind|unbind|
   list|reset|frames|probe`. Marco de prueba de M0 retirado. Gate en verde.
 
+## Resultado de la prueba (Javi, 2026-11-28)
+- **Party: funciona perfectamente.** Todas las asignaciones lanzan su hechizo sobre los marcos
+  de Blizzard, sin errores.
+- Sin probar: banda (raid) y `/fh frames` estando en grupo (no lo ejecutó en grupo).
+
 ## Falta
-1. Javi prueba en el juego: `docs/PRUEBA-M1.md`. Leer resultado con `node tools/read-probe.mjs`.
+1. Cerrar M1 del todo: probar en banda y ejecutar `/fh frames` en grupo/banda (unos 10 min de Javi).
 2. Riesgos a vigilar: nombres de marcos distintos en Forever, choque con el click-casting
    del juego (`C_ClickBindings`), "acción bloqueada" por taint.
 3. Después: M2 (ventana de opciones) o empezar a explorar §8 (qué lo hace diferente).
