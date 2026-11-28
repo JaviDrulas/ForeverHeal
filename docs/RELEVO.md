@@ -1,22 +1,19 @@
-# Relevo — ForeverHeal (2026-11-28, tras M0 en código)
+# Relevo — ForeverHeal (2026-11-28, M0 cerrado)
 
 ## Hecho
-- M0 escrito: `ForeverHeal/` (toc 16001, Core, Config, Probe, Locales es/en), enlazado al
-  juego con junction (`tools/link-addon.ps1`, ya ejecutado).
-- Marco seguro de prueba sobre `player`: clic izq. = primera cura conocida de la clase
-  (candidatos por ID en `Config.lua`), clic der. = seleccionar. Barra de vida vía StatusBar
-  dentro de pcall (roja si falla).
-- `/fh probe` + sonda automática al entrar en combate (una por sesión) → `ForeverHealDB.probes`.
-- Gate `tools/validate.ps1`: toc, BOM, `tools/lint.mjs` (luaparse: sintaxis 5.1 + globales
-  desconocidas, lista en `tools/wow-globals.txt`) y luacheck solo si existe.
-- `tools/read-probe.mjs` imprime las sondas en Markdown.
+- M0 completo y probado por Javi en el juego: el addon carga, el clic sobre el marco seguro
+  cura, la barra de vida (valor secreto) se pinta bien, sin errores Lua.
+- Resultados de la sonda en `docs/API-FOREVER.md`. Lo clave:
+  - Vida siempre secreta (incluso fuera de combate): solo pintar.
+  - Aggro (`UnitThreatSituation`) y rango de hechizo (`C_Spell.IsSpellInRange`) legibles en combate.
+  - Auras: en combate `GetAuraDataByIndex` da error por taint → M3 debe buscar otra vía.
+  - Forever usa IDs de hechizo de Classic (2050, 2054, 2061, 2060, 139).
 
-## Qué falta para cerrar M0
-1. Javi hace la prueba en el juego (pasos en `docs/API-FOREVER.md`, unos 10 min).
-2. Con `node tools/read-probe.mjs`, rellenar la tabla de resultados de `docs/API-FOREVER.md`
-   y ajustar los IDs candidatos de `Config.lua` a los que existan.
-3. Después: M1 (marcos de grupo con `SecureGroupHeaderTemplate`, click-cast configurable).
+## Siguiente: M1 (marcos de grupo, 4-6 h)
+Ver `docs/PLAN.md` §2-3: `SecureGroupHeaderTemplate` para 5, nombre + color de clase + barra,
+muerto/desconectado, click-cast configurable (botón × Mayús/Ctrl/Alt) por `/fh`, guardado.
+Separar `Display.lua` de `Frames.lua`/`ClickCast.lua`. El marco de prueba de M0 se retira.
 
 ## Notas
-- Descargar `luacheck.exe` lo bloqueó el clasificador de permisos; por eso el revisor propio.
+- Gate: `tools\validate.ps1` (revisor propio con luaparse; luacheck opcional, su descarga se bloqueó).
 - Repo sin remoto: commits locales. Falta que Javi diga si quiere remoto en GitHub.
