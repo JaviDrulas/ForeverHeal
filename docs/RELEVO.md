@@ -91,3 +91,12 @@
 - **Siguiente:** que Javi repita `/fh wheeltest` (resaltado sin aviso; luego en combate y con
   party1). Luego: plan de marcos propios (cabecera de
   grupo segura, vida, nombre, rango…) con la rueda de verdad; presentarlo antes de programar.
+
+## Tabla de rangos comprobada (2026-11-28, /fh spells, sacerdote nivel 35)
+- `ForeverHeal/Ranks.lua`: los 19 hechizos y todos sus IDs EXISTEN en el cliente (ninguno falta);
+  los conocidos cuadran con el libro. Libro leído con la API nueva (`C_SpellBook`).
+- Hechizos propios de WoW Forever que no están en la tabla (IDs altos): Destello desconcertante
+  1277455, Plan de contingencia 1277462/1277634, Palabra de las Sombras: muerte 1309595, ¡Eureka!
+  (racial). Falta saber si alguno se lanza sobre aliados (preguntado a Javi).
+- Ojo diseño: a nivel 60 la rueda de curas tendría 7 hechizos (máximo 6 direcciones) → elegir
+  cuáles entran (configurable). Siguiente: boceto de la rueda de verdad antes de programar.
