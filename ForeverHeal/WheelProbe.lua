@@ -7,6 +7,7 @@ local L = ns.L
 
 local SIZE = 260        -- la rueda es grande: el ratón tiene que estar "dentro" para medirlo
 local DEADZONE = 15     -- píxeles: soltar más cerca del centro = clic normal
+local REACH = 150       -- píxeles que crece la zona sensible del marco con la rueda abierta
 
 local header, wheel
 
@@ -22,11 +23,25 @@ local PRE_CLICK = [[
             wheel:SetPoint("CENTER", self, "BOTTOMLEFT", x * self:GetWidth(), y * self:GetHeight())
             wheel:Show()
         end
+        -- Prueba 1 (v2): el juego solo cuenta el soltar si es sobre el mismo marco. Mientras la
+        -- rueda está abierta agrandamos la zona sensible invisible del marco (no cambia cómo se
+        -- ve) y lo subimos por encima de sus vecinos, para que soltar en la rueda cuente.
+        local hit = self.SetHitRectInsets and "yes" or "no"
+        local lvl = self.SetFrameLevel and self.GetFrameLevel and "yes" or "no"
+        owner:CallMethod("Log", "can", button, hit, lvl)
+        if hit == "yes" then self:SetHitRectInsets(-REACH, -REACH, -REACH, -REACH) end
+        if lvl == "yes" then
+            self:SetAttribute("fh-level", self:GetFrameLevel())
+            self:SetFrameLevel(self:GetFrameLevel() + 50)
+        end
         return false
     end
     local wx, wy = wheel:GetMousePosition()
     local over = self:IsUnderMouse() and "over" or "outside"
     wheel:Hide()
+    if self.SetHitRectInsets then self:SetHitRectInsets(0, 0, 0, 0) end
+    local level = self:GetAttribute("fh-level")
+    if level and self.SetFrameLevel then self:SetFrameLevel(level) end
     owner:CallMethod("Log", "up", button, wx, wy, over)
     if not wx then return false end
     local dx, dy = (wx - 0.5) * wheel:GetWidth(), (wy - 0.5) * wheel:GetHeight()
@@ -86,7 +101,11 @@ local function Wrap(frame)
     frame:SetAttribute("type-fhright", "spell")
     frame:SetAttribute("spell-fhright", ns.SpellName(139) or 139)
     frame:RegisterForClicks("AnyDown", "AnyUp")
-    header:WrapScript(frame, "OnClick", (PRE_CLICK:gsub("DEADZONE", tostring(DEADZONE))))
+    header:WrapScript(frame, "OnClick", (PRE_CLICK:gsub("DEADZONE", tostring(DEADZONE)):gsub("REACH", tostring(REACH))))
+    -- Prueba 2 (v2): ¿se puede envolver OnMouseUp? Llega aunque sueltes fuera del marco.
+    local ok = pcall(header.WrapScript, header, frame, "OnMouseUp",
+        [=[ owner:CallMethod("Log", "mouseup", button, self:IsUnderMouse() and "over" or "outside") ]=])
+    ns.db.wheelProbe.mouseUpWrap = ok
 end
 
 function ns.StartWheelProbe()

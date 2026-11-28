@@ -63,7 +63,7 @@ if (fp) {
 const wp = db.ForeverHealDB?.wheelProbe;
 if (wp) {
   console.log(`\n## Sonda de la rueda (/fh wheeltest) — ${wp.started}`);
-  console.log(`Marcos envueltos: ${wp.wrapped}; ActionButtonUseKeyDown=${wp.keyDownCVar}${wp.wrapError ? `; error: ${wp.wrapError}` : ""}`);
+  console.log(`Marcos envueltos: ${wp.wrapped}; ActionButtonUseKeyDown=${wp.keyDownCVar}; OnMouseUp envolvible: ${wp.mouseUpWrap}${wp.wrapError ? `; error: ${wp.wrapError}` : ""}`);
   console.log("\n| Hora | Combate | Evento | Botón | a | b | c |\n|---|---|---|---|---|---|---|");
   for (const e of list(wp.log)) console.log(`| ${e.time} | ${e.combat} | ${e.event} | ${e.button} | ${e.a ?? ""} | ${e.b ?? ""} | ${e.c ?? ""} |`);
 }

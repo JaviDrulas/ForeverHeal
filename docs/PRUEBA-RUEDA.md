@@ -1,4 +1,7 @@
-# Prueba de la rueda (sonda) — unos 10 min
+# Prueba de la rueda (sonda v2) — unos 10 min
+
+v1 (2026-11-28): el soltar fuera del marco no llegaba. v2 agranda la zona sensible del marco
+mientras la rueda está abierta. Repite los mismos pasos.
 
 Es una rueda de prueba, fea a propósito: 4 porciones de texto. Sirve para saber si el juego nos
 deja hacer la rueda de verdad. Dura hasta el próximo `/reload`.
