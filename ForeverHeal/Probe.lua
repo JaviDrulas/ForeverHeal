@@ -185,7 +185,9 @@ function ns.RunFrameProbe()
         out.frames[#out.frames + 1] = {
             name = frame:GetName() or "?",
             unit = type(unit) == "string" and unit or tostring(unit),
-            shown = frame:IsShown() and true or false,
+            -- IsVisible y no IsShown: los marcos de banda ocultos dentro de un padre oculto
+            -- dan IsShown=true y salían en la lista como si se vieran.
+            shown = frame:IsVisible() and true or false,
             type1 = tostring(frame:GetAttribute("type1")),
             spell1 = tostring(frame:GetAttribute("spell1")),
         }
