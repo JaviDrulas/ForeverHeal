@@ -23,6 +23,9 @@ ns.Ranks = {
         { key = "abolishDis",   wheel = "cd",   ids = { 552 } },
         { key = "powerInfusion", wheel = "cd",  ids = { 10060 } },
         { key = "fearWard",     wheel = "cd",   ids = { 6346 } },
+        -- Propio de WoW Forever: CD gordo sobre un jugador (Javi). Destello desconcertante (aturdir) y
+        -- Palabra de las Sombras: muerte son contra enemigos: fuera.
+        { key = "contingency",  wheel = "cd",   ids = { 1277462, 1277634 } },
         { key = "resurrection", wheel = "cd",   ids = { 2006, 2010, 10880, 10881 } },
         { key = "fortitude",    wheel = "buff", ids = { 1243, 1244, 1245, 2791, 10937, 10938 } },
         { key = "prayerFort",   wheel = "buff", ids = { 21562, 21564 } },
