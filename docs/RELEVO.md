@@ -189,9 +189,9 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   guarda). No se cambia sola: es un ajuste del jugador.
 - Pendiente: probar en el juego el aviso y `/fh selfcast` (volver a ponerla en Alt antes, para ver el aviso).
 
-## Hecho (2026-11-29): aviso en ventanita + cura por rango en la rueda
+## Hecho (2026-11-29): aviso en ventanita; la cura por rango, probada y quitada
 - El aviso de autolanzamiento es una ventanita de Blizzard (Quitarla / Ahora no / No avisar más):
   probado por Javi, funciona.
-- La etiqueta de la rueda de curas muestra la cura media del rango ("Curar (R3) · ~318"), sacada
-  de la descripción del hechizo (`HealAmount` en `Wheel.lua`). Pendiente de probar en el juego:
-  que los números salgan bien en Curar, Destello, Renovar, Rezo de curación y el escudo.
+- La cura media por rango en la etiqueta de la rueda ("Curar (R1) · ~366") se probó y se quitó:
+  a Javi no le parece limpio. La etiqueta vuelve a ser nombre y rango.
+- Los indicadores (debuffs, rango, aggro) se quedan en los marcos de Blizzard: Javi los quiere así.

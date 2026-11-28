@@ -189,35 +189,6 @@ local function SpellIcon(id)
     return tex or "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 
--- Cuánto cura un rango, sacado de la descripción del hechizo ("Cura ... de 295 a 341 p." → 318;
--- "... 45 p. durante 15 s" → 45). Solo es un número para orientarse: nunca decide nada.
--- La descripción puede tardar en cargar: si sale vacía no se guarda y se reintenta al pasar.
-local amounts = {}
-
-local function Digits(txt)
-    return tonumber((txt:gsub("[%.,]", "")))
-end
-
-local function HealAmount(id)
-    if amounts[id] then return amounts[id] end
-    local desc
-    if C_Spell and C_Spell.GetSpellDescription then desc = C_Spell.GetSpellDescription(id)
-    elseif GetSpellDescription then desc = GetSpellDescription(id) end
-    if issecretvalue and issecretvalue(desc) then amounts[id] = false return nil end
-    if type(desc) ~= "string" or desc == "" then return nil end
-    -- Números con separador de miles (1.234 / 1,234) cuentan como uno.
-    local lo, hi = desc:match("(%d[%d%.,]*)%s+%a+%s+(%d[%d%.,]*)")
-    local amount
-    if lo and hi and Digits(lo) and Digits(hi) and Digits(hi) >= Digits(lo) then
-        amount = math.floor((Digits(lo) + Digits(hi)) / 2 + 0.5)
-    else
-        local n = desc:match("(%d[%d%.,]*)")
-        amount = n and Digits(n)
-    end
-    amounts[id] = amount or false
-    return amount
-end
-
 ---------------------------------------------------------------------------
 -- Dibujo
 ---------------------------------------------------------------------------
@@ -285,10 +256,7 @@ local function UpdateHighlight()
     deco.hl:Show()
     local r = slot.ranks[slot.single and 1 or i]
     local name = ns.SpellName(r.id) or tostring(r.id)
-    local text = slot.single and name or L.WHEEL_SLICE:format(name, r.rank)
-    local amount = deco.letter == "h" and HealAmount(r.id)
-    if amount then text = L.WHEEL_AMOUNT:format(text, amount) end
-    deco.label:SetText(text)
+    deco.label:SetText(slot.single and name or L.WHEEL_SLICE:format(name, r.rank))
 end
 
 local function OnWheelShow()
