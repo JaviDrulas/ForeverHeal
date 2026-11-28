@@ -22,7 +22,7 @@ ns.L = {
     BOUND = "%s -> %s (ID %d).",
     UNBOUND = "%s removed.",
     RESET = "Assignments restored to your class defaults.",
-    WHEEL_ON = "Wheel test v3 on %d frames (ActionButtonUseKeyDown=%s). Quick click = usual heal; nudge the mouse (or hold) before releasing = wheel stays open, then click a slice. /reload to finish.",
+    WHEEL_ON = "Wheel test v4 on %d frames (ActionButtonUseKeyDown=%s). Still click = usual heal; short flick inside the frame = that slice; leave the frame and the wheel stays open, then click a slice. /reload to finish.",
     WHEEL_SLICE = "%s (R%d)",
     WHEEL_COMBAT = "Start the wheel test out of combat.",
     WHEEL_ALREADY = "The wheel test is already on (/reload to turn it off).",

@@ -23,7 +23,7 @@ L.BAD_SPELL = "Hechizo desconocido: %s (usa el ID o el nombre exacto de un hechi
 L.BOUND = "%s -> %s (ID %d)."
 L.UNBOUND = "%s quitado."
 L.RESET = "Asignaciones restauradas a las de tu clase."
-L.WHEEL_ON = "Prueba de rueda v3 en %d marcos (ActionButtonUseKeyDown=%s). Clic rápido = cura de siempre; mueve un poco (o mantén) antes de soltar = la rueda se queda abierta y eliges porción con otro clic. /reload para terminar."
+L.WHEEL_ON = "Prueba de rueda v4 en %d marcos (ActionButtonUseKeyDown=%s). Clic quieto = cura de siempre; gesto corto dentro del marco = esa porción; si sales del marco, la rueda se queda abierta y eliges con otro clic. /reload para terminar."
 L.WHEEL_SLICE = "%s (R%d)"
 L.WHEEL_COMBAT = "Empieza la prueba de la rueda fuera de combate."
 L.WHEEL_ALREADY = "La prueba de la rueda ya está activa (/reload para quitarla)."

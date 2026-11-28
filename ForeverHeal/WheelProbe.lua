@@ -1,19 +1,18 @@
--- Sonda de la rueda v3: rueda de DOS CLICS (decisión de Javi, 2026-11-28). Solo con /fh wheeltest,
--- dura hasta /reload. Lo que responde:
---   ¿se abre la rueda en combate?, ¿la porción (botón seguro propio) lanza el rango por ID sobre la
---   unidad del marco pulsado, también en combate?, ¿se cierra sola (autoocultar) al alejar el ratón?,
---   ¿existe GetTime en el código restringido (para distinguir clic rápido de pulsación larga)?
+-- Sonda de la rueda v4: gesto corto + dos clics. Solo con /fh wheeltest, dura hasta /reload.
+-- v3 (Javi, 2026-11-28): las porciones lanzan el rango por ID sobre la unidad del marco; no hay
+-- GetTime en el código restringido; RegisterAutoHide sí. v4 añade el "mantener y soltar":
+--   - Pulsar sobre un marco de Blizzard abre la rueda donde pulsaste.
+--   - Soltar sin mover = cura de siempre.
+--   - Mover unos píxeles SIN salir del marco y soltar = la porción de esa dirección (el soltar solo
+--     llega si es encima del mismo marco, así que el gesto tiene que ser corto).
+--   - Salir del marco antes de soltar = la rueda se queda abierta; clic en la porción (como v3).
+-- Además apunta si OnEnter de las porciones llega con el botón pulsado (para resaltarlas).
 -- Todo se apunta en ForeverHealDB.wheelProbe (lo lee tools/read-probe.mjs).
---
--- Gesto: pulsar sobre un marco de Blizzard abre la rueda. Si sueltas enseguida y sin mover, se cierra
--- y lanza la cura de siempre. Si mueves un poco (o mantienes) antes de soltar, la rueda se queda
--- abierta y el segundo clic, sobre una porción, lanza ese hechizo.
 local _, ns = ...
 local L = ns.L
 
 local SIZE = 300        -- zona de la rueda; el autoocultar mira si el ratón sigue dentro de ella
-local DEADZONE = 12     -- píxeles: soltar más cerca del sitio donde pulsaste = clic normal
-local HOLD = 0.35       -- segundos: mantener más que esto sin mover también deja la rueda abierta
+local DEADZONE = 6      -- píxeles: soltar más cerca del sitio donde pulsaste = clic normal
 local AUTOHIDE = 1.5    -- segundos con el ratón fuera de la rueda para que se cierre sola
 
 -- Porciones de prueba (sacerdote): hechizo por ID, para probar rangos concretos.
@@ -27,15 +26,13 @@ local SLICES = {
 local header, wheel
 
 -- Código restringido sobre el marco de Blizzard (seguro en combate). `self` = marco de Blizzard,
--- `owner` = nuestra cabecera. Solo hay lo que deja Blizzard: nada de math ni print.
+-- `owner` = nuestra cabecera. Solo hay lo que deja Blizzard: nada de math, print ni GetTime (v3).
 local FRAME_CLICK = [[
     local wheel = owner:GetFrameRef("wheel")
     if down then
         local x, y = self:GetMousePosition()
         local unit = self:GetAttribute("unit")
-        local hasTime = GetTime and "time" or "notime"
-        local hasAuto = wheel.RegisterAutoHide and "autohide" or "noautohide"
-        owner:CallMethod("Log", "down", button, unit, hasTime, hasAuto)
+        owner:CallMethod("Log", "down", button, unit, self:GetWidth(), self:GetHeight())
         if not x or not unit then return false end
         for i = 1, NSLICES do
             owner:GetFrameRef("slice" .. i):SetAttribute("unit", unit)
@@ -43,30 +40,34 @@ local FRAME_CLICK = [[
         wheel:ClearAllPoints()
         wheel:SetPoint("CENTER", self, "BOTTOMLEFT", x * self:GetWidth(), y * self:GetHeight())
         wheel:Show()
-        if wheel.RegisterAutoHide then wheel:RegisterAutoHide(AUTOHIDE) end
-        if GetTime then owner:SetAttribute("fh-downtime", GetTime()) end
+        wheel:RegisterAutoHide(AUTOHIDE)
         return false
     end
-    -- Soltar: solo llega si sueltas encima del mismo marco (sonda v1).
+    -- Soltar: solo llega si sueltas encima del mismo marco (sonda v1). El centro de la rueda es
+    -- donde pulsaste, así que su posición dice cuánto y hacia dónde se movió el ratón.
     local wx, wy = wheel:GetMousePosition()
     if not wx or not wheel:IsShown() then return false end
     local dx, dy = (wx - 0.5) * wheel:GetWidth(), (wy - 0.5) * wheel:GetHeight()
-    local held = 0
-    local t0 = owner:GetAttribute("fh-downtime")
-    if GetTime and t0 then held = GetTime() - t0 end
-    if dx * dx + dy * dy < DEADZONE * DEADZONE and held < HOLD then
-        wheel:Hide()
-        owner:CallMethod("Log", "quick", button, held)
+    wheel:Hide()
+    if dx * dx + dy * dy < DEADZONE * DEADZONE then
+        owner:CallMethod("Log", "quick", button, dx, dy)
         return
     end
-    owner:CallMethod("Log", "stayopen", button, held, dx, dy)
-    return false
+    -- v4: gesto corto dentro del marco = esa porción, sin segundo clic (botón virtual fh<dir>).
+    local ax, ay = dx < 0 and -dx or dx, dy < 0 and -dy or dy
+    local dir
+    if ax > ay then dir = dx > 0 and "right" or "left" else dir = dy > 0 and "up" or "down" end
+    owner:CallMethod("Log", "flick", button, dir, dx, dy)
+    return "fh" .. dir
 ]]
 
 -- Código restringido sobre cada porción: apunta y, tras lanzar, cierra la rueda.
 local SLICE_PRE = [[
     owner:CallMethod("Log", "slice", button, self:GetAttribute("fh-key"), self:GetAttribute("unit"))
     return nil, "close"
+]]
+local SLICE_ENTER = [[
+    owner:CallMethod("Log", "enter", "-", self:GetAttribute("fh-key"))
 ]]
 local SLICE_POST = [[
     owner:GetFrameRef("wheel"):Hide()
@@ -119,6 +120,7 @@ local function BuildSlice(i, def)
     fs:SetText(L.WHEEL_SLICE:format(name, def.rank))
     header:SetFrameRef("slice" .. i, slice)
     header:WrapScript(slice, "OnClick", SLICE_PRE, SLICE_POST)
+    header:WrapScript(slice, "OnEnter", SLICE_ENTER)
 end
 
 local function Build()
@@ -149,9 +151,13 @@ local FRAME_CODE = FRAME_CLICK
     :gsub("NSLICES", tostring(#SLICES))
     :gsub("DEADZONE", tostring(DEADZONE))
     :gsub("AUTOHIDE", tostring(AUTOHIDE))
-    :gsub("HOLD", tostring(HOLD))
 
 local function Wrap(frame)
+    -- Botones virtuales del gesto corto: mismos hechizos que las porciones, sobre la unidad del marco.
+    for _, def in ipairs(SLICES) do
+        frame:SetAttribute("type-fh" .. def.key, "spell")
+        frame:SetAttribute("spell-fh" .. def.key, def.spell)
+    end
     frame:RegisterForClicks("AnyDown", "AnyUp")
     header:WrapScript(frame, "OnClick", FRAME_CODE)
 end
@@ -160,7 +166,7 @@ function ns.StartWheelProbe()
     if InCombatLockdown() then ns.Print(L.WHEEL_COMBAT) return end
     if header then ns.Print(L.WHEEL_ALREADY) return end
     ns.db.wheelProbe = {
-        version = 3,
+        version = 4,
         started = date("%Y-%m-%d %H:%M:%S"),
         keyDownCVar = tostring(GetCVar and GetCVar("ActionButtonUseKeyDown")),
         log = {},

@@ -60,5 +60,13 @@
   (post del WrapScript); autoocultar a 1,5 s con el ratón fuera. Apunta además si hay `GetTime`
   y `RegisterAutoHide` en el código restringido, los hechizos lanzados de verdad
   (UNIT_SPELLCAST_SUCCEEDED) y bloqueos (ADDON_ACTION_BLOCKED).
-- Siguiente: prueba de Javi (`docs/PRUEBA-RUEDA.md`), leer con `node tools/read-probe.mjs`;
+- **Resultado v3 (Javi, fuera de combate): funciona.** Cada porción lanzó su ID exacto (2050, 2052,
+  139, 17), también sobre party1; clic quieto = cura de siempre (2053, rango máx.). `GetTime` NO
+  existe en el código restringido; `RegisterAutoHide` sí. Falta probarlo en combate.
+  Javi: "funciona bastante bien", pero preferiría mantener-y-soltar.
+- **Sonda v4 escrita** (gesto corto): soltar dentro del mismo marco tras moverse >6 px = porción de
+  esa dirección por botón virtual `fh<dir>` (type/spell en el marco de Blizzard); salir del marco =
+  la rueda queda abierta (dos clics de v3). Apunta también si OnEnter de las porciones llega con el
+  botón pulsado (serviría para resaltar). Guía en `docs/PRUEBA-RUEDA.md`.
+- Siguiente: prueba de Javi de v4 (incluido combate), leer con `node tools/read-probe.mjs`;
   luego tabla de rangos del sacerdote y rueda real.
