@@ -68,5 +68,13 @@
   esa dirección por botón virtual `fh<dir>` (type/spell en el marco de Blizzard); salir del marco =
   la rueda queda abierta (dos clics de v3). Apunta también si OnEnter de las porciones llega con el
   botón pulsado (serviría para resaltar). Guía en `docs/PRUEBA-RUEDA.md`.
-- Siguiente: prueba de Javi de v4 (incluido combate), leer con `node tools/read-probe.mjs`;
-  luego tabla de rangos del sacerdote y rueda real.
+- **Resultado v4 (Javi, fuera de combate): funciona** (flick up/down/left/right lanzan 2050/2052/
+  17/139), pero sus marcos son 92x44 y cuesta no salirse; depende de cómo tenga cada uno sus marcos.
+  OnEnter de las porciones **sí llega con el botón pulsado**. Javi pregunta por marcos propios.
+- **Sonda v5 escrita**: 2 marcos propios de prueba (player, party1; 70x18, debajo del personaje).
+  El dibujo (StatusBar) va aparte del botón seguro invisible; al pulsar, el código restringido
+  centra el botón en la rueda y lo agranda a 300x300 (SetPoint/SetWidth/SetHeight) para que el
+  soltar llegue siempre; al ocultarse la rueda (WrapScript OnHide) vuelve a su sitio desde
+  atributos fh-hx/fh-hy. La porción apuntada se ilumina con un OnUpdate normal (solo pinta).
+- Siguiente: prueba de Javi de v5 (incluido combate). Si funciona: plan de marcos propios
+  (cabecera de grupo segura, vida, nombre, rango…) con la rueda de verdad; presentarlo antes.
