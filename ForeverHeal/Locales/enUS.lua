@@ -2,11 +2,24 @@
 local _, ns = ...
 
 ns.L = {
-    LOADED = "ForeverHeal loaded. Type /fh for help.",
-    HELP = "Commands: /fh probe (save which data is secret now), /fh spell (show the click spell).",
-    NO_SPELL = "No known healing spell for your class yet; left click will do nothing.",
-    SPELL_SET = "Left click on the frame casts: %s (ID %d).",
+    LOADED = "ForeverHeal loaded: click-casting on Blizzard's party/raid frames. /fh for help.",
+    HELP = {
+        "/fh list - show your click assignments",
+        "/fh bind <key> <spell> - e.g. /fh bind shift-1 Renew  (1=left, 2=right, 3=middle; alt/ctrl/shift)",
+        "/fh unbind <key> - remove an assignment (Blizzard's default click comes back)",
+        "/fh reset - restore your class defaults",
+        "/fh frames - which Blizzard frames were found (diagnostics)",
+        "/fh probe - save which game data is secret right now",
+    },
     QUEUED = "In combat: change saved, it will apply when combat ends.",
     PROBE_SAVED = "Probe '%s' saved (%d checks, %d secret, %d missing). /reload to write it to disk.",
-    PROBE_AUTO = "Combat started: taking an automatic probe in 1.5 s.",
+    NO_BINDINGS = "No assignments. /fh reset restores the defaults.",
+    BINDING_LINE = "%s -> %s (ID %d)%s",
+    NOT_KNOWN = " [not learned yet]",
+    BAD_KEY = "I don't understand the key. Examples: 1, shift-1, ctrl-2, alt-shift-3.",
+    BAD_SPELL = "Unknown spell: %s (use the spell ID or the exact name of a spell you know).",
+    BOUND = "%s -> %s (ID %d).",
+    UNBOUND = "%s removed.",
+    RESET = "Assignments restored to your class defaults.",
+    FRAMES_SUMMARY = "%d Blizzard frames registered (late-frame hook: %s; game click bindings: %s). Visible:",
 }

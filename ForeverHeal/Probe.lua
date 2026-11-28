@@ -79,7 +79,8 @@ local API_NAMES = {
     "C_UnitAuras.GetAuraDispelTypeColor", "C_UnitAuras.GetAuraDuration",
     "C_Spell.IsSpellInRange", "C_Spell.GetSpellInfo", "C_SpellBook.IsSpellKnown",
     "UnitInRange", "UnitThreatSituation", "UnitDetailedThreatSituation",
-    "C_Console.GetAllCommands", "ClickCastFrames",
+    "C_Console.GetAllCommands", "ClickCastFrames", "C_ClickBindings.GetProfileInfo",
+    "CompactUnitFrame_SetUpFrame", "hooksecurefunc",
 }
 
 local function ProbeUnit(results, unit, spellID)
@@ -129,7 +130,7 @@ function ns.RunProbe(label)
 
     -- Qué hechizos candidatos existen en Forever y cuáles conoce el personaje.
     local data = ns.ClassSpells[classToken]
-    for _, id in ipairs(data and data.clickCandidates or {}) do
+    for _, id in ipairs(data and data.probeSpells or {}) do
         snapshot.spells[#snapshot.spells + 1] = {
             id = id, name = ns.SpellName(id), known = ns.IsKnown(id),
         }
@@ -148,7 +149,7 @@ function ns.RunProbe(label)
         end
     end
 
-    local spellID = ns.clickSpellID
+    local spellID = ns.GetBindings()["1"]
     for _, unit in ipairs({ "player", "target", "party1" }) do
         if unit == "player" or UnitExists(unit) then
             ProbeUnit(results, unit, spellID)
@@ -167,4 +168,40 @@ function ns.RunProbe(label)
 
     ns.db.probes[label] = snapshot
     ns.Print(L.PROBE_SAVED, label, #results, secret, missing)
+end
+
+-- /fh frames: qué marcos de Blizzard se han encontrado y si hay click-casting del juego
+-- configurado (podría chocar con el nuestro). Se guarda en ForeverHealDB.frameProbe.
+function ns.RunFrameProbe()
+    local out = {
+        time = date("%Y-%m-%d %H:%M:%S"),
+        hooked = ns.hooked and true or false,
+        clickCastFramesAtLoad = ns.clickCastFramesAtLoad,
+        frames = {},
+    }
+    ns.RunOutOfCombat("scan", ns.ScanFrames)
+    for frame in pairs(ns.frames) do
+        local unit = frame:GetAttribute("unit")
+        out.frames[#out.frames + 1] = {
+            name = frame:GetName() or "?",
+            unit = type(unit) == "string" and unit or tostring(unit),
+            shown = frame:IsShown() and true or false,
+            type1 = tostring(frame:GetAttribute("type1")),
+            spell1 = tostring(frame:GetAttribute("spell1")),
+        }
+    end
+    table.sort(out.frames, function(a, b) return a.name < b.name end)
+
+    if C_ClickBindings and C_ClickBindings.GetProfileInfo then
+        local ok, info = pcall(C_ClickBindings.GetProfileInfo)
+        out.blizzardBindings = ok and type(info) == "table" and #info or ("error: " .. tostring(info))
+    else
+        out.blizzardBindings = "missing"
+    end
+
+    ns.db.frameProbe = out
+    ns.Print(L.FRAMES_SUMMARY, #out.frames, tostring(out.hooked), tostring(out.blizzardBindings))
+    for _, f in ipairs(out.frames) do
+        if f.shown then ns.Print("  %s (%s): %s", f.name, f.unit, f.spell1) end
+    end
 end

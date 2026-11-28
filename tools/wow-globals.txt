@@ -41,3 +41,5 @@ UnitHealth
 UnitHealthMax
 UnitName
 issecretvalue
+hooksecurefunc
+C_ClickBindings

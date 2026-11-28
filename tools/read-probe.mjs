@@ -51,3 +51,11 @@ for (const [label, p] of Object.entries(probes)) {
     console.log(`| ${c.call} | ${c.status} | ${c.err ?? rets} |`);
   }
 }
+
+const fp = db.ForeverHealDB?.frameProbe;
+if (fp) {
+  console.log(`\n## Marcos de Blizzard (/fh frames) — ${fp.time}`);
+  console.log(`Gancho marcos nuevos: ${fp.hooked}; ClickCastFrames al cargar: ${fp.clickCastFramesAtLoad}; click-casting del juego: ${fp.blizzardBindings}`);
+  console.log("\n| Marco | Unidad | Visible | type1 | spell1 |\n|---|---|---|---|---|");
+  for (const f of list(fp.frames)) console.log(`| ${f.name} | ${f.unit} | ${f.shown} | ${f.type1} | ${f.spell1} |`);
+}

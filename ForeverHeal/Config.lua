@@ -1,16 +1,27 @@
 -- Datos por clase: nada de hechizos escritos a fuego en la lógica (decisión de Javi).
--- Se guardan por ID para que funcione en cualquier idioma del cliente.
--- En M0 son "candidatos": no sabemos aún qué IDs usa Forever, así que se elige el
--- primero que el personaje conozca y la sonda apunta cuáles existen.
+-- Se guardan por ID para que funcione en cualquier idioma del cliente. Forever usa los
+-- IDs de Classic (medido en M0); por nombre se lanza el rango más alto conocido.
 local _, ns = ...
 
+-- Claves de asignación: "<modificadores>-<botón>", con modificadores en orden alt, ctrl,
+-- shift (el formato de los atributos de WoW). Botón 1 = izq., 2 = der., 3 = central.
 ns.ClassSpells = {
     PRIEST = {
-        -- IDs de Classic (con rangos) y de retail, por si Forever usa unos u otros.
-        clickCandidates = { 2050, 2054, 2061, 2060, 139 },
+        defaults = {
+            ["1"] = 2050,        -- Curación inferior
+            ["shift-1"] = 139,   -- Renovar
+            ["ctrl-1"] = 2061,   -- Destello curativo
+            ["alt-1"] = 2054,    -- Curar
+            ["shift-2"] = 2060,  -- Curación superior (si aún no se conoce, no se aplica)
+            ["ctrl-2"] = 527,    -- Disipar magia
+            ["alt-2"] = 528,     -- Curar enfermedad
+        },
+        -- Para la sonda: qué IDs existen en Forever.
+        probeSpells = { 2050, 2054, 2061, 2060, 139, 527, 528, 17 },
     },
 }
 
 ns.Defaults = {
     probes = {},
+    bindings = {}, -- [classToken] = { [clave] = spellID }; si falta la clase, se copian los defaults
 }

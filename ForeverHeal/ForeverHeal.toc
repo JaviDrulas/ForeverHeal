@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: ForeverHeal
-## Notes: Click-casting healing frames for WoW Forever.
-## Notes-esES: Marcos de curación con click-casting para WoW Forever.
-## Version: 0.0.1
+## Notes: Click-casting on Blizzard's party/raid frames for WoW Forever.
+## Notes-esES: Click-casting sobre los marcos de grupo/banda de Blizzard para WoW Forever.
+## Version: 0.1.0
 ## Author: Javi
 ## SavedVariables: ForeverHealDB
 
@@ -10,4 +10,6 @@ Locales\enUS.lua
 Locales\esES.lua
 Config.lua
 Core.lua
+Frames.lua
+ClickCast.lua
 Probe.lua

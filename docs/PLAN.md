@@ -161,6 +161,20 @@ Plan B, de menos a más trabajo:
 5. **Tecla con el ratón sobre el marco**: más adelante (M4). El MVP, solo clics + Mayús/Ctrl/Alt.
 6. **Marcos de Blizzard**: no se ocultan por defecto (vienen bien para comparar en pruebas).
 
+## 7b. Decisión de M1 (2026-11-28): sobre los marcos de Blizzard
+
+Javi prefiere aprovechar los marcos de grupo/banda de Forever (están bien hechos). M1 pasa a ser:
+**ForeverHeal pone el click-casting sobre los marcos de Blizzard** (como hace Clique), sin dibujar
+marcos propios. Por qué: Blizzard ya pinta vida, rango y altas/bajas, y sus marcos sí pueden
+leer auras en combate (la sonda M0 demostró que un addon no). Los marcos propios y las "otras
+formas de representar el grupo" (§8) quedan como capa opcional para después.
+
+- `Frames.lua`: descubre los marcos de Blizzard (party estilo banda, party clásico, banda)
+  y los que se crean más tarde; los registra para aplicar asignaciones.
+- `ClickCast.lua`: asignaciones `modificador-botón → ID de hechizo` por clase, aplicadas como
+  atributos fuera de combate; al quitar una, vuelve el comportamiento de Blizzard.
+- Riesgo a medir: choque con el click-casting propio del juego, si está configurado.
+
 ## 8. Abierto: qué lo hace diferente
 
 Sin decidir. Se explora después del MVP (M1), cuando ya haya algo que tocar. Para no cerrar

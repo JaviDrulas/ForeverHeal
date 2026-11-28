@@ -6,5 +6,5 @@ read_globals = {
     "C_Console", "C_Spell", "C_SpellBook", "C_Timer", "C_UnitAuras", "CreateFrame",
     "GetBuildInfo", "GetLocale", "InCombatLockdown", "IsPlayerSpell", "SlashCmdList",
     "UIParent", "UnitClass", "UnitExists", "UnitHealth", "UnitHealthMax", "UnitName",
-    "issecretvalue", "date",
+    "issecretvalue", "date", "hooksecurefunc", "C_ClickBindings",
 }
