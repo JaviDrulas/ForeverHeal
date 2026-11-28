@@ -226,3 +226,22 @@ Qué es viable y qué no (a confirmar con una prueba corta, ver abajo):
 Encaje en los hitos: **M1 no cambia** (clic = rango más alto). Se añade **M1b — Rueda de rangos**
 (4-6 h) justo después, empezando por una prueba de 1 h de la duda técnica. Hace falta además
 una tabla de datos "hechizo → lista de rangos (IDs)" por clase, empezando por sacerdote.
+
+## 10. Diseño de la rueda decidido (Javi, 2026-11-28)
+
+Sustituye al M2 original (marcos propios, aparcado). Concreta §9:
+
+- **Cada botón trae su cura**: se arrastra con cualquier botón/modificador asignado. Izq.+arrastre
+  → rueda de la cura del izq. (p. ej. Sanar); der.+arrastre → la del der. (p. ej. Renovar).
+- **Clic sin arrastrar** → lo de siempre (rango más alto; der. sin modificador = menú de Blizzard).
+- **Forma: anillos.** Anillo interior = rangos de la cura de ese botón, repartidos por dirección.
+  Anillo exterior = los demás hechizos asignados (a rango máximo), por si cambias de idea.
+- **Por qué anillos y no "los rangos hacia donde arrastras"**: en combate el juego solo deja
+  decidir al **soltar**, mirando dónde está el ratón; no sabe el camino. Con anillos la elección
+  depende solo del punto donde sueltas.
+- Técnica: botones de Blizzard envueltos con `WrapScript` (código restringido) en OnClick con
+  pulsar+soltar; al pulsar se abre la rueda en el cursor, al soltar se elige la porción y se lanza
+  con un botón virtual (`type-fhN`/`spell-fhN`, rango por ID).
+
+Pasos: (1) sonda `/fh wheeltest` (1 h) → (2) tabla de rangos del sacerdote (1 h) → (3) rueda
+real (2-3 h) → (4) prueba de Javi (15 min).

@@ -128,6 +128,10 @@ function commands.probe()
     ns.RunProbe(InCombatLockdown() and "manual_combat" or "manual_ooc")
 end
 
+function commands.wheeltest()
+    ns.StartWheelProbe()
+end
+
 function commands.frames()
     ns.RunFrameProbe()
 end
