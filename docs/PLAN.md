@@ -231,17 +231,25 @@ una tabla de datos "hechizo → lista de rangos (IDs)" por clase, empezando por 
 
 Sustituye al M2 original (marcos propios, aparcado). Concreta §9:
 
-- **Cada botón trae su cura**: se arrastra con cualquier botón/modificador asignado. Izq.+arrastre
-  → rueda de la cura del izq. (p. ej. Sanar); der.+arrastre → la del der. (p. ej. Renovar).
-- **Clic sin arrastrar** → lo de siempre (rango más alto; der. sin modificador = menú de Blizzard).
-- **Forma: anillos.** Anillo interior = rangos de la cura de ese botón, repartidos por dirección.
-  Anillo exterior = los demás hechizos asignados (a rango máximo), por si cambias de idea.
-- **Por qué anillos y no "los rangos hacia donde arrastras"**: en combate el juego solo deja
-  decidir al **soltar**, mirando dónde está el ratón; no sabe el camino. Con anillos la elección
-  depende solo del punto donde sueltas.
-- Técnica: botones de Blizzard envueltos con `WrapScript` (código restringido) en OnClick con
-  pulsar+soltar; al pulsar se abre la rueda en el cursor, al soltar se elige la porción y se lanza
-  con un botón virtual (`type-fhN`/`spell-fhN`, rango por ID).
+**Revisado por Javi (2026-11-28, tras las sondas v1-v5): dirección = hechizo, distancia = rango.**
+Sustituye a los anillos de la primera versión de esta sección.
 
-Pasos: (1) sonda `/fh wheeltest` (1 h) → (2) tabla de rangos del sacerdote (1 h) → (3) rueda
-real (2-3 h) → (4) prueba de Javi (15 min).
+- **Todo con el clic izquierdo; el modificador elige la rueda:** izq. = curas; Shift+izq. = CDs
+  gordos y limpiezas de debufos; Alt+izq. = bufos. El derecho queda para el menú de Blizzard.
+- **Dirección = hechizo** (máximo 6 por rueda: con más, los sectores son demasiado estrechos para
+  acertar en combate). **Distancia = rango:** salen los 3-4 rangos más altos (cuántos,
+  configurable). **Lo más cerca del centro = lo más fuerte**, lo más lejos = lo más bajo (Javi: si
+  no, casi siempre estarías estirando hasta el final). Franjas de ~40 px por rango.
+- Hechizos de un solo rango (limpiezas, casi todos los bufos): solo dirección, sin franjas.
+- **Clic quieto (sin arrastrar), configurable:** por defecto izq. = cura principal a rango máximo
+  (como ahora); Shift y Alt quietos = nada (para no gastar un CD sin querer).
+- Por qué funciona: en combate el juego solo deja decidir al **soltar**, mirando dónde está el
+  ratón (no sabe el camino); dirección y distancia salen solo de ese punto.
+- Técnica (probada en sondas v3-v5): botones envueltos con `WrapScript` (código restringido) en
+  OnClick con pulsar+soltar; al pulsar se abre la rueda en el cursor (los modificadores se leen
+  ahí con IsShiftKeyDown/IsAltKeyDown); al soltar se elige sector+franja y se lanza con un botón
+  virtual (`type-fhN`/`spell-fhN`, rango por ID). Sectores sin trigonometría (no hay `math`):
+  comparando pendientes con constantes. En marcos propios el botón invisible crece a la rueda (v5).
+
+Pasos: (1) sondas `/fh wheeltest` (hechas, v1-v5; falta combate) → (2) tabla de rangos del
+sacerdote (1 h) → (3) rueda real (2-3 h) → (4) prueba de Javi (15 min).
