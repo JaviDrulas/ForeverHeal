@@ -53,5 +53,12 @@
   si no llega el up, la rueda queda abierta hasta el clic en una porción (cerrarla en el post del
   OnClick de la porción) o un clic fuera (pensar cómo: RegisterAutoHide o fondo clicable seguro).
   Ojo: la rueda ahora mismo queda abierta si no llega el up.
-- Siguiente: sonda v3 de dos clics (comprobar que la porción lanza el rango por ID en combate),
+- **Sonda v3 escrita** (`/fh wheeltest`, WheelProbe.lua): la rueda tiene 4 porciones que son
+  botones seguros propios (SecureActionButtonTemplate, "AnyDown") con hechizo por ID (2050 R1,
+  2052 R2, 139, 17); al pulsar el marco se les pasa la unidad; soltar rápido y quieto = cura de
+  siempre; mover >12 px o mantener >0,35 s = la rueda queda abierta; clic en porción la cierra
+  (post del WrapScript); autoocultar a 1,5 s con el ratón fuera. Apunta además si hay `GetTime`
+  y `RegisterAutoHide` en el código restringido, los hechizos lanzados de verdad
+  (UNIT_SPELLCAST_SUCCEEDED) y bloqueos (ADDON_ACTION_BLOCKED).
+- Siguiente: prueba de Javi (`docs/PRUEBA-RUEDA.md`), leer con `node tools/read-probe.mjs`;
   luego tabla de rangos del sacerdote y rueda real.

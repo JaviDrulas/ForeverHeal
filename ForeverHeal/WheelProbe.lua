@@ -1,60 +1,75 @@
--- Sonda de la rueda (PLAN §10, paso 1). Solo se activa con /fh wheeltest y dura hasta /reload.
--- Responde a: ¿llega el clic al pulsar Y al soltar?, ¿llega el soltar fuera del marco?,
--- ¿el código restringido sabe dónde está el ratón?, ¿lanza un hechizo al soltar?, ¿en combate?
--- Todo lo que pasa se apunta en ForeverHealDB.wheelProbe (lo lee tools/read-probe.mjs).
+-- Sonda de la rueda v3: rueda de DOS CLICS (decisión de Javi, 2026-11-28). Solo con /fh wheeltest,
+-- dura hasta /reload. Lo que responde:
+--   ¿se abre la rueda en combate?, ¿la porción (botón seguro propio) lanza el rango por ID sobre la
+--   unidad del marco pulsado, también en combate?, ¿se cierra sola (autoocultar) al alejar el ratón?,
+--   ¿existe GetTime en el código restringido (para distinguir clic rápido de pulsación larga)?
+-- Todo se apunta en ForeverHealDB.wheelProbe (lo lee tools/read-probe.mjs).
+--
+-- Gesto: pulsar sobre un marco de Blizzard abre la rueda. Si sueltas enseguida y sin mover, se cierra
+-- y lanza la cura de siempre. Si mueves un poco (o mantienes) antes de soltar, la rueda se queda
+-- abierta y el segundo clic, sobre una porción, lanza ese hechizo.
 local _, ns = ...
 local L = ns.L
 
-local SIZE = 260        -- la rueda es grande: el ratón tiene que estar "dentro" para medirlo
-local DEADZONE = 15     -- píxeles: soltar más cerca del centro = clic normal
-local REACH = 150       -- píxeles que crece la zona sensible del marco con la rueda abierta
+local SIZE = 300        -- zona de la rueda; el autoocultar mira si el ratón sigue dentro de ella
+local DEADZONE = 12     -- píxeles: soltar más cerca del sitio donde pulsaste = clic normal
+local HOLD = 0.35       -- segundos: mantener más que esto sin mover también deja la rueda abierta
+local AUTOHIDE = 1.5    -- segundos con el ratón fuera de la rueda para que se cierre sola
+
+-- Porciones de prueba (sacerdote): hechizo por ID, para probar rangos concretos.
+local SLICES = {
+    { key = "up",    spell = 2050, rank = 1, x = 0,    y = 80 },  -- Curación inferior R1
+    { key = "down",  spell = 2052, rank = 2, x = 0,    y = -80 }, -- Curación inferior R2
+    { key = "right", spell = 139,  rank = 1, x = 100,  y = 0 },   -- Renovar R1
+    { key = "left",  spell = 17,   rank = 1, x = -100, y = 0 },   -- Palabra de poder: escudo R1
+}
 
 local header, wheel
 
--- Se ejecuta en el código restringido de Blizzard (seguro en combate). `self` es el marco de
--- Blizzard, `owner` nuestra cabecera. No hay math ni print aquí: solo lo que deja Blizzard.
-local PRE_CLICK = [[
+-- Código restringido sobre el marco de Blizzard (seguro en combate). `self` = marco de Blizzard,
+-- `owner` = nuestra cabecera. Solo hay lo que deja Blizzard: nada de math ni print.
+local FRAME_CLICK = [[
     local wheel = owner:GetFrameRef("wheel")
     if down then
         local x, y = self:GetMousePosition()
-        owner:CallMethod("Log", "down", button, x, y)
-        if x then
-            wheel:ClearAllPoints()
-            wheel:SetPoint("CENTER", self, "BOTTOMLEFT", x * self:GetWidth(), y * self:GetHeight())
-            wheel:Show()
+        local unit = self:GetAttribute("unit")
+        local hasTime = GetTime and "time" or "notime"
+        local hasAuto = wheel.RegisterAutoHide and "autohide" or "noautohide"
+        owner:CallMethod("Log", "down", button, unit, hasTime, hasAuto)
+        if not x or not unit then return false end
+        for i = 1, NSLICES do
+            owner:GetFrameRef("slice" .. i):SetAttribute("unit", unit)
         end
-        -- Prueba 1 (v2): el juego solo cuenta el soltar si es sobre el mismo marco. Mientras la
-        -- rueda está abierta agrandamos la zona sensible invisible del marco (no cambia cómo se
-        -- ve) y lo subimos por encima de sus vecinos, para que soltar en la rueda cuente.
-        local hit = self.SetHitRectInsets and "yes" or "no"
-        local lvl = self.SetFrameLevel and self.GetFrameLevel and "yes" or "no"
-        owner:CallMethod("Log", "can", button, hit, lvl)
-        if hit == "yes" then self:SetHitRectInsets(-REACH, -REACH, -REACH, -REACH) end
-        if lvl == "yes" then
-            self:SetAttribute("fh-level", self:GetFrameLevel())
-            self:SetFrameLevel(self:GetFrameLevel() + 50)
-        end
+        wheel:ClearAllPoints()
+        wheel:SetPoint("CENTER", self, "BOTTOMLEFT", x * self:GetWidth(), y * self:GetHeight())
+        wheel:Show()
+        if wheel.RegisterAutoHide then wheel:RegisterAutoHide(AUTOHIDE) end
+        if GetTime then owner:SetAttribute("fh-downtime", GetTime()) end
         return false
     end
+    -- Soltar: solo llega si sueltas encima del mismo marco (sonda v1).
     local wx, wy = wheel:GetMousePosition()
-    local over = self:IsUnderMouse() and "over" or "outside"
-    wheel:Hide()
-    if self.SetHitRectInsets then self:SetHitRectInsets(0, 0, 0, 0) end
-    local level = self:GetAttribute("fh-level")
-    if level and self.SetFrameLevel then self:SetFrameLevel(level) end
-    owner:CallMethod("Log", "up", button, wx, wy, over)
-    if not wx then return false end
+    if not wx or not wheel:IsShown() then return false end
     local dx, dy = (wx - 0.5) * wheel:GetWidth(), (wy - 0.5) * wheel:GetHeight()
-    if dx * dx + dy * dy < DEADZONE * DEADZONE then
-        owner:CallMethod("Log", "center", button)
+    local held = 0
+    local t0 = owner:GetAttribute("fh-downtime")
+    if GetTime and t0 then held = GetTime() - t0 end
+    if dx * dx + dy * dy < DEADZONE * DEADZONE and held < HOLD then
+        wheel:Hide()
+        owner:CallMethod("Log", "quick", button, held)
         return
     end
-    local ax, ay = dx < 0 and -dx or dx, dy < 0 and -dy or dy
-    local slice
-    if ax > ay then slice = dx > 0 and "right" or "left" else slice = dy > 0 and "up" or "down" end
-    owner:CallMethod("Log", "slice", button, slice)
-    if slice == "up" or slice == "right" then return "fh" .. slice end
+    owner:CallMethod("Log", "stayopen", button, held, dx, dy)
     return false
+]]
+
+-- Código restringido sobre cada porción: apunta y, tras lanzar, cierra la rueda.
+local SLICE_PRE = [[
+    owner:CallMethod("Log", "slice", button, self:GetAttribute("fh-key"), self:GetAttribute("unit"))
+    return nil, "close"
+]]
+local SLICE_POST = [[
+    owner:GetFrameRef("wheel"):Hide()
 ]]
 
 local function Log(_, event, button, a, b, c)
@@ -69,49 +84,83 @@ local function Log(_, event, button, a, b, c)
     ns.Print("rueda: %s %s %s %s %s", event, entry.button, entry.a or "", entry.b or "", entry.c or "")
 end
 
-local function Label(parent, text, x, y)
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    fs:SetPoint("CENTER", parent, "CENTER", x, y)
-    fs:SetText(text)
+-- Lo que pasa después, visto desde fuera: qué hechizo salió de verdad y si el juego bloqueó algo.
+local function OnEvent(_, event, ...)
+    if event == "UNIT_SPELLCAST_SUCCEEDED" or event == "UNIT_SPELLCAST_FAILED" then
+        local unit, _, spellID = ...
+        if unit ~= "player" then return end
+        Log(nil, event == "UNIT_SPELLCAST_SUCCEEDED" and "cast" or "castfail", "-", spellID,
+            ns.SpellName(spellID))
+    else
+        local addon, func = ...
+        Log(nil, event, "-", addon, func)
+    end
+end
+
+local function Fill(tex, r, g, b, a)
+    tex:SetAllPoints()
+    tex:SetColorTexture(r, g, b, a)
+end
+
+local function BuildSlice(i, def)
+    local name = ns.SpellName(def.spell) or tostring(def.spell)
+    local slice = CreateFrame("Button", "ForeverHealWheelSlice" .. i, wheel, "SecureActionButtonTemplate")
+    slice:SetSize(110, 34)
+    slice:SetPoint("CENTER", wheel, "CENTER", def.x, def.y)
+    slice:RegisterForClicks("AnyDown")
+    slice:SetAttribute("type", "spell")
+    slice:SetAttribute("spell", def.spell)
+    slice:SetAttribute("fh-key", def.key)
+    Fill(slice:CreateTexture(nil, "BACKGROUND"), 0.05, 0.1, 0.2, 0.85)
+    local hl = slice:CreateTexture(nil, "HIGHLIGHT")
+    Fill(hl, 0.3, 0.6, 1, 0.35)
+    local fs = slice:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("CENTER")
+    fs:SetText(L.WHEEL_SLICE:format(name, def.rank))
+    header:SetFrameRef("slice" .. i, slice)
+    header:WrapScript(slice, "OnClick", SLICE_PRE, SLICE_POST)
 end
 
 local function Build()
     header = CreateFrame("Frame", "ForeverHealWheelHeader", UIParent, "SecureHandlerBaseTemplate")
     header.Log = Log
+    -- La rueda en sí no coge el ratón: el centro queda libre para que el soltar llegue al marco.
     wheel = CreateFrame("Frame", "ForeverHealWheel", UIParent, "SecureHandlerBaseTemplate")
     wheel:SetSize(SIZE, SIZE)
     wheel:SetFrameStrata("DIALOG")
     wheel:EnableMouse(false)
-    local bg = wheel:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0.35)
-    Label(wheel, L.WHEEL_UP, 0, 90)
-    Label(wheel, L.WHEEL_RIGHT, 80, 0)
-    Label(wheel, L.WHEEL_DOWN, 0, -90)
-    Label(wheel, L.WHEEL_LEFT, -80, 0)
-    Label(wheel, "·", 0, 0)
+    local dot = wheel:CreateTexture(nil, "ARTWORK")
+    dot:SetSize(6, 6)
+    dot:SetPoint("CENTER")
+    dot:SetColorTexture(1, 1, 1, 0.8)
     wheel:Hide()
     header:SetFrameRef("wheel", wheel)
+    for i, def in ipairs(SLICES) do BuildSlice(i, def) end
+
+    local events = CreateFrame("Frame")
+    for _, e in ipairs({ "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED",
+                         "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
+        events:RegisterEvent(e)
+    end
+    events:SetScript("OnEvent", OnEvent)
 end
 
+local FRAME_CODE = FRAME_CLICK
+    :gsub("NSLICES", tostring(#SLICES))
+    :gsub("DEADZONE", tostring(DEADZONE))
+    :gsub("AUTOHIDE", tostring(AUTOHIDE))
+    :gsub("HOLD", tostring(HOLD))
+
 local function Wrap(frame)
-    -- Botones virtuales: arriba = Curación inferior rango 1 (por ID), derecha = Renovar (por nombre).
-    frame:SetAttribute("type-fhup", "spell")
-    frame:SetAttribute("spell-fhup", 2050)
-    frame:SetAttribute("type-fhright", "spell")
-    frame:SetAttribute("spell-fhright", ns.SpellName(139) or 139)
     frame:RegisterForClicks("AnyDown", "AnyUp")
-    header:WrapScript(frame, "OnClick", (PRE_CLICK:gsub("DEADZONE", tostring(DEADZONE)):gsub("REACH", tostring(REACH))))
-    -- Prueba 2 (v2): ¿se puede envolver OnMouseUp? Llega aunque sueltes fuera del marco.
-    local ok = pcall(header.WrapScript, header, frame, "OnMouseUp",
-        [=[ owner:CallMethod("Log", "mouseup", button, self:IsUnderMouse() and "over" or "outside") ]=])
-    ns.db.wheelProbe.mouseUpWrap = ok
+    header:WrapScript(frame, "OnClick", FRAME_CODE)
 end
 
 function ns.StartWheelProbe()
     if InCombatLockdown() then ns.Print(L.WHEEL_COMBAT) return end
     if header then ns.Print(L.WHEEL_ALREADY) return end
     ns.db.wheelProbe = {
+        version = 3,
         started = date("%Y-%m-%d %H:%M:%S"),
         keyDownCVar = tostring(GetCVar and GetCVar("ActionButtonUseKeyDown")),
         log = {},
