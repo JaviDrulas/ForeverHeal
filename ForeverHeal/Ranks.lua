@@ -4,11 +4,10 @@
 -- `wheel` = en qué rueda va (diseño de Javi, PLAN §10): "heal" = clic izq.; "cd" = Shift+izq.
 -- (CDs gordos y limpiezas); "buff" = Alt+izq. Solo hechizos que se lanzan sobre otro (los que son
 -- solo para ti, como Fuego interior u Oración desesperada, no pintan nada en un marco de grupo).
--- `dir` = dirección FIJA en la rueda (1 = arriba y en el sentido del reloj de 60 en 60 grados:
--- 2 arriba-der., 3 abajo-der., 4 abajo, 5 abajo-izq., 6 arriba-izq.). No se mueve al subir de nivel
--- para que la mano se la aprenda. Si dos comparten dirección, gana el primero de la lista que no
--- esté `replacedBy` (sustituido cuando conoces ese ID): así Curación inferior deja su sitio a Curar
--- al aprender Curar R2 (a nivel 60 habría 7 curas y solo caben 6).
+-- `dir` = ORDEN en la rueda (quesito, 2026-11-29): la rueda se parte en tantas porciones como
+-- habilidades conozcas de esa rueda (máx. 8), la 1 arriba y las demás en el sentido del reloj.
+-- Si dos comparten `dir`, gana el primero de la lista que no esté `replacedBy` (sustituido cuando
+-- conoces ese ID): así Curación inferior deja su sitio a Curar al aprender Curar R2.
 -- IDs de memoria (clásico 1.12); /fh spells los comprueba contra el cliente de verdad.
 local _, ns = ...
 

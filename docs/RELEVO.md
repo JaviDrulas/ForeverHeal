@@ -195,3 +195,19 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - La cura media por rango en la etiqueta de la rueda ("Curar (R1) · ~366") se probó y se quitó:
   a Javi no le parece limpio. La etiqueta vuelve a ser nombre y rango.
 - Los indicadores (debuffs, rango, aggro) se quedan en los marcos de Blizzard: Javi los quiere así.
+
+## En curso (2026-11-29): la rueda como quesito (boceto de Javi)
+- Porciones = habilidades conocidas de esa rueda (máx. 8, Javi); anillos = rangos (`wheel.bands`);
+  un solo rango = porción entera. Centro = círculo con el nombre del compañero (color de clase);
+  soltar dentro sigue siendo el clic quieto. `DEADZONE` pasa de 8 a 22 px.
+- Dibujo: imágenes en `ForeverHeal/Media` (anillos, porción entera, centro, medio plano), generadas
+  con `python tools/make-wheel-art.py`. Las porciones salen de recortar cada anillo con DOS máscaras
+  de medio plano giradas (`CreateMaskTexture` + `SetRotation`): no hace falta una imagen por número
+  de porciones. Color por rueda (curas verde, CDs naranja, bufos azul); la pieza bajo el ratón se ilumina.
+- Código seguro: la porción sale de productos vectoriales con las fronteras precalculadas como
+  atributos de la cabecera (`fh-b<n>-<i>x/y`) y `fh-ns-<letra>` = nº de porciones. Comprobado con un
+  script que coincide con el dibujo (atan2) en 14.000 puntos al azar.
+- Sin probar en el juego. Lo que más puede fallar: que las máscaras no giren (`SetRotation` en
+  máscaras) o giren al revés (porciones dibujadas en espejo respecto a lo que se lanza). Si pasa,
+  mirar `HalfMask` en `Wheel.lua`. Ficheros nuevos de imagen: hay que CERRAR el juego, no vale /reload.
+- Después: Javi decide si vamos a marcos propios redondos (ojo: en combate el addon no lee auras).

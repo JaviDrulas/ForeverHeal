@@ -1,5 +1,7 @@
 -- La rueda de verdad (PLAN §10): pulsar sobre un marco de grupo abre una rueda en el cursor; al
 -- soltar, la DIRECCIÓN elige el hechizo y la DISTANCIA el rango (lo más cerca = lo más fuerte).
+-- Se dibuja como un quesito (boceto de Javi, 2026-11-29): una porción por habilidad, un anillo por
+-- rango y el nombre del compañero en el centro.
 -- Clic izq. = curas; Shift+izq. = CDs y limpiezas; Alt+izq. = bufos. Ctrl+izq. = clic normal (M1).
 -- Soltar quieto: izq. = la asignación "1" (cura principal); Shift/Alt quietos = nada.
 --
@@ -14,13 +16,18 @@
 local _, ns = ...
 local L = ns.L
 
-local DEADZONE = 8      -- px: soltar más cerca del punto de pulsar = clic quieto
+local DEADZONE = 22     -- px: radio del círculo central (soltar dentro = clic quieto)
 local BAND = 40         -- px por franja de rango
 local MARGIN = 24       -- px tras la última franja; más lejos = cancelar
 local AUTOHIDE = 1.5    -- s con el ratón fuera de la rueda para que se cierre sola (si no llegó el soltar)
-local ICON = 28
-local TAN30 = 0.57735   -- tangente de 30 grados: frontera entre sectores (6 sectores de 60)
-local NDIR = 6
+local ICON = 24
+local MAXDIR = 8        -- habilidades como máximo por rueda (Javi: con más, porciones muy estrechas)
+-- Quesito: piezas en ForeverHeal/Media (las genera tools/make-wheel-art.py con los MISMOS
+-- DEADZONE y BAND; ART_RADIUS = DEADZONE + 5 * BAND = radio que cubre cada imagen).
+local ART_RADIUS = DEADZONE + 5 * BAND
+local GAP = 3           -- px de separación entre porciones (los anillos ya la traen en la imagen)
+local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
+local TINTS = { h = { 0.30, 0.85, 0.40 }, c = { 1.00, 0.60, 0.20 }, b = { 0.35, 0.65, 1.00 } }
 local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
 
 -- Ruedas: letra que viaja en el botón virtual (fh<letra><dir><franja>).
@@ -100,15 +107,24 @@ local CLICK = [[
         owner:CallMethod("Log", "cancel", w)
         return false
     end
-    local ax = dx < 0 and -dx or dx
+    -- Porción: n = cuántas habilidades tiene esta rueda. La porción i va de la frontera i a la i+1
+    -- en el sentido del reloj (producto vectorial; no hay atan). La 1 está centrada arriba.
+    local n = owner:GetAttribute("fh-ns-" .. w) or 0
     local s
-    if ax < dy * TAN30 then s = 1
-    elseif ax < -dy * TAN30 then s = 4
-    elseif dx > 0 then
-        if dy >= 0 then s = 2 else s = 3 end
-    else
-        if dy >= 0 then s = 6 else s = 5 end
+    if n == 1 then s = 1
+    elseif n >= 2 then
+        for i = 1, n do
+            local j = i < n and i + 1 or 1
+            local ax, ay = owner:GetAttribute("fh-b" .. n .. "-" .. i .. "x"), owner:GetAttribute("fh-b" .. n .. "-" .. i .. "y")
+            local bx, by = owner:GetAttribute("fh-b" .. n .. "-" .. j .. "x"), owner:GetAttribute("fh-b" .. n .. "-" .. j .. "y")
+            if ax * dy - ay * dx <= 0 and bx * dy - by * dx > 0 then
+                s = i
+                break
+            end
+        end
+        if not s then s = n end
     end
+    if not s then return false end
     local k
     BANDCODE
     owner:CallMethod("Log", "pick", w, s, k)
@@ -145,22 +161,30 @@ end
 ---------------------------------------------------------------------------
 -- Geometría compartida con el dibujo (misma cuenta que el código restringido)
 ---------------------------------------------------------------------------
-local function SlotOffset(s, radius)
-    local a = (s - 1) * math.pi / 3     -- 0 = arriba, sentido del reloj
+-- Ángulo (radianes, 0 = arriba, sentido del reloj) del centro de la porción s de n.
+local function SlotAngle(s, n)
+    return (s - 1) * 2 * math.pi / n
+end
+
+local function Polar(a, radius)
     return math.sin(a) * radius, math.cos(a) * radius
 end
 
+-- Frontera i de n porciones (entre la i-1 y la i), como vector unitario.
+local function Boundary(i, n)
+    local a = SlotAngle(i, n) - math.pi / n
+    return math.sin(a), math.cos(a)
+end
+
 -- Devuelve sector y franja, o "dead" (soltar quieto) / "out" (cancelar).
-local function Pick(dx, dy)
+local function Pick(dx, dy, n)
     local r2 = dx * dx + dy * dy
     if r2 < DEADZONE * DEADZONE then return "dead" end
     if r2 > outer * outer then return "out" end
-    local ax = math.abs(dx)
-    local s
-    if ax < dy * TAN30 then s = 1
-    elseif ax < -dy * TAN30 then s = 4
-    elseif dx > 0 then s = dy >= 0 and 2 or 3
-    else s = dy >= 0 and 6 or 5 end
+    if n < 1 then return "out" end
+    local a = math.atan2(dx, dy)          -- 0 = arriba, sentido del reloj
+    local step = 2 * math.pi / n
+    local s = math.floor((a + step / 2) / step) % n + 1
     local k = math.min(bands, math.floor((math.sqrt(r2) - DEADZONE) / BAND) + 1)
     return s, k
 end
@@ -170,17 +194,23 @@ end
 ---------------------------------------------------------------------------
 local function SlotsFor(wheelKey)
     local _, class = UnitClass("player")
-    local slots = {}
+    local byDir = {}
     for _, def in ipairs(ns.Ranks[class] or {}) do
-        if def.wheel == wheelKey and def.dir and not slots[def.dir]
+        if def.wheel == wheelKey and def.dir and not byDir[def.dir]
             and not (def.replacedBy and ns.IsKnown(def.replacedBy)) then
             local ranks = ns.TopKnownRanks(def, bands)
             if #ranks > 0 then
                 -- Un solo rango (o uno conocido): solo dirección, toda la porción es ese hechizo.
-                slots[def.dir] = { def = def, ranks = ranks, single = #def.ids == 1 or #ranks == 1 }
+                byDir[def.dir] = { def = def, ranks = ranks, single = #def.ids == 1 or #ranks == 1 }
             end
         end
     end
+    -- `dir` ya solo es el orden: tantas porciones como habilidades conocidas (máx. MAXDIR).
+    local dirs = {}
+    for d in pairs(byDir) do dirs[#dirs + 1] = d end
+    table.sort(dirs)
+    local slots = {}
+    for i = 1, math.min(#dirs, MAXDIR) do slots[i] = byDir[dirs[i]] end
     return slots
 end
 
@@ -195,45 +225,95 @@ end
 local function NewIcon(page)
     local f = CreateFrame("Frame", nil, page)
     f:SetSize(ICON, ICON)
-    f.bg = f:CreateTexture(nil, "BACKGROUND")
-    f.bg:SetPoint("TOPLEFT", -2, 2)
-    f.bg:SetPoint("BOTTOMRIGHT", 2, -2)
-    f.bg:SetColorTexture(0, 0, 0, 0.75)
+    f:SetFrameLevel(page:GetFrameLevel() + 2)
     f.tex = f:CreateTexture(nil, "ARTWORK")
     f.tex:SetAllPoints()
-    f.rank = f:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-    f.rank:SetPoint("BOTTOMRIGHT", 2, -2)
+    f.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     return f
 end
 
+-- Máscara de medio plano: deja ver lo que queda a la DERECHA de la recta por el centro que apunta
+-- en el ángulo `a` (radianes, desde arriba en el sentido del reloj), apartada GAP/2 hacia dentro.
+local function HalfMask(page, a)
+    local m = page:CreateMaskTexture()
+    m:SetTexture(MEDIA .. "half", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    m:SetSize(ART_RADIUS * 2 + GAP * 4, ART_RADIUS * 2 + GAP * 4)
+    local dx, dy = math.sin(a), math.cos(a)
+    m:SetPoint("CENTER", page, "CENTER", dy * GAP / 2, -dx * GAP / 2)
+    m:SetRotation(-a)       -- SetRotation gira al revés del reloj
+    return m
+end
+
+local function NewPiece(page)
+    local t = page:CreateTexture(nil, "BACKGROUND")
+    t:SetSize(ART_RADIUS * 2, ART_RADIUS * 2)
+    t:SetPoint("CENTER", page, "CENTER", 0, 0)
+    return t
+end
+
+local function Paint(piece, page, lit)
+    local c = TINTS[page.letter]
+    piece:SetVertexColor(c[1], c[2], c[3], lit and 0.75 or 0.28)
+end
+
+-- Una porción por habilidad y, dentro, un anillo por rango (el de dentro = el más fuerte). Las
+-- habilidades de un solo rango ocupan la porción entera. Fuera de combate (se llama desde Refresh).
 local function DrawPage(page, slots)
     page.slots = slots
     page.pool = page.pool or {}
+    page.pieces = page.pieces or {}
+    page.masks = page.masks or {}
     for _, icon in ipairs(page.pool) do icon:Hide() end
-    local used = 0
-    for s = 1, NDIR do
+    for _, t in ipairs(page.pieces) do
+        for _, m in ipairs(t.fhMasks or {}) do t:RemoveMaskTexture(m) end
+        t.fhMasks = nil
+        t:Hide()
+    end
+    -- Las máscaras se crean nuevas en cada redibujo (solo pasa al aprender hechizos); las viejas
+    -- se ocultan y se sueltan.
+    for _, m in ipairs(page.masks) do m:Hide() end
+    page.masks = {}
+    local n = #slots
+    local usedIcon, usedPiece = 0, 0
+    for s = 1, n do
         local slot = slots[s]
-        if slot then
-            slot.icons = {}
-            local n = slot.single and 1 or #slot.ranks
-            for k = 1, n do
-                used = used + 1
-                local icon = page.pool[used] or NewIcon(page)
-                page.pool[used] = icon
-                local radius = slot.single and (DEADZONE + bands * BAND / 2) or (DEADZONE + (k - 0.5) * BAND)
-                local x, y = SlotOffset(s, radius)
-                icon:ClearAllPoints()
-                icon:SetPoint("CENTER", page, "CENTER", x, y)
-                icon.tex:SetTexture(SpellIcon(slot.ranks[k].id))
-                icon.rank:SetText(slot.single and "" or ("R" .. slot.ranks[k].rank))
-                icon:Show()
-                slot.icons[k] = icon
-            end
+        local masks = {}
+        if n >= 2 then
+            local a1 = SlotAngle(s, n) - math.pi / n
+            local a2 = SlotAngle(s, n) + math.pi / n
+            masks = { HalfMask(page, a1), HalfMask(page, a2 + math.pi) }
+            page.masks[#page.masks + 1] = masks[1]
+            page.masks[#page.masks + 1] = masks[2]
+        end
+        slot.pieces = {}
+        slot.icons = {}
+        local count = slot.single and 1 or #slot.ranks
+        for k = 1, count do
+            usedPiece = usedPiece + 1
+            local piece = page.pieces[usedPiece] or NewPiece(page)
+            page.pieces[usedPiece] = piece
+            piece:SetTexture(MEDIA .. (slot.single and ("full" .. bands) or ("ring" .. k)))
+            for _, m in ipairs(masks) do piece:AddMaskTexture(m) end
+            piece.fhMasks = masks
+            Paint(piece, page, false)
+            piece:Show()
+            slot.pieces[k] = piece
+
+            usedIcon = usedIcon + 1
+            local icon = page.pool[usedIcon] or NewIcon(page)
+            page.pool[usedIcon] = icon
+            local radius = slot.single and (DEADZONE + bands * BAND / 2) or (DEADZONE + (k - 0.5) * BAND)
+            local x, y = Polar(SlotAngle(s, n), radius)
+            icon:ClearAllPoints()
+            icon:SetPoint("CENTER", page, "CENTER", x, y)
+            icon.tex:SetTexture(SpellIcon(slot.ranks[k].id))
+            icon:Show()
+            slot.icons[k] = icon
         end
     end
 end
 
--- Resalta lo que se lanzaría si sueltas ahora (solo pinta; quien decide es el código seguro).
+-- Ilumina la pieza que se lanzaría si sueltas ahora (solo pinta; quien decide es el código seguro).
 local function UpdateHighlight()
     local page = deco.page
     if not page then return end
@@ -241,20 +321,21 @@ local function UpdateHighlight()
     local wx, wy = wheel:GetCenter()
     if not cx or not wx then return end
     local scale = wheel:GetEffectiveScale()
-    local s, k = Pick(cx / scale - wx, cy / scale - wy)
+    local s, k = Pick(cx / scale - wx, cy / scale - wy, #page.slots)
     local slot = type(s) == "number" and page.slots[s]
+    local i = slot and (slot.single and 1 or math.min(k, #slot.ranks))
+    local lit = slot and slot.pieces[i]
+    if deco.lit ~= lit then
+        if deco.lit then Paint(deco.lit, page, false) end
+        if lit then Paint(lit, page, true) end
+        deco.lit = lit
+    end
     if not slot then
-        deco.hl:Hide()
         local quick = s == "dead" and deco.letter == "h"
-        deco.label:SetText((quick and L.WHEEL_QUICK) or (type(s) == "string" and L.WHEEL_CANCEL) or "")
+        deco.label:SetText((quick and L.WHEEL_QUICK) or (s == "out" and L.WHEEL_CANCEL) or "")
         return
     end
-    local i = slot.single and 1 or math.min(k, #slot.ranks)
-    deco.hl:ClearAllPoints()
-    deco.hl:SetPoint("TOPLEFT", slot.icons[i], "TOPLEFT", -4, 4)
-    deco.hl:SetPoint("BOTTOMRIGHT", slot.icons[i], "BOTTOMRIGHT", 4, -4)
-    deco.hl:Show()
-    local r = slot.ranks[slot.single and 1 or i]
+    local r = slot.ranks[i]
     local name = ns.SpellName(r.id) or tostring(r.id)
     deco.label:SetText(slot.single and name or L.WHEEL_SLICE:format(name, r.rank))
 end
@@ -264,7 +345,17 @@ local function OnWheelShow()
     deco.page = pages[w]
     deco.letter = w
     for letter, page in pairs(pages) do page:SetShown(letter == w) end
-    deco.hl:Hide()
+    if deco.lit and deco.page then Paint(deco.lit, deco.page, false) end
+    deco.lit = nil
+    -- Nombre del compañero en el centro (con su color de clase): la capa crecida lleva su unidad.
+    local unit
+    for _, o in ipairs(overlayList) do
+        if o:GetAttribute("fh-big") then unit = o:GetAttribute("unit") break end
+    end
+    deco.name:SetText(unit and UnitName(unit) or "")
+    local class = unit and select(2, UnitClass(unit))
+    local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if color then deco.name:SetTextColor(color.r, color.g, color.b) else deco.name:SetTextColor(1, 1, 1) end
     deco:Show()
 end
 
@@ -327,18 +418,21 @@ function ns.BuildWheel()
     deco:SetFrameStrata("DIALOG")
     deco:EnableMouse(false)
     deco:Hide()
-    local dot = deco:CreateTexture(nil, "ARTWORK")
-    dot:SetSize(6, 6)
-    dot:SetPoint("CENTER")
-    dot:SetColorTexture(1, 1, 1, 0.8)
-    deco.hl = deco:CreateTexture(nil, "BACKGROUND")
-    deco.hl:SetColorTexture(1, 0.82, 0.2, 0.9)
-    deco.hl:Hide()
+    local center = deco:CreateTexture(nil, "BORDER")
+    center:SetTexture(MEDIA .. "center")
+    center:SetSize(ART_RADIUS * 2, ART_RADIUS * 2)
+    center:SetPoint("CENTER")
+    center:SetVertexColor(0, 0, 0, 0.75)
+    deco.name = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    deco.name:SetPoint("CENTER")
+    deco.name:SetWidth(DEADZONE * 2 + 16)
+    deco.name:SetWordWrap(false)
     deco.label = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     deco.label:SetPoint("TOP", deco, "CENTER", 0, -(outer + 4))
     for _, def in ipairs(WHEELS) do
         local page = CreateFrame("Frame", nil, deco)
         page:SetAllPoints(deco)
+        page.letter = def.letter
         page:Hide()
         pages[def.letter] = page
     end
@@ -350,11 +444,17 @@ function ns.BuildWheel()
         :gsub("BANDCODE", BandCode(bands))
         :gsub("DZ2", tostring(DEADZONE * DEADZONE))
         :gsub("OUT2", tostring(outer * outer))
-        :gsub("TAN30", tostring(TAN30))
         :gsub("AUTOHIDE", tostring(AUTOHIDE))
         :gsub("TOPLEVEL", "500")
         :gsub("BIG", tostring(size * 2))
     header.clickCode = code
+    for n = 2, MAXDIR do
+        for i = 1, n do
+            local x, y = Boundary(i, n)
+            header:SetAttribute("fh-b" .. n .. "-" .. i .. "x", x)
+            header:SetAttribute("fh-b" .. n .. "-" .. i .. "y", y)
+        end
+    end
     header:WrapScript(wheel, "OnHide", HIDE)
 
     local events = CreateFrame("Frame")
@@ -373,7 +473,7 @@ local function Refresh()
     for _, def in ipairs(WHEELS) do
         local slots = SlotsFor(def.key)
         local any = false
-        for s = 1, NDIR do
+        for s = 1, MAXDIR do
             local slot = slots[s]
             if slot then any = true end
             for k = 1, bands do
@@ -389,6 +489,7 @@ local function Refresh()
             end
         end
         header:SetAttribute("fh-has-" .. def.letter, any or nil)
+        header:SetAttribute("fh-ns-" .. def.letter, #slots)
         DrawPage(pages[def.letter], slots)
     end
     for _, o in ipairs(overlayList) do ApplyVirtual(o) end
