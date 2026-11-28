@@ -25,6 +25,7 @@ L.BAD_SPELL = "Hechizo desconocido: %s (usa el ID o el nombre exacto de un hechi
 L.BOUND = "%s -> %s (ID %d)."
 L.UNBOUND = "%s quitado."
 L.RESET = "Asignaciones restauradas a las de tu clase."
+L.WHEEL_AMOUNT = "%s · ~%d"
 L.WHEEL_SLICE = "%s (R%d)"
 L.SPELLS_SAVED = "Hechizos comprobados: %d de la tabla (%d IDs no existen), %d en el libro. /reload para guardarlo en disco."
 L.FRAMES_SUMMARY = "%d marcos de Blizzard registrados (gancho para marcos nuevos: %s; click-casting del juego: %s). Visibles:"

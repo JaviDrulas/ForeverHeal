@@ -57,3 +57,4 @@ SaveBindings
 GetCurrentBindingSet
 StaticPopupDialogs
 StaticPopup_Show
+GetSpellDescription

@@ -24,6 +24,7 @@ ns.L = {
     BOUND = "%s -> %s (ID %d).",
     UNBOUND = "%s removed.",
     RESET = "Assignments restored to your class defaults.",
+    WHEEL_AMOUNT = "%s · ~%d",
     WHEEL_SLICE = "%s (R%d)",
     WHEEL_STATUS = "Wheel: %s (%d frames; %d ranks per spell; right click goes to Blizzard's frame: %s).",
     WHEEL_QUICK = "Release here: normal heal",
