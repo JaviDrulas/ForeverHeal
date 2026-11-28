@@ -15,7 +15,15 @@
 - **Banda: probada por Javi, OK.** M1 cerrado.
 
 ## Falta
-1. M1 cerrado. Javi está revisando el alcance de M2 en `docs/PLAN.md` §2.
+1. M1 cerrado. **Siguiente (decisión de Javi, 2026-11-28): el menú radial de habilidades**
+   (idea de §8): mantener/pulsar sobre un marco de Blizzard abre una rueda de hechizos y se
+   elige uno. Es lo principal del addon; M2 original (marcos propios) queda aparcado.
+   - Presentar plan antes de programar. Restricción clave: en combate solo se pueden
+     mostrar/ocultar/mover marcos seguros desde código "restringido" (SecureHandler*,
+     `WrapScript`, atributos `_onclick`/`_onstate`); la rueda tiene que ser de botones
+     seguros y la unidad tiene que pasarse en ese entorno. Hacer una sonda pequeña primero.
+   - Hechizos de la rueda: por clase, en datos (como las asignaciones de M1).
+2. Para más adelante (Javi le da vueltas): marcos propios por grupo, quizá en formato circular.
 2. Riesgos a vigilar: nombres de marcos distintos en Forever, choque con el click-casting
    del juego (`C_ClickBindings`), "acción bloqueada" por taint.
 3. Después: M2 (ventana de opciones) o empezar a explorar §8 (qué lo hace diferente).
