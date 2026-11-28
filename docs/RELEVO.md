@@ -32,3 +32,26 @@
 
 ## Notas
 - Remoto: GitHub privado JaviDrulas/ForeverHeal (push tras cada commit en verde).
+
+## Rueda: resultado de las sondas (2026-11-28 noche) y decisión
+- v1 y v2 de `/fh wheeltest` (WheelProbe.lua), probadas por Javi fuera de combate:
+  - Pulsar (OnClick con down) llega siempre; `self:GetMousePosition()` y
+    `wheel:GetMousePosition()` funcionan en el código restringido; la rueda se muestra y se coloca.
+  - Soltar (OnClick con up) **solo llega si sueltas encima del mismo marco**. Al arrastrar fuera:
+    nada. Clic quieto (pulsar+soltar en el sitio) → `return` (nil) en el up → **sí lanza** la cura
+    normal, aunque ActionButtonUseKeyDown=1.
+  - `SetHitRectInsets` **no existe** en el entorno restringido (log "can: no"); `SetFrameLevel` sí.
+  - `WrapScript(frame, "OnMouseUp")` no da error pero **nunca se dispara** en los marcos de Blizzard.
+  - Lanzar rango por ID con botón virtual (`type-fhup`/`spell-fhup`=2050) **sin probar** aún.
+- **Decisión de Javi: rueda de DOS CLICS.** Pulsar sobre el marco abre la rueda en el cursor;
+  luego clic en una porción lanza ese hechizo/rango. Clic rápido sin mover = cura de siempre.
+  (Descartado por Javi: "mantener una tecla" estilo OPie.) Sigue valiendo el diseño de anillos
+  (PLAN §10): interior = rangos de la cura de ese botón, exterior = los demás hechizos asignados.
+- Idea técnica para dos clics: al pulsar, en el código restringido, pasar la unidad a las porciones
+  (`slice:SetAttribute("unit", self:GetAttribute("unit"))`) — las porciones son botones seguros
+  SecureActionButton con ratón; al soltar en el sitio (up "center") → cerrar rueda y lanzar normal;
+  si no llega el up, la rueda queda abierta hasta el clic en una porción (cerrarla en el post del
+  OnClick de la porción) o un clic fuera (pensar cómo: RegisterAutoHide o fondo clicable seguro).
+  Ojo: la rueda ahora mismo queda abierta si no llega el up.
+- Siguiente: sonda v3 de dos clics (comprobar que la porción lanza el rango por ID en combate),
+  luego tabla de rangos del sacerdote y rueda real.
