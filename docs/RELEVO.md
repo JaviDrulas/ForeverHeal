@@ -23,6 +23,8 @@
      `WrapScript`, atributos `_onclick`/`_onstate`); la rueda tiene que ser de botones
      seguros y la unidad tiene que pasarse en ese entorno. Hacer una sonda pequeña primero.
    - Hechizos de la rueda: por clase, en datos (como las asignaciones de M1).
+   - **Diseño decidido (PLAN §10): anillos.** Sonda escrita (`/fh wheeltest`, commit c8f7002);
+     espera la prueba de Javi (`docs/PRUEBA-RUEDA.md`), resultado con `node tools/read-probe.mjs`.
 2. Para más adelante (Javi le da vueltas): marcos propios por grupo, quizá en formato circular.
 2. Riesgos a vigilar: nombres de marcos distintos en Forever, choque con el click-casting
    del juego (`C_ClickBindings`), "acción bloqueada" por taint.
