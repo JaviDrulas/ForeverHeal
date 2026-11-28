@@ -51,3 +51,7 @@ GetSpellTabInfo
 GetSpellBookItemInfo
 GetSpellBookItemName
 UnitLevel
+GetModifiedClick
+SetModifiedClick
+SaveBindings
+GetCurrentBindingSet

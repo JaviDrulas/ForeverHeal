@@ -180,3 +180,11 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   cura también le cae a él?), /reload, y leer `node tools/read-probe.mjs`: la fila "down" dice la
   unidad. Si sale `nil` o `player` → sospecha 1 (sacar la unidad de `frame.unit` / `displayedUnit`
   fuera de combate y guardarla como atributo de la capa). Si sale `party1` → sospecha 2.
+
+## Resuelto (2026-11-29): el buff a un compañero caía en Javi por la tecla de autolanzamiento
+- El registro daba `party1` al pulsar: la unidad llegaba bien. La causa era la **tecla de
+  autolanzamiento** del juego (Opciones > Combate), en Alt por defecto: con Alt pulsado el cliente
+  te lanza el hechizo a ti. Con la tecla en "Ninguna", el buff le llega al compañero (probado por Javi).
+- Arreglo elegido por Javi: aviso al entrar si está en Alt + `/fh selfcast` (la pone en Ninguna y
+  guarda). No se cambia sola: es un ajuste del jugador.
+- Pendiente: probar en el juego el aviso y `/fh selfcast` (volver a ponerla en Alt antes, para ver el aviso).

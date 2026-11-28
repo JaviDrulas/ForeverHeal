@@ -460,3 +460,32 @@ function ns.WheelCommand(arg)
     ns.Print(L.WHEEL_STATUS, ns.db.wheel.enabled and L.ON or L.OFF, #overlayList, bands or 0,
         passThrough and L.YES or L.NO)
 end
+
+---------------------------------------------------------------------------
+-- Tecla de autolanzamiento
+---------------------------------------------------------------------------
+-- El juego tiene una tecla de "autolanzamiento" (Opciones > Combate) que, si la mantienes al
+-- lanzar, te tira el hechizo a ti aunque el botón apunte a otro. Viene en Alt, y la rueda de buffs
+-- va con Alt: el buff a un compañero te caía a ti (probado 2026-11-29; en "Ninguna" va bien).
+-- No la cambiamos solos (es un ajuste del jugador): avisamos y /fh selfcast la quita.
+local function SelfCastOnAlt()
+    if not GetModifiedClick then return false end
+    local key = GetModifiedClick("SELFCAST")
+    return type(key) == "string" and key:upper():find("ALT") ~= nil
+end
+
+function ns.CheckSelfCast()
+    if ns.db.wheel.enabled and SelfCastOnAlt() then ns.Print(L.SELFCAST_WARN) end
+end
+
+-- /fh selfcast: pone la tecla de autolanzamiento en "Ninguna" y lo guarda.
+function ns.SelfCastCommand()
+    if not SetModifiedClick then return end
+    if not SelfCastOnAlt() then ns.Print(L.SELFCAST_OK) return end
+    local done = ns.RunOutOfCombat("selfcast", function()
+        SetModifiedClick("SELFCAST", "NONE")
+        if SaveBindings and GetCurrentBindingSet then SaveBindings(GetCurrentBindingSet()) end
+        ns.Print(L.SELFCAST_DONE)
+    end)
+    if not done then ns.Print(L.QUEUED) end
+end

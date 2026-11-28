@@ -13,6 +13,7 @@ L.HELP = {
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
+    "/fh selfcast - quita la tecla de autolanzamiento del juego (manda a ti los bufos de Alt)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
@@ -32,6 +33,9 @@ L.WHEEL_QUICK = "Suelta aquí: cura normal"
 L.WHEEL_CANCEL = "Suelta aquí: cancelar"
 L.WHEEL_BLOCKED = "El juego bloqueó una acción del addon (%s). Avísame: /reload y lo miro."
 L.WHEEL_DEBUG = "Depuración de la rueda en el chat: %s."
+L.SELFCAST_WARN = "Tu tecla de autolanzamiento es Alt: los bufos de la rueda con Alt te caerán a ti, no al marco que elijas. Escribe /fh selfcast para quitarla (o cámbiala en Opciones > Combate)."
+L.SELFCAST_DONE = "Tecla de autolanzamiento en Ninguna: los bufos con Alt ya van al marco que elijas."
+L.SELFCAST_OK = "Tu tecla de autolanzamiento no es Alt: no hay nada que cambiar."
 L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"
