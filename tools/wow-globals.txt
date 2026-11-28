@@ -1,0 +1,43 @@
+# Globales de Lua 5.1 y de la API de WoW que el addon puede leer (una por línea).
+# Si el revisor se queja de una función real del juego, añádela aquí.
+# --- Lua 5.1
+_G
+assert
+date
+error
+getmetatable
+ipairs
+next
+pairs
+pcall
+print
+select
+setmetatable
+string
+table
+math
+tonumber
+tostring
+type
+unpack
+xpcall
+# --- API de WoW
+C_Console
+C_Spell
+C_SpellBook
+C_Timer
+C_UnitAuras
+ClickCastFrames
+CreateFrame
+GetBuildInfo
+GetLocale
+InCombatLockdown
+IsPlayerSpell
+SlashCmdList
+UIParent
+UnitClass
+UnitExists
+UnitHealth
+UnitHealthMax
+UnitName
+issecretvalue

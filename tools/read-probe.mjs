@@ -1,0 +1,53 @@
+// Lee las sondas guardadas por /fh probe y las imprime como tabla Markdown.
+// Uso: node tools/read-probe.mjs [ruta a ForeverHeal.lua de SavedVariables]
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const luaparse = createRequire(join(here, "node", "package.json"))("luaparse");
+const file = process.argv[2] ??
+  "D:/Wow/World of Warcraft/_forever_/WTF/Account/JAVIERDRUET/SavedVariables/ForeverHeal.lua";
+
+// Convierte el constructor de tabla Lua (solo literales) a JS.
+function val(n) {
+  switch (n.type) {
+    case "StringLiteral": return n.raw.slice(1, -1).replace(/\\(.)/g, "$1");
+    case "NumericLiteral": case "BooleanLiteral": return n.value;
+    case "NilLiteral": return null;
+    case "UnaryExpression": return -val(n.argument);
+    case "TableConstructorExpression": {
+      const o = {}; let i = 1;
+      for (const f of n.fields) {
+        if (f.type === "TableValue") o[i++] = val(f.value);
+        else o[f.type === "TableKeyString" ? f.key.name : val(f.key)] = val(f.value);
+      }
+      return o;
+    }
+    default: return `<${n.type}>`;
+  }
+}
+const ast = luaparse.parse(readFileSync(file, "utf8"), { luaVersion: "5.1" });
+const db = {};
+for (const st of ast.body) if (st.type === "AssignmentStatement") db[st.variables[0].name] = val(st.init[0]);
+const probes = db.ForeverHealDB?.probes ?? {};
+const list = (o) => Object.values(o ?? {});
+
+for (const [label, p] of Object.entries(probes)) {
+  console.log(`\n## ${label} — ${p.time} — combate: ${p.inCombat}`);
+  console.log(`Cliente ${p.client?.version} (${p.client?.build}), interfaz ${p.client?.interface}, ${p.client?.locale}, clase ${p.class}`);
+  console.log(`\nAPI presente: ${Object.entries(p.api ?? {}).map(([k, t]) => `${k}=${t}`).join(", ")}`);
+  console.log(`\nHechizos: ${list(p.spells).map((s) => `${s.id} ${s.name ?? "(no existe)"}${s.known ? " ✓" : ""}`).join("; ")}`);
+  console.log(`\nCVars con "secret": ${list(p.secretCVars).join(", ") || "(ninguna)"}`);
+  console.log("\n| Llamada | Estado | Retornos |\n|---|---|---|");
+  for (const c of list(p.checks)) {
+    const rets = list(c.returns).map((r) => {
+      const base = r.secret ? `🔒${r.type}` : `${r.type}${r.value !== undefined ? `=${r.value}` : ""}`;
+      if (!r.fields) return base;
+      const sec = Object.entries(r.fields).filter(([, f]) => f.secret).map(([k]) => k);
+      return `${base} {secretos: ${sec.join(",") || "ninguno"}}`;
+    }).join(", ");
+    console.log(`| ${c.call} | ${c.status} | ${c.err ?? rets} |`);
+  }
+}

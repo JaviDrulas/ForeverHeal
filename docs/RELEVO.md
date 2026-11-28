@@ -1,34 +1,22 @@
-# Relevo — ForeverHeal (2026-11-28)
+# Relevo — ForeverHeal (2026-11-28, tras M0 en código)
 
 ## Hecho
-- `docs/PLAN.md`: viabilidad (sí se puede), hitos M0–M4, estructura, pruebas, riesgos,
-  prohibiciones y decisiones de Javi (§7). Léelo entero antes de empezar.
-- Aún no hay ni una línea de código del addon.
+- M0 escrito: `ForeverHeal/` (toc 16001, Core, Config, Probe, Locales es/en), enlazado al
+  juego con junction (`tools/link-addon.ps1`, ya ejecutado).
+- Marco seguro de prueba sobre `player`: clic izq. = primera cura conocida de la clase
+  (candidatos por ID en `Config.lua`), clic der. = seleccionar. Barra de vida vía StatusBar
+  dentro de pcall (roja si falla).
+- `/fh probe` + sonda automática al entrar en combate (una por sesión) → `ForeverHealDB.probes`.
+- Gate `tools/validate.ps1`: toc, BOM, `tools/lint.mjs` (luaparse: sintaxis 5.1 + globales
+  desconocidas, lista en `tools/wow-globals.txt`) y luacheck solo si existe.
+- `tools/read-probe.mjs` imprime las sondas en Markdown.
 
-## Qué toca ahora: hito M0 (sonda), 1-2 h
-1. Crear `ForeverHeal/ForeverHeal.toc` (Interface `16001`) y un `Core.lua` mínimo.
-2. Un marco seguro (`SecureUnitButtonTemplate`) sobre `player` que lance una cura de
-   sacerdote al clic. Confirmar el ID/nombre del hechizo en el cliente, no suponerlo.
-3. Sonda: comando `/fh probe` que, dentro y fuera de combate, pruebe con `issecretvalue`
-   qué devuelven `UnitHealth`, `UnitHealthMax`, `UnitHealthPercent`, auras
-   (`C_UnitAuras`), `UnitThreatSituation`, `UnitInRange`, `C_Spell.IsSpellInRange`,
-   `UnitGetIncomingHeals`, y lo guarde en SavedVariables para leerlo desde el repo.
-4. `tools/link-addon.ps1`: junction desde
-   `D:\Wow\World of Warcraft\_forever_\Interface\AddOns\ForeverHeal` a la carpeta
-   `ForeverHeal\` del repo (la ruta existe y está confirmada por Javi).
-5. `tools/validate.ps1` con luacheck (`.exe` suelto para Windows) como gate.
-6. Javi prueba en el juego (`/reload`, `/console scriptErrors 1`, `/fh probe` solo y en
-   combate) y con el resultado se rellena `docs/API-FOREVER.md`.
+## Qué falta para cerrar M0
+1. Javi hace la prueba en el juego (pasos en `docs/API-FOREVER.md`, unos 10 min).
+2. Con `node tools/read-probe.mjs`, rellenar la tabla de resultados de `docs/API-FOREVER.md`
+   y ajustar los IDs candidatos de `Config.lua` a los que existan.
+3. Después: M1 (marcos de grupo con `SecureGroupHeaderTemplate`, click-cast configurable).
 
-## Decisiones vigentes
-- Sin librerías en el MVP; Lua puro.
-- Clase inicial: sacerdote; asignaciones por clase en datos, no a fuego.
-- MVP solo clics + modificadores; tecla sobre el marco en M4.
-- No ocultar los marcos de Blizzard.
-- Textos visibles en es + en desde el primer día.
-- El "qué lo hace diferente" (§8 del plan) sigue abierto; no decidirlo en M0.
-
-## Estado de la máquina
-- Repo local sin remoto: commits locales, sin push. Preguntar a Javi si quiere crear el remoto.
-- Nada instalado todavía (ni luacheck ni el junction).
-- La parte de prueba dentro del juego solo puede hacerla Javi: dejarle los pasos exactos.
+## Notas
+- Descargar `luacheck.exe` lo bloqueó el clasificador de permisos; por eso el revisor propio.
+- Repo sin remoto: commits locales. Falta que Javi diga si quiere remoto en GitHub.
