@@ -76,5 +76,14 @@
   centra el botón en la rueda y lo agranda a 300x300 (SetPoint/SetWidth/SetHeight) para que el
   soltar llegue siempre; al ocultarse la rueda (WrapScript OnHide) vuelve a su sitio desde
   atributos fh-hx/fh-hy. La porción apuntada se ilumina con un OnUpdate normal (solo pinta).
-- Siguiente: prueba de Javi de v5 (incluido combate). Si funciona: plan de marcos propios
-  (cabecera de grupo segura, vida, nombre, rango…) con la rueda de verdad; presentarlo antes.
+- **Resultado v5 (Javi, 2026-11-28, fuera de combate): EL GESTO FUNCIONA con marcos propios.**
+  Arrastres largos (hasta 135 px) sobre una barrita de 70x18 lanzan la porción correcta (2050,
+  2052, 17, 139); clic quieto = rango alto (2053). El botón invisible vuelve a su sitio.
+  **PERO salió un aviso de errores Lua del juego que ofrecía desactivar el addon.** Sin texto aún:
+  no hay BugSack ni log con el error. El registro acaba en un `owndown` sin soltar (22:51:04):
+  sospecha = soltar fuera de la rueda / autoocultar → OnHide restaurando el botón, o el OnUpdate
+  (código normal) tocando texturas de la rueda protegida, o UpdateBar con vida secreta.
+  Combate y party1 siguen sin probar.
+- **Siguiente:** pedir a Javi el texto exacto del aviso (o captura; si no sale, que active
+  `/console scriptErrors 1` y lo repita) y arreglarlo. Luego: plan de marcos propios (cabecera de
+  grupo segura, vida, nombre, rango…) con la rueda de verdad; presentarlo antes de programar.
