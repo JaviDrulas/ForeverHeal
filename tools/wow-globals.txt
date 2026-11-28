@@ -44,3 +44,4 @@ issecretvalue
 hooksecurefunc
 C_ClickBindings
 GetCVar
+GetCursorPosition

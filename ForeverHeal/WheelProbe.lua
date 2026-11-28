@@ -193,10 +193,15 @@ local function Fill(tex, r, g, b, a)
 end
 
 -- Dirección (up/down/left/right) del ratón respecto al centro de la rueda, o nil si está cerca.
+-- Ojo: GetMousePosition solo existe en el código restringido (en código normal es nil y petaba en
+-- cada fotograma, error de la v5); aquí se usa el cursor en píxeles de pantalla pasado a la escala
+-- de la rueda, contra su centro.
 local function PointedSlice()
-    local wx, wy = wheel:GetMousePosition()
-    if not wx then return nil end
-    local dx, dy = (wx - 0.5) * SIZE, (wy - 0.5) * SIZE
+    local cx, cy = GetCursorPosition()
+    local wx, wy = wheel:GetCenter()
+    if not cx or not wx then return nil end
+    local scale = wheel:GetEffectiveScale()
+    local dx, dy = cx / scale - wx, cy / scale - wy
     if dx * dx + dy * dy < DEADZONE * DEADZONE then return nil end
     local ax, ay = dx < 0 and -dx or dx, dy < 0 and -dy or dy
     if ax > ay then return dx > 0 and "right" or "left" end

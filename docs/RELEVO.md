@@ -84,6 +84,10 @@
   sospecha = soltar fuera de la rueda / autoocultar → OnHide restaurando el botón, o el OnUpdate
   (código normal) tocando texturas de la rueda protegida, o UpdateBar con vida secreta.
   Combate y party1 siguen sin probar.
-- **Siguiente:** pedir a Javi el texto exacto del aviso (o captura; si no sale, que active
-  `/console scriptErrors 1` y lo repita) y arreglarlo. Luego: plan de marcos propios (cabecera de
+- **Error de v5 resuelto (2026-11-28):** era `WheelProbe.lua:197: attempt to call a nil value`
+  (Count 90): el OnUpdate del resaltado llamaba a `wheel:GetMousePosition()`, que solo existe en
+  el código restringido. Ahora usa `GetCursorPosition()` / escala efectiva contra
+  `wheel:GetCenter()`. Sin probar aún en el juego (que se vea el resaltado y no salga el aviso).
+- **Siguiente:** que Javi repita `/fh wheeltest` (resaltado sin aviso; luego en combate y con
+  party1). Luego: plan de marcos propios (cabecera de
   grupo segura, vida, nombre, rango…) con la rueda de verdad; presentarlo antes de programar.
