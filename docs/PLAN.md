@@ -183,3 +183,32 @@ Ideas de partida, todas compatibles con los valores secretos (ninguna decide por
 6. https://wowforeveraddons.com/articles/click-casting-wow-forever y https://wowforeveraddons.com/addons/cell
 7. https://theforeverguides.com/addons/raid-frames/ (datos de la beta, 29 oct 2026)
 8. https://warcraft.wiki.gg/wiki/Secret_Values y https://warcraft.wiki.gg/wiki/Patch_12.0.0/API_changes
+
+## 9. Dirección elegida: rueda de rangos (2026-11-28)
+
+Javi elige el **menú radial** como seña del addon, aplicado a los **rangos** (niveles de una
+misma cura, que en Forever se usan para ajustar cuánto curas y cuánto maná gastas):
+
+- **Clic normal** sobre un marco → lanza la cura asignada en su **rango más alto**.
+- **Mantener y arrastrar** → se abre una rueda con los rangos de esa cura; sueltas sobre el
+  que quieras y se lanza ese. Así el jugador no asigna rangos a combinaciones de teclas.
+- Cada porción de la rueda enseña **cuánto cura aproximadamente** ese rango.
+
+Qué es viable y qué no (a confirmar con una prueba corta, ver abajo):
+- **La rueda en combate: probablemente sí.** Hay addons que lo hacen (OPie, un menú radial
+  que funciona en combate): la porción se elige dentro del "entorno restringido" de Blizzard
+  (un trocito de código seguro que sí puede leer la posición del ratón). Tú sigues haciendo
+  una pulsación = un hechizo; el addon no decide nada.
+- **Duda técnica principal**: si al soltar el botón del ratón *fuera* del marco el juego sigue
+  contando el clic. Si no, hay truco (agrandar la zona sensible invisible del marco mientras
+  la rueda está abierta) o se pasa a "mantener una tecla" como OPie.
+- **Cuánto cura cada rango: sí**, como número (sale de la descripción del hechizo).
+- **Cuánto le cura "a esa persona"**: no se puede calcular si un rango cubre la vida que le
+  falta (la vida es un valor secreto). Sí se puede **dibujar**: un tramo sobre su barra de vida
+  con el tamaño de la cura respecto a su vida máxima (la vida máxima de jugadores, según la
+  documentación, no es secreta; comprobarlo con la sonda de M0).
+- **Prohibido**: que el addon elija o preseleccione el rango "adecuado". Siempre elige el jugador.
+
+Encaje en los hitos: **M1 no cambia** (clic = rango más alto). Se añade **M1b — Rueda de rangos**
+(4-6 h) justo después, empezando por una prueba de 1 h de la duda técnica. Hace falta además
+una tabla de datos "hechizo → lista de rangos (IDs)" por clase, empezando por sacerdote.
