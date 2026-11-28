@@ -164,3 +164,19 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   chat (o `node tools/read-probe.mjs` tras /reload) se ve dónde se corta: si sale "pick" pero no
   "cast", el problema está en el lanzar (plantilla/atributos/unidad); si no sale "down", la capa no
   recibe el clic. Luego seguir `docs/PRUEBA-RUEDA.md`.
+
+## Relevo (2026-11-29): la rueda YA lanza; falla el buff a un compañero
+- Javi: con `ac714d0` funciona "perfectamente". El registro lo confirma: antes de las 23:53 había
+  "pick" sin "cast" (plantilla vieja, solo lanzaba al pulsar); tras el /reload, cada pick lanza. No
+  estaba "pillado": era el fallo de plantilla y el arreglo lo resolvió.
+- **Fallo nuevo:** Alt (rueda de buffs) sobre el marco de un compañero le lanza el buff a Javi.
+  En el registro todas las pruebas son sobre su propio marco ("down b player"), así que aún no se
+  ve qué unidad lleva la capa al pulsar sobre el compañero.
+- Sospechas, por orden: (1) el marco de grupo de Blizzard no tiene el atributo `unit` cuando lo
+  copiamos (`host:GetAttribute("unit")`, línea ~44 de `Wheel.lua`) → la capa va sin unidad y el
+  autolanzar sobre ti mismo lo manda a Javi; (2) `CastSpellByID(id, unit)` del cliente ignora la
+  unidad (probar a pasar `*unit-fh...` explícito, o el hechizo por nombre con rango).
+- **Siguiente:** que Javi pruebe con `/fh wheel debug` un buff y una cura sobre un compañero (¿la
+  cura también le cae a él?), /reload, y leer `node tools/read-probe.mjs`: la fila "down" dice la
+  unidad. Si sale `nil` o `player` → sospecha 1 (sacar la unidad de `frame.unit` / `displayedUnit`
+  fuera de combate y guardarla como atributo de la capa). Si sale `party1` → sospecha 2.
