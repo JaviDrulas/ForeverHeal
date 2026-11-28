@@ -149,19 +149,29 @@ Plan B, de menos a más trabajo:
 3. **ForeverHeal reducido**: no dibujar marcos propios; solo un configurador de click-casting
    sobre los marcos de Blizzard.
 
-## 7. Dudas para Javi (con recomendación)
+## 7. Decisiones de Javi (2026-11-28)
 
-1. **¿Para qué, si HealBot ya funciona allí?** Recomendación: seguir, pero como addon pequeño y
-   a tu gusto (y para aprender); no intentar igualar a HealBot.
-2. **¿Con qué clase(s) curas?** Define las asignaciones por defecto y qué debuffs puedes disipar.
-   Recomendación: empezar con una sola clase, la tuya.
-3. **¿Uso personal o publicarlo?** Recomendación: personal hasta M3; decidir publicar en M4.
-4. **¿Tienes Forever instalado y en qué ruta?** Sin eso no se puede pasar de M0. Hace falta la
-   ruta de la carpeta `_forever_`.
-5. **¿Tecla sobre el marco en el MVP o después?** Recomendación: después (M4); el MVP solo con
-   clics de ratón + modificadores, que es lo más seguro de hacer bien.
-6. **¿Ocultar los marcos de grupo de Blizzard?** Recomendación: no tocarlos al principio;
-   opción para ocultarlos en M2.
+1. **Para qué**: para aprender y para darle una vuelta al género: los addons de curación son
+   todos casi iguales. Se busca **un sistema u opción diferente al típico HealBot**; aún no
+   está claro cuál (ver §8).
+2. **Clases**: se empieza con **sacerdote (priest)**; el objetivo es soportar todas. Por eso
+   nada de hechizos escritos a fuego en el código: las asignaciones por clase van en datos.
+3. **Publicar**: uso personal hasta M3; se decide en M4.
+4. **Ruta del juego**: `D:\Wow\World of Warcraft\_forever_` (addons en `Interface\AddOns`).
+5. **Tecla con el ratón sobre el marco**: más adelante (M4). El MVP, solo clics + Mayús/Ctrl/Alt.
+6. **Marcos de Blizzard**: no se ocultan por defecto (vienen bien para comparar en pruebas).
+
+## 8. Abierto: qué lo hace diferente
+
+Sin decidir. Se explora después del MVP (M1), cuando ya haya algo que tocar. Para no cerrar
+puertas, `Display.lua` (cómo se pinta) va separado de `Frames.lua`/`ClickCast.lua` (cómo se
+lanza), de modo que cambiar el aspecto o la disposición no toque la parte segura.
+
+Ideas de partida, todas compatibles con los valores secretos (ninguna decide por ti):
+- **Menú radial**: mantener clic sobre un marco abre una rueda de hechizos, en vez de memorizar combinaciones Mayús/Ctrl/Alt.
+- **Hechizo primero**: eliges la cura con una tecla y los marcos cambian para enseñar solo lo relevante para esa cura (quién está en rango, quién ya tiene ese HoT).
+- **Disposición por papel**: tanques grandes y fijos, el resto pequeño, en vez de la rejilla uniforme de siempre.
+- **Marcos junto al personaje**: un arco cerca del centro de la pantalla para no apartar la vista del combate.
 
 ## Fuentes
 
