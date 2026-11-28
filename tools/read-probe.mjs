@@ -67,3 +67,15 @@ if (wp) {
   console.log("\n| Hora | Combate | Evento | Botón | a | b | c |\n|---|---|---|---|---|---|---|");
   for (const e of list(wp.log)) console.log(`| ${e.time} | ${e.combat} | ${e.event} | ${e.button} | ${e.a ?? ""} | ${e.b ?? ""} | ${e.c ?? ""} |`);
 }
+
+const sp = db.ForeverHealDB?.spellProbe;
+if (sp) {
+  console.log(`\n## Hechizos (/fh spells) — ${sp.time} — ${sp.class} nivel ${sp.level}`);
+  console.log("\n| Hechizo | Rueda | Rangos (ID nombre subtexto, ✓ = conocido) |\n|---|---|---|");
+  for (const r of list(sp.table)) {
+    const ranks = list(r.ranks).map((k) => `${k.id} ${k.name ?? "❌NO EXISTE"}${k.sub ? ` (${k.sub})` : ""}${k.known ? " ✓" : ""}`);
+    console.log(`| ${r.key} | ${r.wheel} | ${ranks.join("; ")} |`);
+  }
+  console.log(`\nLibro de hechizos (API: ${sp.bookApi}${sp.bookError ? `; error: ${sp.bookError}` : ""}):`);
+  for (const b of list(sp.book)) console.log(`- [${b.tab}] ${b.id} ${b.name}${b.sub ? ` (${b.sub})` : ""}`);
+}

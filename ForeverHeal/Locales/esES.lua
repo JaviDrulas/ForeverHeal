@@ -12,6 +12,7 @@ L.HELP = {
     "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
     "/fh wheeltest - prueba de la rueda sobre los marcos (hasta /reload)",
+    "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
@@ -25,6 +26,7 @@ L.UNBOUND = "%s quitado."
 L.RESET = "Asignaciones restauradas a las de tu clase."
 L.WHEEL_ON = "Prueba de rueda v5 en %d marcos de Blizzard (ActionButtonUseKeyDown=%s) + 2 marcos propios de prueba debajo del personaje (player, party1). En los propios: pulsa, arrastra hacia una porción y suelta. /reload para terminar."
 L.WHEEL_SLICE = "%s (R%d)"
+L.SPELLS_SAVED = "Hechizos comprobados: %d de la tabla (%d IDs no existen), %d en el libro. /reload para guardarlo en disco."
 L.WHEEL_COMBAT = "Empieza la prueba de la rueda fuera de combate."
 L.WHEEL_ALREADY = "La prueba de la rueda ya está activa (/reload para quitarla)."
 L.FRAMES_SUMMARY = "%d marcos de Blizzard registrados (gancho para marcos nuevos: %s; click-casting del juego: %s). Visibles:"

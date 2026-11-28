@@ -132,6 +132,10 @@ function commands.wheeltest()
     ns.StartWheelProbe()
 end
 
+function commands.spells()
+    ns.RunSpellProbe()
+end
+
 function commands.frames()
     ns.RunFrameProbe()
 end

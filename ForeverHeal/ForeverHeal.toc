@@ -14,3 +14,5 @@ Frames.lua
 ClickCast.lua
 Probe.lua
 WheelProbe.lua
+Ranks.lua
+SpellProbe.lua

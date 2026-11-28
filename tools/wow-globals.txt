@@ -45,3 +45,9 @@ hooksecurefunc
 C_ClickBindings
 GetCVar
 GetCursorPosition
+Enum
+GetNumSpellTabs
+GetSpellTabInfo
+GetSpellBookItemInfo
+GetSpellBookItemName
+UnitLevel
