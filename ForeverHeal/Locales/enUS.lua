@@ -2,7 +2,7 @@
 local _, ns = ...
 
 ns.L = {
-    LOADED = "ForeverHeal loaded: click-casting on Blizzard's party/raid frames. /fh for help.",
+    LOADED = "ForeverHeal loaded: press and drag on a group frame for the wheel (Shift = cooldowns, Alt = buffs). /fh for help.",
     HELP = {
         "/fh list - show your click assignments",
         "/fh bind <key> <spell> - e.g. /fh bind shift-1 Renew  (1=left, 2=right, 3=middle; alt/ctrl/shift)",
@@ -10,7 +10,7 @@ ns.L = {
         "/fh reset - restore your class defaults",
         "/fh frames - which Blizzard frames were found (diagnostics)",
         "/fh probe - save which game data is secret right now",
-        "/fh wheeltest - wheel test on the frames (until /reload)",
+        "/fh wheel [on|off] - turn the wheel on or off (off = plain M1 click-casting)",
         "/fh spells - checks your class rank table (diagnostics)",
     },
     QUEUED = "In combat: change saved, it will apply when combat ends.",
@@ -23,10 +23,15 @@ ns.L = {
     BOUND = "%s -> %s (ID %d).",
     UNBOUND = "%s removed.",
     RESET = "Assignments restored to your class defaults.",
-    WHEEL_ON = "Wheel test v5 on %d Blizzard frames (ActionButtonUseKeyDown=%s) + 2 own test frames below your character (player, party1). On our own: press, drag towards a slice and release. /reload to finish.",
     WHEEL_SLICE = "%s (R%d)",
+    WHEEL_STATUS = "Wheel: %s (%d frames; %d ranks per spell; right click goes to Blizzard's frame: %s).",
+    WHEEL_QUICK = "Release here: normal heal",
+    WHEEL_CANCEL = "Release here: cancel",
+    WHEEL_BLOCKED = "The game blocked an addon action (%s). Please /reload and report it.",
+    ON = "on",
+    OFF = "off",
+    YES = "yes",
+    NO = "no",
     SPELLS_SAVED = "Spells checked: %d in the table (%d IDs do not exist), %d in the spellbook. /reload to save it to disk.",
-    WHEEL_COMBAT = "Start the wheel test out of combat.",
-    WHEEL_ALREADY = "The wheel test is already on (/reload to turn it off).",
     FRAMES_SUMMARY = "%d Blizzard frames registered (late-frame hook: %s; game click bindings: %s). Visible:",
 }

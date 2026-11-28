@@ -69,14 +69,16 @@ function ns.ResetBindings()
     return ns.GetBindings()
 end
 
-local function ApplyFrame(frame)
+-- Pone las asignaciones en un botón seguro. `wanted(botón)` filtra qué botones (nil = todos).
+-- Devuelve true si hace falta registrar el central o los laterales.
+local function SetBindings(frame, wanted)
     local mine = applied[frame] or {}
     for attr in pairs(mine) do frame:SetAttribute(attr, nil) end
     mine = {}
     local needsExtra = false
     for key, spellID in pairs(ns.GetBindings()) do
         local prefix, button = SplitKey(key)
-        if prefix and ns.IsKnown(spellID) then
+        if prefix and ns.IsKnown(spellID) and (not wanted or wanted(tonumber(button))) then
             -- Por nombre: lanza el rango más alto que conozcas.
             frame:SetAttribute(prefix .. "type" .. button, "spell")
             frame:SetAttribute(prefix .. "spell" .. button, ns.SpellName(spellID) or spellID)
@@ -86,6 +88,14 @@ local function ApplyFrame(frame)
         end
     end
     applied[frame] = mine
+    return needsExtra
+end
+
+local function ApplyFrame(frame)
+    local needsExtra = SetBindings(frame)
+    -- Con la rueda, el clic izq. lo recoge nuestra capa (Wheel.lua): lleva sus asignaciones.
+    local overlay = ns.OverlayOf and ns.OverlayOf(frame)
+    if overlay then SetBindings(overlay, ns.OverlayWants) end
     -- Blizzard solo escucha clic izq. (al pulsar) y der. (al soltar); el central y los
     -- laterales hay que activarlos a mano, manteniendo los dos de Blizzard tal cual.
     if needsExtra and not extraClicks[frame] then
@@ -96,6 +106,14 @@ end
 
 function ns.ApplyFrame(frame)
     ns.RunOutOfCombat(frame, function() ApplyFrame(frame) end)
+end
+
+-- Marco nuevo: capa de la rueda y asignaciones.
+function ns.SetupFrame(frame)
+    ns.RunOutOfCombat(frame, function()
+        ns.AttachWheel(frame)
+        ApplyFrame(frame)
+    end)
 end
 
 -- Devuelve false si se encoló por estar en combate.

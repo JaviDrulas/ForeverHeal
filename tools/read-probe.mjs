@@ -68,6 +68,15 @@ if (wp) {
   for (const e of list(wp.log)) console.log(`| ${e.time} | ${e.combat} | ${e.event} | ${e.button} | ${e.a ?? ""} | ${e.b ?? ""} | ${e.c ?? ""} |`);
 }
 
+const wl = db.ForeverHealDB?.wheelLog;
+if (wl) {
+  // Rueda de verdad (Wheel.lua): pick = dirección y franja elegidas (rueda h/c/b, sector 1-6, franja);
+  // quick = soltar quieto; cancel = soltar fuera; cast = hechizo que salió; ADDON_ACTION_* = bloqueos.
+  console.log(`\n## Rueda (registro, últimos ${list(wl).length} eventos)`);
+  console.log("\n| Hora | Combate | Evento | a | b | c |\n|---|---|---|---|---|---|");
+  for (const e of list(wl)) console.log(`| ${e.time} | ${e.combat} | ${e.event} | ${e.a ?? ""} | ${e.b ?? ""} | ${e.c ?? ""} |`);
+}
+
 const sp = db.ForeverHealDB?.spellProbe;
 if (sp) {
   console.log(`\n## Hechizos (/fh spells) — ${sp.time} — ${sp.class} nivel ${sp.level}`);

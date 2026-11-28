@@ -8,10 +8,10 @@ local _, ns = ...
 ns.ClassSpells = {
     PRIEST = {
         defaults = {
+            -- Izq. quieto = cura principal. Shift/Alt+izq. ya no van aquí: son las ruedas de CDs y
+            -- bufos (Wheel.lua); Ctrl+izq. sigue siendo un clic normal.
             ["1"] = 2050,        -- Curación inferior
-            ["shift-1"] = 139,   -- Renovar
             ["ctrl-1"] = 2061,   -- Destello curativo
-            ["alt-1"] = 2054,    -- Curar
             ["shift-2"] = 2060,  -- Curación superior (si aún no se conoce, no se aplica)
             ["ctrl-2"] = 527,    -- Disipar magia
             ["alt-2"] = 528,     -- Curar enfermedad
@@ -24,4 +24,5 @@ ns.ClassSpells = {
 ns.Defaults = {
     probes = {},
     bindings = {}, -- [classToken] = { [clave] = spellID }; si falta la clase, se copian los defaults
+    wheel = { enabled = true, bands = 3 }, -- bands = cuántos rangos salen por hechizo (1-5, /reload)
 }

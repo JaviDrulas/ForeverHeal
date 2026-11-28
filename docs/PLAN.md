@@ -251,5 +251,6 @@ Sustituye a los anillos de la primera versión de esta sección.
   virtual (`type-fhN`/`spell-fhN`, rango por ID). Sectores sin trigonometría (no hay `math`):
   comparando pendientes con constantes. En marcos propios el botón invisible crece a la rueda (v5).
 
-Pasos: (1) sondas `/fh wheeltest` (hechas, v1-v5; falta combate) → (2) tabla de rangos del
-sacerdote (1 h) → (3) rueda real (2-3 h) → (4) prueba de Javi (15 min).
+Pasos: (1) sondas `/fh wheeltest` (hechas, v1-v5) → (2) tabla de rangos del
+sacerdote (hecho) → (3) rueda real (escrita: `Wheel.lua`, capa invisible sobre cada marco de
+Blizzard que crece al pulsar) → (4) prueba de Javi (15 min, `docs/PRUEBA-RUEDA.md`).

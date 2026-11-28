@@ -125,3 +125,28 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   rehacerlos en SPELLS_CHANGED fuera de combate (cola RunOutOfCombat).
 - Reutilizar lo probado en WheelProbe.lua v5 (botón invisible que crece en marcos propios,
   OnHide restaura, resaltado con GetCursorPosition). Presentar el plan de código antes de programar.
+
+## Rueda de verdad escrita (2026-11-28, noche) — espera la prueba de Javi
+- `ForeverHeal/Wheel.lua`: sustituye a la sonda (`WheelProbe.lua` y `/fh wheeltest` retirados; están
+  en el historial de git). Guía de prueba: `docs/PRUEBA-RUEDA.md`. Interruptor: `/fh wheel on|off`.
+- **Decisión técnica: capa invisible sobre cada marco de Blizzard** (botón seguro hijo del marco,
+  mismo tamaño, `ForeverHealCatcherN`). Por qué: el soltar solo llega al mismo botón donde pulsaste y
+  los marcos de Blizzard son pequeños (92x44); la capa crece a 2x la rueda al pulsar (como v5) y
+  vuelve a cubrir su marco en el OnHide de la rueda. Unidad: `useparent-unit` + copia de
+  `unit` del marco al pulsar. Clic der./central/laterales: `SetPassThroughButtons` (si el cliente no
+  lo tiene, la capa hace de todo y el der. es `togglemenu`); ratón: `SetPropagateMouseMotion`.
+- Al soltar: sector (6, pendientes con tan30) + franja (r² contra umbrales; 8 px zona muerta, 40 px
+  por franja, cancelar a +24 px de la última) → botón virtual `fh<h|c|b><dir><franja>` con
+  `*type`/`*spell` por ID (con `*` para que valga con Shift/Alt aún pulsados).
+- Rueda segura invisible (`ForeverHealWheel`) + dibujo en marcos normales anclados a ella (iconos con
+  "R<n>", resaltado amarillo, texto con el hechizo apuntado).
+- Asignaciones de M1 con el botón izq. pasan también a la capa (ClickCast `SetBindings`). Defaults:
+  fuera `shift-1`/`alt-1` (ahora son ruedas); en partidas ya guardadas siguen pero no hacen nada.
+- Datos: `dir` fijo por hechizo y `replacedBy` en `Ranks.lua`. Franjas = `ns.db.wheel.bands` (3).
+- Registro para probar: `ForeverHealDB.wheelLog` (pick/quick/cancel/cast/bloqueos), lo enseña
+  `node tools/read-probe.mjs`.
+- **Sin probar en el juego.** Riesgos: que la rueda salga desplazada si el marco tiene otra escala
+  que UIParent; que `SetPassThroughButtons`/`SetPropagateMouseMotion` no existan en Forever (se
+  pierde tooltip al pasar el ratón); combate.
+- Siguiente: prueba de Javi (`docs/PRUEBA-RUEDA.md`) → arreglar lo que salga → ajustes (qué va en
+  cada dirección, franjas, clic quieto) en una ventana de opciones.

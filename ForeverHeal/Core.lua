@@ -70,8 +70,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.db = ForeverHealDB
     elseif event == "PLAYER_LOGIN" then
         ns.hooked = ns.HookFrameCreation()
-        ns.SetOnNewFrame(ns.ApplyFrame)
+        ns.BuildWheel()
+        ns.SetOnNewFrame(ns.SetupFrame)
         ns.ScanFrames()
+        ns.RefreshWheel()
         ns.ready = true
         ns.Print(L.LOADED)
     elseif not ns.ready then
@@ -79,8 +81,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "GROUP_ROSTER_UPDATE" then
         ns.RunOutOfCombat("scan", ns.ScanFrames)
     elseif event == "SPELLS_CHANGED" then
-        -- Al aprender un hechizo (subir de nivel) puede activarse una asignación.
+        -- Al aprender un hechizo (subir de nivel) puede activarse una asignación o un rango nuevo.
         ns.ApplyAll()
+        ns.RefreshWheel()
     elseif event == "PLAYER_REGEN_ENABLED" then
         FlushPending()
     end
@@ -128,8 +131,8 @@ function commands.probe()
     ns.RunProbe(InCombatLockdown() and "manual_combat" or "manual_ooc")
 end
 
-function commands.wheeltest()
-    ns.StartWheelProbe()
+function commands.wheel(rest)
+    ns.WheelCommand(rest)
 end
 
 function commands.spells()

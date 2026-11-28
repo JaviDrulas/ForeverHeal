@@ -1,22 +1,29 @@
-# Prueba de la rueda (sonda v5, marcos propios) — unos 10 min
+# Prueba de la rueda de verdad — unos 15 min
 
-v4 funcionó, pero con marcos pequeños cuesta no salirse. v5 trae **2 marcos propios de prueba**
-(barritas verdes "player" y "party1", pequeñas a propósito, debajo de tu personaje). Al pulsar en
-ellos, su zona de clic invisible crece hasta cubrir la rueda: puedes arrastrar lejos y soltar.
-La porción a la que apuntas se ilumina en amarillo.
+La rueda ya va sobre los marcos de grupo/banda de Blizzard (party y banda), sin `/fh wheeltest`.
+Si algo va mal: `/fh wheel off` la apaga y vuelve el clic de siempre (M1).
 
-Porciones: **arriba** Curación inferior R1, **abajo** R2, **derecha** Renovar, **izquierda** Escudo.
+**Cómo se usa:** pulsa con el botón izquierdo sobre un marco, arrastra y suelta.
+- **Dirección = hechizo**, **distancia = rango**: lo más cerca del centro es el rango más alto.
+- Izq. = curas · **Shift**+izq. = CDs y limpiezas · **Alt**+izq. = bufos · Ctrl+izq. = clic normal.
+- Clic quieto: izq. = tu cura normal; Shift/Alt quietos = nada.
+- Soltar lejos (fuera de la rueda) = cancelar. Bajo la rueda sale qué vas a lanzar.
 
-1. `/reload` y, **fuera de combate**, `/fh wheeltest` ("Prueba de rueda v5…").
-2. Sobre la barrita **player**:
-   - **Clic quieto.** ¿Curación inferior (rango alto)?
-   - **Pulsa, arrastra lejos hacia ARRIBA (encima de la porción) y suelta.** ¿R1? ¿Se iluminó?
-     Repite con abajo, derecha e izquierda.
-   - **Arrastra fuera de la rueda y suelta.** No debería lanzar nada; la rueda se cierra sola.
-   - Después de cada gesto: ¿la barrita sigue funcionando con un clic normal? (el botón invisible
-     tiene que haber vuelto a su sitio).
-3. Sobre **party1** (si vas en grupo): un gesto; ¿la cura va a él?
-4. **En combate** (aún sin probar): gestos arriba y derecha sobre player, 2-3 veces.
-5. `/reload` y avísame. Leo el resultado con `node tools/read-probe.mjs`.
+Curas (sacerdote): ↑ Curación inferior (Curar desde Curar R2) · ↗ Destello · ↘ Renovar ·
+↓ Rezo de curación · ↙ Escudo · ↖ Curación superior.
 
-Apunta: errores Lua, "acción bloqueada" y si ahora el gesto es cómodo.
+1. `/reload`. Debe decir "pulsa y arrastra sobre un marco…". `/fh wheel` → cuántos marcos y si el
+   clic derecho pasa al marco de Blizzard ("sí" es lo bueno).
+2. **Fuera de combate**, sobre tu marco en party:
+   - Clic quieto → tu cura normal.
+   - Arrastra hacia ↗ cerca, a media distancia y lejos → Destello en 3 rangos distintos (mira el
+     texto bajo la rueda y el resaltado amarillo).
+   - Shift+arrastre y Alt+arrastre → salen las otras ruedas.
+   - Clic derecho → ¿sigue el menú de Blizzard? ¿Sale el tooltip / resaltado al pasar el ratón?
+3. Sobre **party1** (otro jugador): un gesto → ¿la cura va a él?
+4. **En combate** (lo importante): 3-4 gestos y algún clic quieto. ¿Sale algún "acción bloqueada"
+   o aviso de errores Lua?
+5. Si puedes, en **banda** un par de gestos.
+6. `/reload` y avísame. Leo el resultado con `node tools/read-probe.mjs` (sección "Rueda").
+
+Apunta: errores Lua, bloqueos, si la rueda sale donde está el ratón y si el gesto es cómodo.
