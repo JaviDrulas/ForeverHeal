@@ -474,8 +474,34 @@ local function SelfCastOnAlt()
     return type(key) == "string" and key:upper():find("ALT") ~= nil
 end
 
+-- Ventanita típica de Blizzard arriba en el centro: quitarla, ahora no, o no avisar más.
+local function ShowSelfCastPopup()
+    if not StaticPopupDialogs or not StaticPopup_Show then
+        ns.Print(L.SELFCAST_WARN)
+        return
+    end
+    StaticPopupDialogs.FOREVERHEAL_SELFCAST = StaticPopupDialogs.FOREVERHEAL_SELFCAST or {
+        text = L.SELFCAST_POPUP,
+        button1 = L.SELFCAST_FIX,
+        button2 = L.SELFCAST_LATER,
+        button3 = L.SELFCAST_NEVER,
+        OnAccept = function() ns.SelfCastCommand() end,
+        OnAlt = function()
+            ns.db.wheel.selfcastIgnore = true
+            ns.Print(L.SELFCAST_IGNORED)
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+        preferredIndex = 3,
+    }
+    StaticPopup_Show("FOREVERHEAL_SELFCAST")
+end
+
 function ns.CheckSelfCast()
-    if ns.db.wheel.enabled and SelfCastOnAlt() then ns.Print(L.SELFCAST_WARN) end
+    if ns.db.wheel.enabled and not ns.db.wheel.selfcastIgnore and SelfCastOnAlt() then
+        ShowSelfCastPopup()
+    end
 end
 
 -- /fh selfcast: pone la tecla de autolanzamiento en "Ninguna" y lo guarda.
