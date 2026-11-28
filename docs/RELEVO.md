@@ -100,3 +100,28 @@
   (racial). Falta saber si alguno se lanza sobre aliados (preguntado a Javi).
 - Ojo diseño: a nivel 60 la rueda de curas tendría 7 hechizos (máximo 6 direcciones) → elegir
   cuáles entran (configurable). Siguiente: boceto de la rueda de verdad antes de programar.
+
+## Relevo (2026-11-28, tarde-noche): siguiente = RUEDA DE VERDAD
+Hecho en esta sesión: error Lua de v5 arreglado (resaltado usaba GetMousePosition fuera del código
+restringido → ahora GetCursorPosition/GetCenter); diseño nuevo en PLAN §10 (dirección = hechizo,
+distancia = rango, lo más cerca = lo más fuerte; clic izq. = curas, Shift = CDs y limpiezas,
+Alt = bufos; clic quieto configurable: izq. = cura principal, Shift/Alt = nada); `Ranks.lua`
+(tabla del sacerdote, comprobada con `/fh spells`) + Plan de contingencia (1277462/1277634) en "cd".
+Destello desconcertante y Palabra de las Sombras: muerte son contra enemigos → fuera.
+
+Pendiente de Javi: prueba de la v5 EN COMBATE (`/fh wheeltest`, arrastres en combate, `/reload`).
+Al empezar: `node tools/read-probe.mjs` → mirar filas con combate=true y ADDON_ACTION_BLOCKED.
+
+Siguiente tarea: programar la rueda real (2-3 h). Javi aprobó el boceto (las posiciones y qué
+entra en cada rueda serán editables en ajustes más adelante). Puntos:
+- Una rueda por modificador (heal/cd/buff), con los hechizos de `ns.Ranks[clase]` filtrados por
+  conocidos; máx. 6 direcciones fijas por rueda (dirección fija por hechizo, no se mueve al subir
+  de nivel). A nivel 60 hay 7 curas: por defecto quitar Curación inferior al conocer Curar R2.
+- Franjas por distancia: N rangos más altos (`ns.TopKnownRanks`, N=3 por defecto, configurable),
+  el más fuerte pegado al centro; ~40 px por franja; hechizos de 1 rango = solo dirección.
+- Sectores sin `math` en el código restringido (comparar pendientes con constantes, tan 30°/60°
+  para 6 sectores). Modificador leído al pulsar (IsShiftKeyDown/IsAltKeyDown en restringido).
+- Botones virtuales `fh<dir><franja>` con type/spell por ID en cada marco (Blizzard y propios);
+  rehacerlos en SPELLS_CHANGED fuera de combate (cola RunOutOfCombat).
+- Reutilizar lo probado en WheelProbe.lua v5 (botón invisible que crece en marcos propios,
+  OnHide restaura, resaltado con GetCursorPosition). Presentar el plan de código antes de programar.
