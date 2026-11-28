@@ -11,7 +11,7 @@ L.HELP = {
     "/fh reset - vuelve a las asignaciones por defecto de tu clase",
     "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
-    "/fh wheel [on|off] - enciende o apaga la rueda (apagada = clic normal de M1)",
+    "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
@@ -31,6 +31,7 @@ L.WHEEL_STATUS = "Rueda: %s (%d marcos; %d rangos por hechizo; clic der. pasa al
 L.WHEEL_QUICK = "Suelta aquí: cura normal"
 L.WHEEL_CANCEL = "Suelta aquí: cancelar"
 L.WHEEL_BLOCKED = "El juego bloqueó una acción del addon (%s). Avísame: /reload y lo miro."
+L.WHEEL_DEBUG = "Depuración de la rueda en el chat: %s."
 L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"

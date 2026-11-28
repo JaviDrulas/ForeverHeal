@@ -55,6 +55,7 @@ local CLICK = [[
         elseif IsShiftKeyDown() then w = "c"
         elseif IsAltKeyDown() then w = "b" end
         owner:SetAttribute("fh-w", w)
+        owner:CallMethod("Log", "down", w, self:GetAttribute("unit"))
         if not owner:GetAttribute("fh-has-" .. w) then return false end
         local mx, my = self:GetMousePosition()
         local l, b, fw, fh = self:GetRect()
@@ -281,6 +282,7 @@ local function Log(_, event, a, b, c)
         c = c ~= nil and tostring(c) or nil,
     }
     if #log > LOG_MAX then table.remove(log, 1) end
+    if ns.db.wheel.debug then ns.Print("rueda: %s %s %s %s", event, a or "", b or "", c or "") end
 end
 
 local function OnEvent(_, event, ...)
@@ -381,6 +383,9 @@ local function Refresh()
                 local suffix = "-fh" .. def.letter .. s .. k
                 virtual["*type" .. suffix] = id and "spell" or false
                 virtual["*spell" .. suffix] = id or false
+                -- Sin modificador, igual que en la sonda v5 (lo probado), por si "*" no se mira.
+                virtual["type" .. suffix] = id and "spell" or false
+                virtual["spell" .. suffix] = id or false
             end
         end
         header:SetAttribute("fh-has-" .. def.letter, any or nil)
@@ -408,7 +413,9 @@ end
 function ns.AttachWheel(frame)
     if not header or overlays[frame] then return overlays[frame] end
     local i = #overlayList + 1
-    local o = CreateFrame("Button", "ForeverHealCatcher" .. i, frame, "SecureActionButtonTemplate")
+    -- Plantilla de UNIDAD, no de acción: la de acción, con "lanzar al pulsar" (ActionButtonUseKeyDown=1)
+    -- solo lanza al pulsar y la rueda lanza al soltar; con esta lanzó al soltar en la sonda v5.
+    local o = CreateFrame("Button", "ForeverHealCatcher" .. i, frame, "SecureUnitButtonTemplate")
     o:SetAllPoints(frame)
     o:SetFrameLevel(frame:GetFrameLevel() + 5)
     o:SetAttribute("useparent-unit", true)
@@ -438,6 +445,11 @@ end
 -- /fh wheel [on|off]
 function ns.WheelCommand(arg)
     arg = (arg or ""):lower()
+    if arg == "debug" then
+        ns.db.wheel.debug = not ns.db.wheel.debug
+        ns.Print(L.WHEEL_DEBUG, ns.db.wheel.debug and L.ON or L.OFF)
+        return
+    end
     if arg == "on" or arg == "off" then
         ns.db.wheel.enabled = arg == "on"
         local done = ns.RunOutOfCombat("wheelToggle", function()

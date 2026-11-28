@@ -150,3 +150,17 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   pierde tooltip al pasar el ratón); combate.
 - Siguiente: prueba de Javi (`docs/PRUEBA-RUEDA.md`) → arreglar lo que salga → ajustes (qué va en
   cada dirección, franjas, clic quieto) en una ventana de opciones.
+
+## Relevo (2026-11-28, madrugada): la rueda no lanzaba nada — arreglo sin probar
+- Javi: ve la rueda y las páginas (Ctrl/Shift/Alt), pero **no se lanza ninguna habilidad** (ni el
+  clic quieto, se entiende). No había registro guardado (faltaba /reload).
+- Sospecha y arreglo (commit siguiente a 0fd10b8): la capa era `SecureActionButtonTemplate`; con
+  ActionButtonUseKeyDown=1 esa plantilla probablemente solo lanza al PULSAR y la rueda lanza al
+  SOLTAR. Ahora es `SecureUnitButtonTemplate` (la de la sonda v5, que sí lanzó al soltar). Además
+  los botones virtuales van con y sin `*` (`type-fhh11` y `*type-fhh11`).
+- Nuevo: `/fh wheel debug` escribe en el chat lo que decide la rueda (down/pick/quick/cancel/cast);
+  el registro también apunta cada pulsar ("down", rueda, unidad).
+- **Siguiente:** que Javi haga /reload, `/fh wheel debug` y un par de gestos; con lo que salga en el
+  chat (o `node tools/read-probe.mjs` tras /reload) se ve dónde se corta: si sale "pick" pero no
+  "cast", el problema está en el lanzar (plantilla/atributos/unidad); si no sale "down", la capa no
+  recibe el clic. Luego seguir `docs/PRUEBA-RUEDA.md`.
