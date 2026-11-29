@@ -2,7 +2,7 @@
 ## Title: ForeverHeal
 ## Notes: Click-casting on Blizzard's party/raid frames for WoW Forever.
 ## Notes-esES: Click-casting sobre los marcos de grupo/banda de Blizzard para WoW Forever.
-## Version: 0.1.0
+## Version: 0.2.0
 ## Author: Javi
 ## SavedVariables: ForeverHealDB
 
