@@ -570,3 +570,16 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 5. "Restablecer las ruedas de mi clase" → todo como antes.
 - Riesgos: que alguna plantilla de Blizzard no exista en Forever (la ventana saldría sin marco o
   con flechas de texto; no debería dar error); que la entrada del menú no aparezca (queda `/fh`).
+
+## Hecho (2026-11-30): druida, chamán y paladín — IDs SIN comprobar en Forever
+- `Ranks.lua`: ruedas de druida (curas: Rejuvenecimiento, Toque de sanación, Recrecimiento,
+  Alivio presto; CDs: maldición, veneno, Estimular, Renacer; bufos: Marca/Don de lo Salvaje,
+  Espinas), chamán (3 olas/cadena; venenos/enfermedad, Espíritu ancestral; respirar/caminar sobre
+  el agua) y paladín (Luz Sagrada, Destello, Choque Sagrado, Imposición; Purificar/Limpiar,
+  Protección, Libertad, Sacrificio, Intervención, Redención; 6 bendiciones; sin las mayores).
+- `Config.lua`: asignaciones por defecto del botón derecho para esas clases (como el sacerdote).
+- IDs de memoria del clásico 1.12. Forever ya tuvo hechizos propios (Contingencia del sacerdote).
+- **Qué probar (Javi, unos 5 min por personaje):** con un druida/chamán/paladín, `/fh spells`,
+  `/reload` y `node tools/read-probe.mjs` → si sale "❌NO EXISTE" en algún rango, ese ID está mal
+  (pegar la sección "Hechizos" y lo arreglo). Abrir la rueda en un compañero (arrastrar, Shift,
+  Ctrl). Si un personaje ya había entrado antes con el addon, `/fh reset` para las asignaciones.
