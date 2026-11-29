@@ -230,3 +230,18 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - **Paso 2 si se puede:** prototipo de marco propio redondo (color de clase, vida pintada con
   StatusBar, buffs/debuffs), movible; la rueda se abre alrededor del propio marco. Plan antes de programar.
 - Paso 3 si no se puede: decidir con Javi con los datos de la sonda.
+
+## En curso (2026-11-29, noche): sonda de auras para los marcos propios
+- HealBot/Cell no están instalados en Forever. HealBot tiene versión de Forever (de pago no; en
+  CurseForge), pero no pude descargarla desde aquí (el permiso de descarga lo bloqueó). Cell no tiene.
+- La web no dice cómo lo hacen. Pistas: en Forever valen las reglas de Midnight; la wiki dice que
+  `C_UnitAuras.GetUnitAuras` admite filtros `HELPFUL|RAID`, `RAID_IN_COMBAT`, `RAID_PLAYER_DISPELLABLE`
+  y que `auraInstanceID`, `isHelpful`, `isHarmful`, `isRaid`... nunca son secretos; el resto sí puede
+  serlo. Cell (Midnight retail) enseña los auras "no secretos" con reloj y los secretos sin reloj.
+- Hecho: `/fh auras` (`ForeverHeal/AuraProbe.lua`) guarda qué filtros y funciones por
+  auraInstanceID van, y abre una tira de iconos que se repinta con UNIT_AURA (también en combate),
+  contando OK/fallos de cada paso (SetTexture del icono, Cooldown con GetAuraDuration, cargas).
+  `node tools/read-probe.mjs` lo imprime. Pasos para Javi: `docs/PRUEBA-AURAS.md`.
+- **Siguiente:** Javi hace la prueba (cerrar el juego, hay fichero nuevo). Con el resultado:
+  si la tira enseña iconos en combate → plan del marco propio redondo (paso 2). Si da error en
+  combate → pedir a Javi que instale HealBot de Forever y leer su código de auras.

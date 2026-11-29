@@ -41,6 +41,7 @@ UnitHealth
 UnitHealthMax
 UnitName
 issecretvalue
+issecrettable
 hooksecurefunc
 C_ClickBindings
 GetCVar

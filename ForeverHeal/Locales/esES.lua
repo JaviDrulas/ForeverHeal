@@ -11,12 +11,15 @@ L.HELP = {
     "/fh reset - vuelve a las asignaciones por defecto de tu clase",
     "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
+    "/fh auras [off] - prueba de auras: guarda qué se puede leer y abre una tira de iconos (off la cierra)",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
     "/fh selfcast - quita la tecla de autolanzamiento del juego (manda a ti los bufos de Alt)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
+L.AURA_PROBE_SAVED = "Sonda de auras '%s' guardada (%d unidades). Tira de iconos abierta: entra en combate y mira si se repinta. /reload para guardarlo en disco."
+L.AURA_TEST_TITLE = "ForeverHeal: prueba de auras (bufos | perjuicios)"
 L.NO_BINDINGS = "No hay asignaciones. /fh reset recupera las de por defecto."
 L.BINDING_LINE = "%s -> %s (ID %d)%s"
 L.NOT_KNOWN = " [aún no aprendido]"

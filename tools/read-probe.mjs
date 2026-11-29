@@ -88,3 +88,26 @@ if (sp) {
   console.log(`\nLibro de hechizos (API: ${sp.bookApi}${sp.bookError ? `; error: ${sp.bookError}` : ""}):`);
   for (const b of list(sp.book)) console.log(`- [${b.tab}] ${b.id} ${b.name}${b.sub ? ` (${b.sub})` : ""}`);
 }
+
+// Sonda de auras (/fh auras): qué filtros de GetUnitAuras funcionan, qué campos son secretos
+// (🔒) y qué funciones por auraInstanceID van. auraLive = contadores de la tira de iconos.
+const fmtCall = (c) => !c ? "" : c.status === "error" ? `error: ${c.err}` :
+  `${c.status} (${list(c.returns).map((r) => r.secret ? `🔒${r.type}` : `${r.type}${r.value !== undefined ? `=${r.value}` : ""}`).join(", ")})`;
+const fmtFields = (fs) => Object.entries(fs ?? {}).map(([k, f]) => `${f.secret ? "🔒" : ""}${k}`).join(" ");
+for (const [label, ap] of Object.entries(db.ForeverHealDB?.auraProbe ?? {})) {
+  console.log(`\n## Auras (/fh auras) '${label}' — ${ap.time} — combate: ${ap.inCombat}`);
+  for (const u of list(ap.units)) {
+    console.log(`\n### ${u.unit} — GetAuraDataByIndex: ${fmtCall(u.byIndex)}`);
+    console.log("\n| Filtro | GetUnitAuras | Nº | Campos del 1º (🔒 = secreto) | Por auraInstanceID |\n|---|---|---|---|---|");
+    for (const f of list(u.filters)) {
+      const by = f.byId ? Object.entries(f.byId).filter(([k]) => k !== "dataFields").map(([k, c]) => `${k}: ${fmtCall(c)}`).join("<br>") : (f.idState ?? f.firstError ?? "");
+      console.log(`| ${f.filter} | ${fmtCall(f.call)} | ${f.count ?? ""} | ${fmtFields(f.first)} | ${by} |`);
+    }
+  }
+}
+const al = db.ForeverHealDB?.auraLive;
+if (al) {
+  console.log(`\n## Tira de iconos (desde ${al.since}): UNIT_AURA ${al.events} (en combate ${al.combatEvents}); repintados en combate: ${al.combatPaints}`);
+  console.log("\n| Paso | OK | Fallos | Último error (¿en combate?) |\n|---|---|---|---|");
+  for (const [k, s] of Object.entries(al.steps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
+}

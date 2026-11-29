@@ -144,6 +144,10 @@ function commands.spells()
     ns.RunSpellProbe()
 end
 
+function commands.auras(rest)
+    ns.AuraCommand(rest)
+end
+
 function commands.frames()
     ns.RunFrameProbe()
 end
