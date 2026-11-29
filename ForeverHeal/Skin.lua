@@ -25,7 +25,7 @@ local KEEP_REGIONS = { RoleIcon = true, StatusText = true }
 -- Hijos (marcos) de Blizzard que se esconden. La barra de vida NO: es la que recortamos.
 local HIDE_CHILDREN = { PowerBar = true, TempMaxHealthLoss = true }
 
-local skins = {}        -- [marco de Blizzard] = { front, ring, name, bg, mask, fill, hidden, orient }
+local skins = {}        -- [marco de Blizzard] = { front, ring, name, bg, mask, fill, hidden, orient, dispel }
 
 local function Enabled()
     return ns.db and ns.db.skin ~= false
@@ -116,6 +116,50 @@ local function Layout(frame, s)
     s.bg:SetSize(d, d)
     s.ring:SetSize(d, d)
     s.name:SetWidth(math.max(d - 2 * NAME_MARGIN, 10))
+    for _, m in pairs(s.dispel.masks) do m:SetSize(d, d) end
+    s.d = d
+end
+
+-- Aviso de perjuicio disipable (`DispelOverlay`, el recuadro de color: azul = magia, morado =
+-- maldición...). No se esconde (es información útil): se recorta en redondo con la misma forma
+-- que la vida (Javi, 2026-11-30). Si es un objeto prohibido, se deja como está.
+local function TexturesOf(f, out)
+    if f.IsObjectType and f:IsObjectType("Texture") then
+        out[#out + 1] = f
+        return out
+    end
+    if not f.GetRegions then return out end
+    for _, r in ipairs({ f:GetRegions() }) do
+        if r:IsObjectType("Texture") then out[#out + 1] = r end
+    end
+    for _, child in ipairs({ f:GetChildren() }) do TexturesOf(child, out) end
+    return out
+end
+
+local function RoundDispel(frame, s)
+    local overlay = frame.DispelOverlay
+    if type(overlay) ~= "table" or (overlay.IsForbidden and overlay:IsForbidden()) then return end
+    local bar = HealthBarOf(frame)
+    for _, tex in ipairs(TexturesOf(overlay, {})) do
+        if not s.dispel.masked[tex] and not (tex.IsForbidden and tex:IsForbidden()) then
+            -- Una máscara por marco dueño de texturas (las máscaras se crean en el marco de la textura).
+            local owner = tex:GetParent()
+            local m = s.dispel.masks[owner]
+            if not m then
+                m = owner:CreateMaskTexture()
+                m:SetTexture(MEDIA .. "disc", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+                m:SetPoint("CENTER", bar, "CENTER")
+                if s.d then m:SetSize(s.d, s.d) end
+                s.dispel.masks[owner] = m
+            end
+            if pcall(tex.AddMaskTexture, tex, m) then s.dispel.masked[tex] = m end
+        end
+    end
+end
+
+local function UnroundDispel(s)
+    for tex, m in pairs(s.dispel.masked) do pcall(tex.RemoveMaskTexture, tex, m) end
+    s.dispel.masked = {}
 end
 
 local function AttachMask(frame, s)
@@ -130,7 +174,7 @@ end
 
 local function Build(frame)
     local bar = HealthBarOf(frame)
-    local s = { hidden = {}, orient = bar:GetOrientation() }
+    local s = { hidden = {}, orient = bar:GetOrientation(), dispel = { masks = {}, masked = {} } }
 
     -- Máscara y fondo cuelgan de la barra de vida (para quedar justo debajo de su relleno).
     s.mask = bar:CreateMaskTexture()
@@ -173,6 +217,7 @@ local function Dress(frame)
     HideBlizzardParts(frame, s)
     AttachMask(frame, s)
     Layout(frame, s)
+    RoundDispel(frame, s)
     s.bg:Show()
     s.front:Show()
     Refresh(frame)
@@ -186,6 +231,7 @@ local function Undress(frame)
     s.hidden = {}
     if s.fill then s.fill:RemoveMaskTexture(s.mask) end
     s.fill = nil
+    UnroundDispel(s)
     HealthBarOf(frame):SetOrientation(s.orient or "HORIZONTAL")
     s.bg:Hide()
     s.front:Hide()
@@ -237,6 +283,7 @@ local function OnBlizzardUpdate(frame)
         -- Por si Blizzard ha vuelto a enseñar algo o ha cambiado la textura de la vida.
         HideBlizzardParts(frame, skins[frame])
         AttachMask(frame, skins[frame])
+        RoundDispel(frame, skins[frame])
     end
 end
 
@@ -282,7 +329,12 @@ function ns.SkinCommand(rest)
         ns.db.skin = (arg == "on")
         if not ns.SkinAll() then ns.Print(L.QUEUED) end
     end
-    local n = 0
-    for _, s in pairs(skins) do if s.on then n = n + 1 end end
-    ns.Print(L.SKIN_STATUS, Enabled() and L.ON or L.OFF, n)
+    local n, round = 0, 0
+    for _, s in pairs(skins) do
+        if s.on then
+            n = n + 1
+            for _ in pairs(s.dispel.masked) do round = round + 1 end
+        end
+    end
+    ns.Print(L.SKIN_STATUS, Enabled() and L.ON or L.OFF, n, round)
 end
