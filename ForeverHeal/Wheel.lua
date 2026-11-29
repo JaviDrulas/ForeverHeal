@@ -34,6 +34,14 @@ local GAP = 3           -- px de separación entre porciones (los anillos ya la 
 local PIECE_IDLE = 0.08
 local PIECE_LIT = 0.55
 local ICON_IDLE = 0.75
+-- Los rangos bajos van hacia fuera: cada franja, el icono un poco más pequeño (y su rango en la
+-- esquina, como un exponente), para que se lea "más lejos = más flojo" (Javi, 2026-11-29).
+local ICON_SHRINK = 0.13
+local ICON_MIN = 0.6
+-- Remarco del compañero al que vas a curar (Javi, 2026-11-29: con prisa se confundía de marco).
+local TARGET_COLOR = { 1.00, 0.85, 0.25 }
+local TARGET_EDGE = 2   -- px de grosor del borde (marcos cuadrados)
+local TARGET_PAD = 3    -- px que sobresale del marco
 local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
 local TINTS = { h = { 0.30, 0.85, 0.40 }, c = { 1.00, 0.60, 0.20 }, b = { 0.35, 0.65, 1.00 } }
 local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
@@ -252,6 +260,10 @@ local function NewIcon(page)
     f.tex:SetAllPoints()
     f.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     f:SetAlpha(ICON_IDLE)
+    f.rank = f:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    f.rank:SetPoint("CENTER", f, "TOPRIGHT", -1, -1)
+    local font, size = f.rank:GetFont()
+    if font then f.rank:SetFont(font, size, "OUTLINE") end
     return f
 end
 
@@ -330,6 +342,9 @@ local function DrawPage(page, slots)
             icon:ClearAllPoints()
             icon:SetPoint("CENTER", page, "CENTER", x, y)
             icon.tex:SetTexture(SpellIcon(slot.ranks[k].id))
+            local size = slot.single and ICON or ICON * math.max(ICON_MIN, 1 - ICON_SHRINK * (k - 1))
+            icon:SetSize(size, size)
+            icon.rank:SetText(slot.single and "" or tostring(slot.ranks[k].rank))
             icon:Show()
             slot.icons[k] = icon
         end
@@ -369,6 +384,53 @@ local function UpdateHighlight()
     deco.label:SetText(slot.single and name or L.WHEEL_SLICE:format(name, r.rank))
 end
 
+-- Remarco del objetivo: aro dorado si el marco va vestido de círculo, borde dorado si es cuadrado.
+-- Marcos nuestros anclados al de Blizzard: solo pintan, así que valen en combate.
+local target
+local function BuildTarget()
+    target = CreateFrame("Frame", nil, UIParent)
+    target:SetFrameStrata("DIALOG")
+    target:EnableMouse(false)
+    target:Hide()
+    local c = TARGET_COLOR
+    target.round = target:CreateTexture(nil, "OVERLAY")
+    target.round:SetTexture(MEDIA .. "ring")
+    target.round:SetVertexColor(c[1], c[2], c[3], 1)
+    target.round:SetPoint("CENTER")
+    target.edges = {}
+    local function Edge(p1, p2, horizontal)
+        local t = target:CreateTexture(nil, "OVERLAY")
+        t:SetColorTexture(c[1], c[2], c[3], 1)
+        t:SetPoint(p1)
+        t:SetPoint(p2)
+        if horizontal then t:SetHeight(TARGET_EDGE) else t:SetWidth(TARGET_EDGE) end
+        target.edges[#target.edges + 1] = t
+    end
+    Edge("TOPLEFT", "TOPRIGHT", true)
+    Edge("BOTTOMLEFT", "BOTTOMRIGHT", true)
+    Edge("TOPLEFT", "BOTTOMLEFT", false)
+    Edge("TOPRIGHT", "BOTTOMRIGHT", false)
+end
+
+local function ShowTarget(host)
+    if not target then return end
+    target:Hide()
+    if not host then return end
+    target:ClearAllPoints()
+    local d = ns.SkinDiameter and ns.SkinDiameter(host)
+    if d then
+        target:SetPoint("CENTER", host, "CENTER")
+        target:SetSize(d + 2 * TARGET_PAD, d + 2 * TARGET_PAD)
+        target.round:SetSize(d + 2 * TARGET_PAD, d + 2 * TARGET_PAD)
+    else
+        target:SetPoint("TOPLEFT", host, "TOPLEFT", -TARGET_PAD, TARGET_PAD)
+        target:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", TARGET_PAD, -TARGET_PAD)
+    end
+    target.round:SetShown(d ~= nil)
+    for _, t in ipairs(target.edges) do t:SetShown(d == nil) end
+    target:Show()
+end
+
 local function OnWheelShow()
     local w = header:GetAttribute("fh-w")
     deco.page = pages[w]
@@ -381,10 +443,14 @@ local function OnWheelShow()
     if deco.litIcon then deco.litIcon:SetAlpha(ICON_IDLE) end
     deco.litIcon = nil
     -- Nombre del compañero en el centro (con su color de clase): la capa crecida lleva su unidad.
-    local unit
+    local unit, host
     for _, o in ipairs(overlayList) do
-        if o:GetAttribute("fh-big") then unit = o:GetAttribute("unit") break end
+        if o:GetAttribute("fh-big") then
+            unit, host = o:GetAttribute("unit"), o:GetParent()
+            break
+        end
     end
+    ShowTarget(host)
     deco.name:SetText(unit and UnitName(unit) or "")
     local class = unit and select(2, UnitClass(unit))
     local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -468,7 +534,11 @@ function ns.BuildWheel()
     end
     deco:SetScript("OnUpdate", UpdateHighlight)
     wheel:HookScript("OnShow", OnWheelShow)
-    wheel:HookScript("OnHide", function() deco:Hide() end)
+    BuildTarget()
+    wheel:HookScript("OnHide", function()
+        deco:Hide()
+        target:Hide()
+    end)
 
     local code = CLICK
         :gsub("BANDCODE", BandCode(bands))

@@ -415,3 +415,8 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   (`PIECE_IDLE/PIECE_LIT`); iconos al 75 % y el elegido al 100 % (`ICON_IDLE`).
 - Si aún tapa demasiado: siguiente paso sería franjas más estrechas (`BAND`, hay que regenerar el
   arte con `tools/make-wheel-art.py`) y que la franja 1 empiece en el borde del marco.
+- Javi ve bien la rueda fantasma. Añadido (gate verde, sin probar): remarco dorado del compañero
+  al que curas mientras la rueda está abierta (`ShowTarget` en `Wheel.lua`; aro si el marco va
+  vestido, vía `ns.SkinDiameter`; borde de 2 px si es cuadrado). Y rangos: icono más pequeño en
+  cada franja hacia fuera (`ICON_SHRINK`, mínimo `ICON_MIN`) y número de rango en la esquina
+  superior derecha, como exponente (no en hechizos de una sola porción).

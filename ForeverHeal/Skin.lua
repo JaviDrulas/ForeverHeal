@@ -346,6 +346,12 @@ local function Undress(frame)
     s.front:Hide()
 end
 
+-- Diámetro del círculo si el marco va vestido (la rueda lo usa para remarcar el objetivo en redondo).
+function ns.SkinDiameter(frame)
+    local s = skins[frame]
+    return s and s.on and s.d or nil
+end
+
 function ns.SkinFrame(frame)
     ns.RunOutOfCombat("skin" .. tostring(frame), function()
         if Enabled() then Dress(frame) else Undress(frame) end
