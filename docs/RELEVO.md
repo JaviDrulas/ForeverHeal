@@ -528,3 +528,19 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   (`SetSmoothing`). Es solo dibujo: no toca dónde mide el código seguro ni `UpdateHighlight` (que
   usa la escala de `wheel`, no la de `deco`). Mantener el `pcall` por si el cliente no la tiene.
 - Gate `powershell -File tools\validate.ps1`, commit + push, y dejar aquí qué probar (basta `/reload`).
+
+## Hecho (2026-11-30): mini espera + rueda que se despliega — a falta de prueba en el juego
+- **Mini espera:** la rueda segura se sigue abriendo al pulsar (el gesto no cambia), pero el dibujo
+  y el remarco dorado esperan `SHOW_DELAY` 0,12 s o a que el ratón se mueva `SHOW_MOVE` 6 px, lo
+  que pase antes. Lo vigila un marco aparte (`waiter`, `RevealTick`); al cerrarse la rueda se cancela.
+- **Despliegue:** en la misma animación del fundido, una de escala desde el centro (`GROW_FROM` 0,3
+  → 1 en `GROW_TIME` 0,11 s, frenando al final). Con `pcall`: si el cliente no la tiene, queda el fundido.
+- Constantes al principio de `Wheel.lua`. Gate verde. **Sin probar en el juego.**
+
+### Qué probar en el juego (Javi, unos 5 min) — basta `/reload`
+1. Clic rápido sobre un compañero → lo selecciona y la rueda NO parpadea (ni el remarco dorado).
+2. Pulsar y quedarse quieto → la rueda sale tras un instante (~0,1 s).
+3. Pulsar y arrastrar ya → la rueda sale al momento y la cura funciona igual que antes.
+4. Al salir, la rueda crece desde el marco. ¿Muy lenta/rápida? `GROW_TIME`; ¿desde muy pequeña? `GROW_FROM`.
+- Riesgos: si la rueda sale descolocada durante la animación (escala alrededor de otra esquina),
+  quitar el bloque `Scale`; si un clic quieto aún la enseña, subir `SHOW_DELAY`.

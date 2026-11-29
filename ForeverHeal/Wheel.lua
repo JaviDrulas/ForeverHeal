@@ -59,6 +59,15 @@ local COLUMN_LIFT = 1.45    -- las otras franjas del hechizo apuntado suben de a
 local PAGE_OUT = 0.35       -- alfa de toda la rueda cuando apuntas fuera (soltar = cancelar)
 local LABEL_GAP = 10        -- px entre la última franja y el texto de lo que vas a lanzar
 local FADE_IN = 0.08        -- s de aparición (que no salte de golpe, sin retrasar el gesto)
+-- Despliegue (Javi, 2026-11-30): la rueda "se extiende" desde el marco: crece desde el centro
+-- (de GROW_FROM a tamaño completo en GROW_TIME s, frenando al final). Solo dibujo.
+local GROW_FROM = 0.3
+local GROW_TIME = 0.11
+-- Mini espera (Javi, 2026-11-30): un clic normal (seleccionar) hacía parpadear la rueda. El dibujo
+-- espera SHOW_DELAY s o a que el ratón se mueva SHOW_MOVE px, lo que pase antes: un clic rápido no
+-- la enseña y un gesto rápido de verdad la ve al momento. La rueda segura se abre igual al pulsar.
+local SHOW_DELAY = 0.12
+local SHOW_MOVE = 6
 -- Los rangos bajos van hacia fuera: cada franja, el icono un poco más pequeño (y su rango en la
 -- esquina, como un exponente), para que se lea "más lejos = más flojo" (Javi, 2026-11-29).
 local ICON_SHRINK = 0.13
@@ -76,6 +85,7 @@ local WHEELS = { { key = "heal", letter = "h" }, { key = "cd", letter = "c" }, {
 
 local bands, outer           -- franjas (configurable, se lee al cargar) y radio de cancelar
 local header, wheel, deco    -- cabecera segura, rueda segura (invisible) y dibujo (normal)
+local waiter                 -- marco normal que enseña el dibujo tras la mini espera
 local pages = {}             -- [letra] = página de dibujo
 local overlays = {}          -- [marco de Blizzard] = capa
 local overlayList = {}
@@ -543,11 +553,30 @@ local function OnWheelShow()
             break
         end
     end
-    ShowTarget(host)
     deco.name:SetText(unit and UnitName(unit) or "")
     local class = unit and select(2, UnitClass(unit))
     local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if color then deco.name:SetTextColor(color.r, color.g, color.b) else deco.name:SetTextColor(1, 1, 1) end
+    -- No se enseña aún: lo hace RevealTick tras la mini espera (o en cuanto el ratón se mueve).
+    deco:Hide()
+    waiter.host = host
+    waiter.since = GetTime()
+    waiter.x, waiter.y = GetCursorPosition()
+    waiter:Show()
+end
+
+-- Enseña el dibujo (y el remarco) si ya pasó la mini espera o el ratón se ha movido.
+local function RevealTick(self)
+    if not wheel:IsShown() then
+        self:Hide()
+        return
+    end
+    local x, y = GetCursorPosition()
+    local s = UIParent:GetEffectiveScale()
+    local dx, dy = ((x or 0) - (self.x or 0)) / s, ((y or 0) - (self.y or 0)) / s
+    if GetTime() - self.since < SHOW_DELAY and dx * dx + dy * dy < SHOW_MOVE * SHOW_MOVE then return end
+    self:Hide()
+    ShowTarget(self.host)
     deco:Show()
     if deco.fade then
         deco.fade:Stop()
@@ -624,7 +653,8 @@ function ns.BuildWheel()
     deco.label:SetPoint("TOP", deco, "CENTER", 0, -(Edge(bands) + LABEL_GAP))
     local font, fsize = deco.label:GetFont()
     if font then deco.label:SetFont(font, fsize, "OUTLINE") end
-    -- Aparición rápida. Si el cliente no tuviera estas animaciones, la rueda sale de golpe como antes.
+    -- Aparición rápida: crece desde el centro mientras se funde. Si el cliente no tuviera estas
+    -- animaciones, la rueda sale de golpe como antes (y si solo falla la escala, se queda el fundido).
     pcall(function()
         local fade = deco:CreateAnimationGroup()
         local alpha = fade:CreateAnimation("Alpha")
@@ -633,6 +663,20 @@ function ns.BuildWheel()
         alpha:SetDuration(FADE_IN)
         deco.fade = fade
     end)
+    if deco.fade then
+        pcall(function()
+            local grow = deco.fade:CreateAnimation("Scale")
+            grow:SetScaleFrom(GROW_FROM, GROW_FROM)
+            grow:SetScaleTo(1, 1)
+            grow:SetOrigin("CENTER", 0, 0)
+            grow:SetDuration(GROW_TIME)
+            grow:SetSmoothing("OUT")
+        end)
+    end
+    -- Marco aparte para la mini espera: el OnUpdate de deco no corre mientras está oculto.
+    waiter = CreateFrame("Frame", nil, UIParent)
+    waiter:Hide()
+    waiter:SetScript("OnUpdate", RevealTick)
     for _, def in ipairs(WHEELS) do
         local page = CreateFrame("Frame", nil, deco)
         page:SetAllPoints(deco)
@@ -644,6 +688,7 @@ function ns.BuildWheel()
     wheel:HookScript("OnShow", OnWheelShow)
     BuildTarget()
     wheel:HookScript("OnHide", function()
+        waiter:Hide()
         deco:Hide()
         target:Hide()
     end)
