@@ -148,6 +148,10 @@ function commands.auras(rest)
     ns.AuraCommand(rest)
 end
 
+function commands.skin(rest)
+    ns.SkinCommand(rest)
+end
+
 function commands.frames()
     ns.RunFrameProbe()
 end

@@ -335,3 +335,24 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   Javi ha visto que **tampoco enseña los debuffs en combate** (confirma la conclusión: lo de los
   auras en combate es solo de retail). Echarle un ojo opcional a su código, por si hay alguna idea
   para vestir/colocar marcos. Siguiente: plan del marco híbrido (presentar antes de programar) y prototipo.
+
+## En curso (2026-11-29, noche): prototipo del marco híbrido, a falta de prueba en el juego
+- Hecho (gate verde): `ForeverHeal/Skin.lua`. Sobre cada marco `Compact*` de Blizzard (el party
+  clásico no se toca): alfa 0 a todas sus regiones salvo `RoleIcon` y `StatusText`, y a los hijos
+  `PowerBar` y `TempMaxHealthLoss`; la barra de vida se recorta con una máscara redonda
+  (`Media/disc.tga`) y se llena en vertical si el marco es más ancho que alto (si no, en
+  horizontal); debajo un disco oscuro, encima un aro (`Media/ring.tga`) con color de clase y el
+  nombre (`UnitName`, pasado tal cual a SetText por si es secreto). Tamaño del círculo = lado corto.
+- Taint: nada se escribe en tablas de Blizzard (todo en `skins[frame]`); lo que toca piezas suyas,
+  solo fuera de combate (`RunOutOfCombat`); aro/nombre van en un marco normal hijo y se repintan
+  en combate. Ganchos: `CompactUnitFrame_UpdateAll`/`UpdateName` (repintar y re-esconder),
+  `DefaultCompactUnitFrameSetup` y `OnSizeChanged` (re-vestir).
+- `/fh skin [on|off]` (`ns.db.skin`, por defecto encendido). Imágenes nuevas generadas por
+  `tools/make-wheel-art.py` (hay que CERRAR el juego, no vale /reload).
+- Pasos para Javi: `docs/PRUEBA-HIBRIDO.md`.
+- Lo que más puede fallar: que Blizzard vuelva a enseñar alguna pieza en combate (no podemos
+  re-esconderla hasta salir), que el relleno no respete la máscara, o un "acción bloqueada" al
+  tocar alfas de piezas de un marco protegido (entonces mirar `HideBlizzardParts`).
+- Ideas para después: resaltado de objetivo y aggro en el aro (ahora están escondidos), tamaño de
+  los iconos de aura con `frame:SetBuffAuraSize`/`SetDebuffAuraSize` (existen como métodos),
+  quitar la sonda de auras (`AuraProbe/AuraMirror/AuraEvents`, `/fh auras`).

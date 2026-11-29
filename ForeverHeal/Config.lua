@@ -25,4 +25,5 @@ ns.Defaults = {
     probes = {},
     bindings = {}, -- [classToken] = { [clave] = spellID }; si falta la clase, se copian los defaults
     wheel = { enabled = true, bands = 3 }, -- bands = cuántos rangos salen por hechizo (1-5, /reload)
+    skin = true,   -- marco híbrido redondo sobre los marcos de Blizzard (Skin.lua; /fh skin on|off)
 }

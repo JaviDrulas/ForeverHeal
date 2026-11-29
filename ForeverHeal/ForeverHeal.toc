@@ -19,3 +19,4 @@ AuraEvents.lua
 Ranks.lua
 SpellProbe.lua
 Wheel.lua
+Skin.lua

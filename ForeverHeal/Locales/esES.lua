@@ -14,6 +14,7 @@ L.HELP = {
     "/fh auras [off] - prueba de auras: guarda qué se puede leer y abre una tira de iconos (off la cierra)",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
+    "/fh skin [on|off] - marco redondo encima de los marcos de Blizzard (off = aspecto original)",
     "/fh selfcast - quita la tecla de autolanzamiento del juego (manda a ti los bufos de Alt)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
@@ -46,6 +47,7 @@ L.SELFCAST_LATER = "Ahora no"
 L.SELFCAST_NEVER = "No avisar más"
 L.SELFCAST_IGNORED = "Vale, no te lo vuelvo a preguntar. /fh selfcast la quita cuando quieras."
 L.SELFCAST_OK = "Tu tecla de autolanzamiento no es Alt: no hay nada que cambiar."
+L.SKIN_STATUS = "Marco redondo: %s (%d marcos vestidos)."
 L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"

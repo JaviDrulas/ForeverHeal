@@ -113,6 +113,7 @@ function ns.SetupFrame(frame)
     ns.RunOutOfCombat(frame, function()
         ns.AttachWheel(frame)
         ApplyFrame(frame)
+        ns.SkinFrame(frame)
     end)
 end
 

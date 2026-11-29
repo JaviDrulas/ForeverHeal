@@ -51,4 +51,27 @@ for k in range(1, MAXBANDS + 1):
     save(annulus(CENTER + GAP / 2, CENTER + k * BAND - GAP / 2), "full%d" % k)
 save(annulus(0, CENTER - GAP / 2), "center")
 halfplane()
+
+# Marco redondo (Skin.lua): disco que ocupa toda la imagen (máscara de la vida y fondo) y aro fino
+# del borde (color de clase). Radio en "unidades de imagen": la imagen entera mide 2 * RSKIN.
+RSKIN = 100.0
+RING_W = 9.0       # grosor del aro, en las mismas unidades (≈ 9 % del radio)
+
+
+def skin(r_in, r_out, name):
+    big = SIZE * SS
+    k = big / (2 * RSKIN)
+    a = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(a)
+    c = big / 2
+    d.ellipse([c - r_out * k, c - r_out * k, c + r_out * k, c + r_out * k], fill=255)
+    if r_in > 0:
+        d.ellipse([c - r_in * k, c - r_in * k, c + r_in * k, c + r_in * k], fill=0)
+    img = Image.new("RGBA", (big, big), (255, 255, 255, 0))
+    img.putalpha(a)
+    save(img, name)
+
+
+skin(0, RSKIN - 1, "disc")
+skin(RSKIN - 1 - RING_W, RSKIN - 1, "ring")
 print("ok:", sorted(os.listdir(OUT)))
