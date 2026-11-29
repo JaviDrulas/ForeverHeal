@@ -39,8 +39,11 @@ local GAP = 3           -- px de separación entre porciones (los anillos ya la 
 -- Rueda "fantasma" (Javi, 2026-11-29): la rueda tapaba a los demás jugadores del grupo. Misma rueda
 -- y mismo orden en todos los marcos (se tira de memoria), pero sin disco de fondo: las porciones
 -- casi transparentes y solo se ilumina la que soltarías. Los iconos, algo apagados salvo el elegido.
-local PIECE_IDLE = 0.08
-local PIECE_LIT = 0.55
+-- Degradado (Javi, 2026-11-29): la franja de dentro (rango alto) en verde fuerte y cada una hacia
+-- fuera más transparente. Alfa de la franja k = PIECE_IDLE * PIECE_FADE^(k-1).
+local PIECE_IDLE = 0.32
+local PIECE_FADE = 0.55
+local PIECE_LIT = 0.70
 local ICON_IDLE = 0.75
 -- Los rangos bajos van hacia fuera: cada franja, el icono un poco más pequeño (y su rango en la
 -- esquina, como un exponente), para que se lea "más lejos = más flojo" (Javi, 2026-11-29).
@@ -106,10 +109,12 @@ local CLICK = [[
         wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", (l + fw / 2) / sc, (b + fh / 2) / sc)
         local rr = side / 2 / sc
         owner:SetAttribute("fh-dz2", rr * rr > DZ2 and rr * rr or DZ2)
-        wheel:Show()
-        wheel:RegisterAutoHide(AUTOHIDE)
+        -- Marcar la capa ANTES de enseñar la rueda: el OnShow del dibujo la busca para saber a
+        -- quién remarcar (si va después, el remarco no sale).
         self:SetAttribute("fh-lvl", self:GetFrameLevel())
         self:SetAttribute("fh-big", 1)
+        wheel:Show()
+        wheel:RegisterAutoHide(AUTOHIDE)
         self:ClearAllPoints()
         self:SetPoint("CENTER", wheel, "CENTER", 0, 0)
         self:SetWidth(BIG)
@@ -300,7 +305,9 @@ end
 
 local function Paint(piece, page, lit)
     local c = TINTS[page.letter]
-    piece:SetVertexColor(c[1], c[2], c[3], lit and PIECE_LIT or PIECE_IDLE)
+    -- Las porciones enteras (hechizo de un solo rango) van con el alfa de la franja del medio.
+    local k = piece.fhK or 2
+    piece:SetVertexColor(c[1], c[2], c[3], lit and PIECE_LIT or PIECE_IDLE * PIECE_FADE ^ (k - 1))
 end
 
 -- Una porción por habilidad y, dentro, un anillo por rango (el de dentro = el más fuerte). Las
@@ -342,6 +349,7 @@ local function DrawPage(page, slots)
             piece:SetTexture(MEDIA .. (slot.single and ("full" .. bands) or ("ring" .. k)))
             for _, m in ipairs(masks) do piece:AddMaskTexture(m) end
             piece.fhMasks = masks
+            piece.fhK = not slot.single and k or nil
             Paint(piece, page, false)
             piece:Show()
             slot.pieces[k] = piece

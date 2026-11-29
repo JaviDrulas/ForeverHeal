@@ -426,3 +426,17 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Franjas de ancho variable, más anchas dentro: `BAND_W = {52, 42, 34, 28, 24}` en `Wheel.lua` y
   en `tools/make-wheel-art.py` (arte regenerado). `Edge(k)` = radio exterior de la franja k; lo
   usan el código seguro (BandCode), `Pick`, la posición de iconos y `outer`.
+
+## Relevo (2026-11-29, tarde): remarco arreglado y degradado verde, a falta de prueba
+- Javi (tras reiniciar el juego): ve los iconos más pequeños hacia fuera, pero NO el remarco.
+  Causa: en el código seguro (`CLICK`) se hacía `wheel:Show()` ANTES de poner `fh-big` en la
+  capa, y `OnWheelShow` busca la capa con `fh-big` para saber el marco → host nil → sin remarco
+  (tampoco salía el nombre, que ya está oculto). Arreglado: `fh-lvl`/`fh-big` antes de `Show()`.
+- Degradado pedido por Javi: franja de dentro verde fuerte y más transparente hacia fuera.
+  `PIECE_IDLE` 0.32 × `PIECE_FADE` 0.55^(k-1); elegida `PIECE_LIT` 0.70; porción entera (un solo
+  rango) = alfa de la franja 2 (`piece.fhK`).
+- Gate verde, SIN probar. **Siguiente:** que Javi lo pruebe (`/reload` basta, no hay arte nuevo):
+  remarco dorado en el marco que curas + degradado. Ajustar valores si hace falta.
+- Pendientes: los orbes no enseñan la vida real ni con barra cuadrada (Javi juega con
+  `/fh skin off`; pedir pantallazo con skin on y vida ~25 %); resaltado de objetivo/aggro en el
+  aro; quitar la sonda de auras; probar en banda.
