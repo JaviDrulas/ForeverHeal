@@ -104,10 +104,15 @@ for (const [label, ap] of Object.entries(db.ForeverHealDB?.auraProbe ?? {})) {
       console.log(`| ${f.filter} | ${fmtCall(f.call)} | ${f.count ?? ""} | ${fmtFields(f.first)} | ${by} |`);
     }
   }
+  const m = ap.mirror;
+  if (m) console.log(`\nMarcos de Blizzard: ${m.frames}; mirado ${m.name ?? "(ninguno visible)"}: ${list(m.keys).join(", ")}; hijos de buffFrames[1]: ${list(m.buff1).join(", ")}`);
 }
 const al = db.ForeverHealDB?.auraLive;
 if (al) {
   console.log(`\n## Tira de iconos (desde ${al.since}): UNIT_AURA ${al.events} (en combate ${al.combatEvents}); repintados en combate: ${al.combatPaints}`);
   console.log("\n| Paso | OK | Fallos | Último error (¿en combate?) |\n|---|---|---|---|");
   for (const [k, s] of Object.entries(al.steps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
+  console.log(`\n### Espejo de Blizzard (gancho UpdateAuras: ${al.mirrorHook}; copias en combate: ${al.mirrorCombatCopies ?? 0})`);
+  console.log("\n| Paso | OK | Fallos | Último error (¿en combate?) |\n|---|---|---|---|");
+  for (const [k, s] of Object.entries(al.mirrorSteps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
 }

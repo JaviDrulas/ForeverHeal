@@ -14,6 +14,7 @@ Frames.lua
 ClickCast.lua
 Probe.lua
 AuraProbe.lua
+AuraMirror.lua
 Ranks.lua
 SpellProbe.lua
 Wheel.lua

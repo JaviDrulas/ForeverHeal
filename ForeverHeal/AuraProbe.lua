@@ -222,10 +222,15 @@ local function BuildTest()
             for i, u in ipairs(UNITS) do
                 if u == unit then Refresh(i) end
             end
+        elseif event == "PLAYER_REGEN_DISABLED" then
+            for i in ipairs(UNITS) do Refresh(i) end
+            -- Foto en combate sin tener que escribir nada (1 s para que el combate "asiente").
+            C_Timer.After(1, function() ns.AuraSnapshot() end)
         else
             for i in ipairs(UNITS) do Refresh(i) end
         end
     end)
+    ns.BuildMirror(test)
 end
 
 local function ShowTest()
@@ -240,11 +245,7 @@ local function ShowTest()
     for i in ipairs(UNITS) do Refresh(i) end
 end
 
-function ns.AuraCommand(rest)
-    if rest == "off" then
-        if test then test:UnregisterAllEvents() test:Hide() end
-        return
-    end
+function ns.AuraSnapshot()
     local label = InCombatLockdown() and "combat" or "ooc"
     local snap = { time = date("%Y-%m-%d %H:%M:%S"), inCombat = InCombatLockdown() and true or false, units = {} }
     for _, unit in ipairs(UNITS) do
@@ -252,6 +253,17 @@ function ns.AuraCommand(rest)
     end
     ns.db.auraProbe = ns.db.auraProbe or {}
     ns.db.auraProbe[label] = snap
-    ShowTest()
+    snap.mirror = ns.MirrorStructure()
     ns.Print(L.AURA_PROBE_SAVED, label, #snap.units)
+end
+
+function ns.AuraCommand(rest)
+    if rest == "off" then
+        if test then test:UnregisterAllEvents() test:Hide() end
+        ns.StopMirror()
+        return
+    end
+    ShowTest()
+    ns.AuraSnapshot()
+    ns.StartMirror(live)
 end

@@ -245,3 +245,12 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - **Siguiente:** Javi hace la prueba (cerrar el juego, hay fichero nuevo). Con el resultado:
   si la tira enseña iconos en combate → plan del marco propio redondo (paso 2). Si da error en
   combate → pedir a Javi que instale HealBot de Forever y leer su código de auras.
+- **Resultado ronda 1 (Javi):** fuera de combate todo va (iconos, reloj con GetAuraDuration +
+  SetCooldownFromDurationObject, cargas). En combate, `GetUnitAuras` da el mismo error que M0
+  ("Auras cannot be accessed when secret while tainted"): el addon NO puede pedir auras en combate.
+  Ojo: fuera de combate ningún campo de aura es secreto; `GetAuraDispelTypeColor` pide (aura, curva).
+- **Ronda 2 (en prueba):** `AuraMirror.lua` copia los iconos que ya pintan los marcos de Blizzard
+  (`frame.buffFrames/debuffFrames[i].icon:GetTexture()` → nuestro SetTexture), cada 0,25 s y tras
+  `CompactUnitFrame_UpdateAuras`. Foto automática al entrar en combate. Si las filas «Blizz» siguen
+  llenas en combate → marcos propios viables "a caballo" de los de Blizzard (ocultos con alpha 0).
+  Si no → otra idea: mover (SetParent) los propios iconos de Blizzard a nuestro marco.

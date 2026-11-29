@@ -18,7 +18,8 @@ L.HELP = {
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
-L.AURA_PROBE_SAVED = "Sonda de auras '%s' guardada (%d unidades). Tira de iconos abierta: entra en combate y mira si se repinta. /reload para guardarlo en disco."
+L.AURA_PROBE_SAVED = "Sonda de auras '%s' guardada (%d unidades). Tira abierta (arriba: lo que lee el addon; abajo, «Blizz»: copia de los marcos de Blizzard). Al entrar en combate se hace otra foto sola. /reload para guardarlo en disco."
+L.AURA_MIRROR_ROW = "Blizz"
 L.AURA_TEST_TITLE = "ForeverHeal: prueba de auras (bufos | perjuicios)"
 L.NO_BINDINGS = "No hay asignaciones. /fh reset recupera las de por defecto."
 L.BINDING_LINE = "%s -> %s (ID %d)%s"
