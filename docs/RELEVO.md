@@ -356,3 +356,17 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Ideas para después: resaltado de objetivo y aggro en el aro (ahora están escondidos), tamaño de
   los iconos de aura con `frame:SetBuffAuraSize`/`SetDebuffAuraSize` (existen como métodos),
   quitar la sonda de auras (`AuraProbe/AuraMirror/AuraEvents`, `/fh auras`).
+
+## Relevo (2026-11-30): marco híbrido visto en el juego — funciona
+- **Javi (pantallazos):** los círculos salen bien en party (aro de color de clase, nombre, vida).
+  Pide que la **rueda salga siempre del centro del marco**, no de donde pulsa el ratón.
+- Hecho (gate verde, sin probar): en `Wheel.lua` la rueda se centra en el marco; y soltar dentro
+  del círculo del marco cuenta como clic quieto (`fh-dz2` en la cabecera = el mayor entre el radio
+  del marco² y DEADZONE²; lo usan el código seguro y `Pick`), para que un clic quieto en el borde
+  no lance una porción. La franja 1 empieza donde acaba esa zona (queda algo más estrecha).
+- Visto en los pantallazos: el marco de Edkas tiene un **recuadro morado** detrás del círculo:
+  casi seguro es el `DispelOverlay` de Blizzard (perjuicio disipable; morado = maldición). No lo
+  escondemos (es información útil, quizá sea un objeto prohibido). Preguntar a Javi si le molesta.
+- **Siguiente:** que Javi pruebe la rueda centrada (clic quieto en el borde = cura normal; gesto
+  desde el centro) y siga con `docs/PRUEBA-HIBRIDO.md` (combate, banda). Luego: resaltado de
+  objetivo/aggro en el aro, tamaño de iconos de aura, quitar la sonda de auras.

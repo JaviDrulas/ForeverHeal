@@ -68,7 +68,12 @@ local CLICK = [[
         local l, b, fw, fh = self:GetRect()
         if not mx or not l then return false end
         wheel:ClearAllPoints()
-        wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", l + mx * fw, b + my * fh)
+        -- Siempre desde el centro del marco (Javi, 2026-11-30), pulses donde pulses. Soltar dentro
+        -- del círculo del marco (marco redondo, Skin.lua) cuenta como clic quieto, aunque sea más
+        -- grande que el círculo central de la rueda: si no, un clic quieto en el borde lanzaría otra cosa.
+        wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", l + fw / 2, b + fh / 2)
+        local rr = (fw < fh and fw or fh) / 2
+        owner:SetAttribute("fh-dz2", rr * rr > DZ2 and rr * rr or DZ2)
         wheel:Show()
         wheel:RegisterAutoHide(AUTOHIDE)
         self:SetAttribute("fh-lvl", self:GetFrameLevel())
@@ -98,7 +103,7 @@ local CLICK = [[
         return false
     end
     local r2 = dx * dx + dy * dy
-    if r2 < DZ2 then
+    if r2 < (owner:GetAttribute("fh-dz2") or DZ2) then
         owner:CallMethod("Log", "quick", w)
         if w == "h" then return end
         return false
@@ -179,7 +184,8 @@ end
 -- Devuelve sector y franja, o "dead" (soltar quieto) / "out" (cancelar).
 local function Pick(dx, dy, n)
     local r2 = dx * dx + dy * dy
-    if r2 < DEADZONE * DEADZONE then return "dead" end
+    -- Misma zona de clic quieto que el código seguro (la pone al pulsar, según el tamaño del marco).
+    if r2 < (header and header:GetAttribute("fh-dz2") or DEADZONE * DEADZONE) then return "dead" end
     if r2 > outer * outer then return "out" end
     if n < 1 then return "out" end
     local a = math.atan2(dx, dy)          -- 0 = arriba, sentido del reloj
