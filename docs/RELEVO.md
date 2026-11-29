@@ -305,3 +305,28 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   "aura/buff" en el nombre, y se queda los que cuelgan de un marco de grupo o están anclados a él;
   la foto mira el marco del propio jugador, lista lo encontrado y describe `BigDefensiveBuff`.
   Javi solo necesita `/reload` (sin ficheros nuevos). Pasos: `docs/PRUEBA-AURAS.md`, «Ronda 3b».
+
+## Relevo (2026-11-29, madrugada): sonda de auras cerrada — ninguna vía da auras en combate
+- **Resultado ronda 3b (Javi):** los marcos de Blizzard SÍ enseñan buffs/debuffs, pero:
+  - **Vía evento, muerta:** en combate TODO `updateInfo` es secreto: `addedAuras`,
+    `removedAuraInstanceIDs`, `updatedAuraInstanceIDs` son tablas secretas (`ipairs` → "table
+    expected, got secret") e `isFullUpdate` booleano secreto. No se puede llevar la lista.
+  - **Vía Blizz, muerta:** los iconos de aura del marco de grupo son **objetos prohibidos**
+    (`BigDefensiveBuff:GetObjectType()` → "Attempt to access forbidden object from code tainted by
+    an AddOn"); por eso no salen en `GetChildren` ni en `EnumerateFrames`. No se pueden copiar ni mover.
+  - Lo único que va en combate: pintar con SetTexture iconos guardados FUERA de combate. El reloj
+    (`GetAuraDuration`) en combate: bloqueado.
+- **Conclusión:** un addon en Forever NO puede enseñar auras de grupo en combate por sí mismo.
+- **Opciones para decidir con Javi (siguiente paso, presentarlas con recomendación):**
+  1. **Marco híbrido (recomendada, 2-4 h de prototipo):** seguir usando los marcos de Blizzard (que
+     pintan los auras ellos mismos) pero vestirlos: poner a alpha 0 sus partes cuadradas no
+     prohibidas (Background, HealthBar, bordes...) y dibujar encima/debajo nuestro círculo con color
+     de clase y vida (la vida secreta se pasa a una StatusBar). Pega: la posición la manda el
+     contenedor de Blizzard (Modo edición), no se puede colocar cada marco donde se quiera, y no se
+     controla dónde caen sus iconos de aura (sí su tamaño: `SetBuffAuraSize`... ¿accesible?).
+  2. **Marcos propios sin auras en combate:** redondos y libres, auras solo fuera de combate (o
+     congeladas al entrar). Pobre para un sanador.
+  3. **Instalar HealBot de Forever** y leer su código, por si hay una vía que no hemos visto (poco
+     probable tras esto, pero barato si Javi lo descarga: 15 min).
+- La sonda (`AuraProbe.lua`, `AuraMirror.lua`, `AuraEvents.lua`, `/fh auras`) puede quedarse de
+  momento; quitarla cuando se decida el camino.
