@@ -119,7 +119,7 @@ local CLICK = [[
         if not mx or not l then return false end
         wheel:ClearAllPoints()
         -- Siempre desde el centro del marco (Javi, 2026-11-30), pulses donde pulses. Soltar dentro
-        -- del círculo del marco (marco redondo, Skin.lua) cuenta como clic quieto, aunque sea más
+        -- del círculo inscrito en el marco cuenta como clic quieto, aunque sea más
         -- grande que el círculo central de la rueda: si no, un clic quieto en el borde lanzaría otra cosa.
         -- Tamaño proporcional al marco (Javi, 2026-11-30): en banda los marcos son pequeños y la
         -- rueda encoge con ellos. Todo lo que mide la rueda (franjas, cancelar) va en SUS medidas,
@@ -295,7 +295,7 @@ local function NewIcon(page)
     f.tex = f:CreateTexture(nil, "ARTWORK")
     f.tex:SetAllPoints()
     f.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    -- Redondo (misma máscara que el marco redondo de Skin.lua) y con un disco oscuro detrás que
+    -- Redondo (máscara disc.tga) y con un disco oscuro detrás que
     -- asoma como borde: se lee encima de cualquier barra de vida. El borde se tiñe al elegirlo.
     f.mask = f:CreateMaskTexture()
     f.mask:SetTexture(MEDIA .. "disc", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
@@ -486,7 +486,7 @@ local function UpdateHighlight()
     deco.label:SetText(slot.single and name or L.WHEEL_SLICE:format(name, r.rank))
 end
 
--- Remarco del objetivo: aro dorado si el marco va vestido de círculo, borde dorado si es cuadrado.
+-- Remarco del objetivo: borde dorado alrededor del marco.
 -- Marcos nuestros anclados al de Blizzard: solo pintan, así que valen en combate.
 local target
 local function BuildTarget()
@@ -495,18 +495,12 @@ local function BuildTarget()
     target:EnableMouse(false)
     target:Hide()
     local c = TARGET_COLOR
-    target.round = target:CreateTexture(nil, "OVERLAY")
-    target.round:SetTexture(MEDIA .. "ring")
-    target.round:SetVertexColor(c[1], c[2], c[3], 1)
-    target.round:SetPoint("CENTER")
-    target.edges = {}
     local function Edge(p1, p2, horizontal)
         local t = target:CreateTexture(nil, "OVERLAY")
         t:SetColorTexture(c[1], c[2], c[3], 1)
         t:SetPoint(p1)
         t:SetPoint(p2)
         if horizontal then t:SetHeight(TARGET_EDGE) else t:SetWidth(TARGET_EDGE) end
-        target.edges[#target.edges + 1] = t
     end
     Edge("TOPLEFT", "TOPRIGHT", true)
     Edge("BOTTOMLEFT", "BOTTOMRIGHT", true)
@@ -519,17 +513,8 @@ local function ShowTarget(host)
     target:Hide()
     if not host then return end
     target:ClearAllPoints()
-    local d = ns.SkinDiameter and ns.SkinDiameter(host)
-    if d then
-        target:SetPoint("CENTER", host, "CENTER")
-        target:SetSize(d + 2 * TARGET_PAD, d + 2 * TARGET_PAD)
-        target.round:SetSize(d + 2 * TARGET_PAD, d + 2 * TARGET_PAD)
-    else
-        target:SetPoint("TOPLEFT", host, "TOPLEFT", -TARGET_PAD, TARGET_PAD)
-        target:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", TARGET_PAD, -TARGET_PAD)
-    end
-    target.round:SetShown(d ~= nil)
-    for _, t in ipairs(target.edges) do t:SetShown(d == nil) end
+    target:SetPoint("TOPLEFT", host, "TOPLEFT", -TARGET_PAD, TARGET_PAD)
+    target:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", TARGET_PAD, -TARGET_PAD)
     target:Show()
 end
 

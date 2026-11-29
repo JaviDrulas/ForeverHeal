@@ -67,6 +67,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
         for k, v in pairs(ns.Defaults) do
             if ForeverHealDB[k] == nil then ForeverHealDB[k] = v end
         end
+        -- Restos de lo que se quitó (marco redondo y sonda de auras, 2026-11-30).
+        for _, k in ipairs({ "skin", "auraProbe", "auraLive" }) do ForeverHealDB[k] = nil end
         ns.db = ForeverHealDB
     elseif event == "PLAYER_LOGIN" then
         ns.hooked = ns.HookFrameCreation()
@@ -137,14 +139,6 @@ end
 
 function commands.spells()
     ns.RunSpellProbe()
-end
-
-function commands.auras(rest)
-    ns.AuraCommand(rest)
-end
-
-function commands.skin(rest)
-    ns.SkinCommand(rest)
 end
 
 function commands.frames()

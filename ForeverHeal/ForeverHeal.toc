@@ -13,10 +13,6 @@ Core.lua
 Frames.lua
 ClickCast.lua
 Probe.lua
-AuraProbe.lua
-AuraMirror.lua
-AuraEvents.lua
 Ranks.lua
 SpellProbe.lua
 Wheel.lua
-Skin.lua

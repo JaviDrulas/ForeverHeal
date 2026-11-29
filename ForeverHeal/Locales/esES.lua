@@ -11,17 +11,11 @@ L.HELP = {
     "/fh reset - vuelve a las asignaciones por defecto de tu clase",
     "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
-    "/fh auras [off] - prueba de auras: guarda qué se puede leer y abre una tira de iconos (off la cierra)",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
-    "/fh skin [on|off] - marco redondo encima de los marcos de Blizzard (off = aspecto original)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
-L.AURA_PROBE_SAVED = "Sonda de auras '%s' guardada (%d unidades). Tira abierta (arriba: lo que lee el addon; abajo, «Blizz»: copia de los marcos de Blizzard). Al entrar en combate se hace otra foto sola. /reload para guardarlo en disco."
-L.AURA_MIRROR_ROW = "Blizz"
-L.AURA_EVENT_ROW = "Evento"
-L.AURA_TEST_TITLE = "ForeverHeal: prueba de auras (bufos | perjuicios)"
 L.NO_BINDINGS = "No hay asignaciones. /fh reset recupera las de por defecto."
 L.BINDING_LINE = "%s -> %s (ID %d)%s"
 L.NOT_KNOWN = " [aún no aprendido]"
@@ -38,8 +32,6 @@ L.WHEEL_QUICK = "Suelta aquí: seleccionar objetivo"
 L.WHEEL_CANCEL = "Suelta aquí: cancelar"
 L.WHEEL_BLOCKED = "El juego bloqueó una acción del addon (%s). Avísame: /reload y lo miro."
 L.WHEEL_DEBUG = "Depuración de la rueda en el chat: %s."
-L.SKIN_STATUS = "Marco redondo: %s (%d marcos vestidos; previsión de curas: %d piezas)."
-L.SKIN_TIP_CLASSIC = "Usas los marcos de grupo clásicos: los círculos solo salen en los de estilo banda. Actívalo en Modo edición > Marcos de grupo (estilo banda). Queda mejor en horizontal y sin borde."
 L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"
