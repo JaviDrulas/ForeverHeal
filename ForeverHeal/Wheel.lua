@@ -41,9 +41,14 @@ local GAP = 3           -- px de separación entre porciones (los anillos ya la 
 -- casi transparentes y solo se ilumina la que soltarías. Los iconos, algo apagados salvo el elegido.
 -- Degradado (Javi, 2026-11-29): la franja de dentro (rango alto) en verde fuerte y cada una hacia
 -- fuera más transparente. Alfa de la franja k = PIECE_IDLE * PIECE_FADE^(k-1).
-local PIECE_IDLE = 0.32
-local PIECE_FADE = 0.55
-local PIECE_LIT = 0.70
+-- Solo con alfa no se notaba (Javi: "todo sigue con el mismo verde"): la rueda cae encima de barras
+-- de vida verdes y un verde más o menos transparente sobre verde se ve igual. Por eso cada franja
+-- hacia fuera también se oscurece (color × PIECE_DARK^(k-1)), y la elegida tira hacia el blanco.
+local PIECE_IDLE = 0.45
+local PIECE_FADE = 0.70
+local PIECE_DARK = 0.70
+local PIECE_LIT = 0.80
+local LIT_WHITEN = 0.35
 local ICON_IDLE = 0.75
 -- Los rangos bajos van hacia fuera: cada franja, el icono un poco más pequeño (y su rango en la
 -- esquina, como un exponente), para que se lea "más lejos = más flojo" (Javi, 2026-11-29).
@@ -307,7 +312,13 @@ local function Paint(piece, page, lit)
     local c = TINTS[page.letter]
     -- Las porciones enteras (hechizo de un solo rango) van con el alfa de la franja del medio.
     local k = piece.fhK or 2
-    piece:SetVertexColor(c[1], c[2], c[3], lit and PIECE_LIT or PIECE_IDLE * PIECE_FADE ^ (k - 1))
+    if lit then
+        local w = LIT_WHITEN
+        piece:SetVertexColor(c[1] + (1 - c[1]) * w, c[2] + (1 - c[2]) * w, c[3] + (1 - c[3]) * w, PIECE_LIT)
+    else
+        local d = PIECE_DARK ^ (k - 1)
+        piece:SetVertexColor(c[1] * d, c[2] * d, c[3] * d, PIECE_IDLE * PIECE_FADE ^ (k - 1))
+    end
 end
 
 -- Una porción por habilidad y, dentro, un anillo por rango (el de dentro = el más fuerte). Las

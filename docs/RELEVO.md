@@ -440,3 +440,13 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Pendientes: los orbes no enseñan la vida real ni con barra cuadrada (Javi juega con
   `/fh skin off`; pedir pantallazo con skin on y vida ~25 %); resaltado de objetivo/aggro en el
   aro; quitar la sonda de auras; probar en banda.
+
+## Relevo (2026-11-29, noche): remarco OK; degradado rehecho con oscurecido
+- Javi: remarco dorado "vistoso y funcionando". Degradado: "todo sigue con el mismo verde".
+  Causa probable: la rueda cae sobre barras de vida verdes; variar solo el alfa de un verde sobre
+  verde no se nota. Ahora cada franja hacia fuera también se oscurece (`PIECE_DARK` 0.70^(k-1)),
+  alfa `PIECE_IDLE` 0.45 × `PIECE_FADE` 0.70^(k-1), y la elegida tira al blanco (`LIT_WHITEN`).
+  Gate verde, SIN probar (`/reload`).
+- Borde fino de los marcos: no es el addon (Javi juega con `/fh skin off`), es que en una sesión
+  anterior se quitó el borde en el Modo edición. Se vuelve con Modo edición → Marcos de grupo →
+  "Mostrar borde".
