@@ -2,7 +2,7 @@
 local _, ns = ...
 
 ns.L = {
-    LOADED = "ForeverHeal loaded: press and drag on a group frame for the wheel (Shift = cooldowns, Alt = buffs). /fh for help.",
+    LOADED = "ForeverHeal loaded: press and drag on a group frame for the wheel (Shift = cooldowns, Ctrl = buffs; a click without dragging selects the target). /fh for help.",
     HELP = {
         "/fh list - show your click assignments",
         "/fh bind <key> <spell> - e.g. /fh bind shift-1 Renew  (1=left, 2=right, 3=middle; alt/ctrl/shift)",
@@ -14,7 +14,6 @@ ns.L = {
         "/fh wheel [on|off|debug] - turn the wheel on or off (off = plain M1 click-casting; debug = show its decisions in chat)",
         "/fh spells - checks your class rank table (diagnostics)",
         "/fh skin [on|off] - round look on top of Blizzard's group frames (off = original look)",
-        "/fh selfcast - turn off the game's self-cast key (it sends Alt-wheel buffs to you)",
     },
     QUEUED = "In combat: change saved, it will apply when combat ends.",
     PROBE_SAVED = "Probe '%s' saved (%d checks, %d secret, %d missing). /reload to write it to disk.",
@@ -32,18 +31,10 @@ ns.L = {
     RESET = "Assignments restored to your class defaults.",
     WHEEL_SLICE = "%s (R%d)",
     WHEEL_STATUS = "Wheel: %s (%d frames; %d ranks per spell; right click goes to Blizzard's frame: %s).",
-    WHEEL_QUICK = "Release here: normal heal",
+    WHEEL_QUICK = "Release here: select target",
     WHEEL_CANCEL = "Release here: cancel",
     WHEEL_BLOCKED = "The game blocked an addon action (%s). Please /reload and report it.",
     WHEEL_DEBUG = "Wheel debug in chat: %s.",
-    SELFCAST_WARN = "Your self-cast key is Alt: Alt-wheel buffs will land on you, not on the frame you picked. Type /fh selfcast to turn it off (or change it in Options > Combat).",
-    SELFCAST_DONE = "Self-cast key set to None: Alt-wheel buffs now go to the frame you picked.",
-    SELFCAST_POPUP = "ForeverHeal\n\nYour self-cast key is Alt, so buffs from the Alt wheel will land on you instead of the frame you picked.\n\nTurn the self-cast key off?",
-    SELFCAST_FIX = "Turn it off",
-    SELFCAST_LATER = "Not now",
-    SELFCAST_NEVER = "Don't ask again",
-    SELFCAST_IGNORED = "Got it, I won't ask again. /fh selfcast turns it off whenever you want.",
-    SELFCAST_OK = "Your self-cast key isn't Alt: nothing to change.",
     SKIN_STATUS = "Round frames: %s (%d frames dressed; heal prediction: %d pieces).",
     SKIN_TIP_CLASSIC = "You are using the classic party frames: the round look only works on raid-style frames. Turn them on in Edit Mode > Party Frames (raid-style). Best with horizontal layout and no border.",
     ON = "on",

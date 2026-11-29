@@ -76,7 +76,6 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.RefreshWheel()
         ns.ready = true
         ns.Print(L.LOADED)
-        ns.CheckSelfCast()
     elseif not ns.ready then
         return
     elseif event == "GROUP_ROSTER_UPDATE" then
@@ -134,10 +133,6 @@ end
 
 function commands.wheel(rest)
     ns.WheelCommand(rest)
-end
-
-function commands.selfcast()
-    ns.SelfCastCommand()
 end
 
 function commands.spells()

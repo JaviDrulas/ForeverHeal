@@ -1,8 +1,8 @@
 -- Tabla de rangos por clase: cada hechizo con los IDs de TODOS sus rangos, de menor a mayor.
 -- La rueda saca de aquí los N rangos más altos que conozcas (IsKnown), así se adapta sola al subir
 -- de nivel. Los nombres los pone el juego (ya traducidos); aquí solo van IDs.
--- `wheel` = en qué rueda va (diseño de Javi, PLAN §10): "heal" = clic izq.; "cd" = Shift+izq.
--- (CDs gordos y limpiezas); "buff" = Alt+izq. Solo hechizos que se lanzan sobre otro (los que son
+-- `wheel` = en qué rueda va (diseño de Javi, PLAN §10): "heal" = arrastrar con el izq.; "cd" = Shift
+-- (CDs gordos y limpiezas); "buff" = Ctrl. Solo hechizos que se lanzan sobre otro (los que son
 -- solo para ti, como Fuego interior u Oración desesperada, no pintan nada en un marco de grupo).
 -- `dir` = ORDEN en la rueda (quesito, 2026-11-29): la rueda se parte en tantas porciones como
 -- habilidades conozcas de esa rueda (máx. 8), la 1 arriba y las demás en el sentido del reloj.

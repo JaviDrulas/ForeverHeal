@@ -2,8 +2,10 @@
 -- soltar, la DIRECCIÓN elige el hechizo y la DISTANCIA el rango (lo más cerca = lo más fuerte).
 -- Se dibuja como un quesito (boceto de Javi, 2026-11-29): una porción por habilidad, un anillo por
 -- rango y el nombre del compañero en el centro.
--- Clic izq. = curas; Shift+izq. = CDs y limpiezas; Alt+izq. = bufos. Ctrl+izq. = clic normal (M1).
--- Soltar quieto: izq. = la asignación "1" (cura principal); Shift/Alt quietos = nada.
+-- Arrastrar con el izq. = curas; Shift+arrastrar = CDs y limpiezas; Ctrl+arrastrar = bufos.
+-- Soltar quieto (sin arrastrar), con o sin modificador = seleccionar objetivo, como Blizzard
+-- (Javi, 2026-11-29: solo se cura arrastrando). Alt queda libre: es la tecla de autolanzamiento
+-- del juego, así que Alt+arrastrar te lanza a ti lo que elijas (lo hace el cliente, no nosotros).
 --
 -- Cómo (probado en las sondas v3-v5, WheelProbe.lua en el historial de git):
 --   - El soltar solo llega si sueltas encima del MISMO botón donde pulsaste. Los marcos de Blizzard
@@ -90,9 +92,8 @@ local CLICK = [[
     if down then
         if wheel:IsShown() then wheel:Hide() end
         local w = "h"
-        if IsControlKeyDown() then w = "x"
-        elseif IsShiftKeyDown() then w = "c"
-        elseif IsAltKeyDown() then w = "b" end
+        if IsControlKeyDown() then w = "b"
+        elseif IsShiftKeyDown() then w = "c" end
         owner:SetAttribute("fh-w", w)
         owner:CallMethod("Log", "down", w, self:GetAttribute("unit"))
         if not owner:GetAttribute("fh-has-" .. w) then return false end
@@ -129,12 +130,9 @@ local CLICK = [[
     end
     local w = owner:GetAttribute("fh-w")
     owner:SetAttribute("fh-w", nil)
-    if w == "x" then return end
     if not w then return false end
-    if not owner:GetAttribute("fh-has-" .. w) then
-        if w == "h" then return end
-        return false
-    end
+    -- `return` a secas = dejar pasar el clic: la capa lleva "*type1" = "target" (seleccionar).
+    if not owner:GetAttribute("fh-has-" .. w) then return end
     if not wheel:IsShown() then return false end
     local wx, wy = wheel:GetMousePosition()
     local dx, dy
@@ -147,8 +145,7 @@ local CLICK = [[
     local r2 = dx * dx + dy * dy
     if r2 < (owner:GetAttribute("fh-dz2") or DZ2) then
         owner:CallMethod("Log", "quick", w)
-        if w == "h" then return end
-        return false
+        return
     end
     if r2 > OUT2 then
         owner:CallMethod("Log", "cancel", w)
@@ -406,8 +403,7 @@ local function UpdateHighlight()
         deco.litIcon = litIcon
     end
     if not slot then
-        local quick = s == "dead" and deco.letter == "h"
-        deco.label:SetText((quick and L.WHEEL_QUICK) or (s == "out" and L.WHEEL_CANCEL) or "")
+        deco.label:SetText((s == "dead" and L.WHEEL_QUICK) or (s == "out" and L.WHEEL_CANCEL) or "")
         return
     end
     local r = slot.ranks[i]
@@ -637,10 +633,12 @@ function ns.OverlayOf(frame)
     return overlays[frame]
 end
 
--- Qué botones lleva la capa de las asignaciones de M1: si el resto pasa al marco de Blizzard, solo
--- el izquierdo; si no, todos (y el derecho, sin asignación, abre el menú como hacía Blizzard).
+-- Qué botones lleva la capa de las asignaciones de M1. El izquierdo, nunca: en la capa el clic
+-- quieto es seleccionar objetivo ("*type1" = "target") y una asignación "type1" lo taparía. Los
+-- demás, solo si el cliente no los deja pasar al marco de Blizzard (entonces el derecho, sin
+-- asignación, abre el menú como hacía Blizzard). Con /fh wheel off las del izquierdo vuelven a valer.
 function ns.OverlayWants(button)
-    return button == 1 or not passThrough
+    return button ~= 1 and not passThrough
 end
 
 -- Crea la capa de un marco de Blizzard. Fuera de combate (lo llama el registro de marcos).
@@ -654,6 +652,8 @@ function ns.AttachWheel(frame)
     o:SetFrameLevel(frame:GetFrameLevel() + 5)
     o:SetAttribute("useparent-unit", true)
     o:SetAttribute("fh-i", i)
+    -- Clic quieto (el código seguro lo deja pasar) = seleccionar objetivo, con cualquier modificador.
+    o:SetAttribute("*type1", "target")
     -- Que el ratón siga "pasando" por el marco de Blizzard (resaltado, mouseover, tooltip) y que el
     -- clic derecho siga abriendo su menú. Si el cliente no lo tiene, la capa hace de menú.
     local okPass = o.SetPassThroughButtons and pcall(o.SetPassThroughButtons, o, unpack(PASS_BUTTONS))
@@ -693,59 +693,4 @@ function ns.WheelCommand(arg)
     end
     ns.Print(L.WHEEL_STATUS, ns.db.wheel.enabled and L.ON or L.OFF, #overlayList, bands or 0,
         passThrough and L.YES or L.NO)
-end
-
----------------------------------------------------------------------------
--- Tecla de autolanzamiento
----------------------------------------------------------------------------
--- El juego tiene una tecla de "autolanzamiento" (Opciones > Combate) que, si la mantienes al
--- lanzar, te tira el hechizo a ti aunque el botón apunte a otro. Viene en Alt, y la rueda de buffs
--- va con Alt: el buff a un compañero te caía a ti (probado 2026-11-29; en "Ninguna" va bien).
--- No la cambiamos solos (es un ajuste del jugador): avisamos y /fh selfcast la quita.
-local function SelfCastOnAlt()
-    if not GetModifiedClick then return false end
-    local key = GetModifiedClick("SELFCAST")
-    return type(key) == "string" and key:upper():find("ALT") ~= nil
-end
-
--- Ventanita típica de Blizzard arriba en el centro: quitarla, ahora no, o no avisar más.
-local function ShowSelfCastPopup()
-    if not StaticPopupDialogs or not StaticPopup_Show then
-        ns.Print(L.SELFCAST_WARN)
-        return
-    end
-    StaticPopupDialogs.FOREVERHEAL_SELFCAST = StaticPopupDialogs.FOREVERHEAL_SELFCAST or {
-        text = L.SELFCAST_POPUP,
-        button1 = L.SELFCAST_FIX,
-        button2 = L.SELFCAST_LATER,
-        button3 = L.SELFCAST_NEVER,
-        OnAccept = function() ns.SelfCastCommand() end,
-        OnAlt = function()
-            ns.db.wheel.selfcastIgnore = true
-            ns.Print(L.SELFCAST_IGNORED)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
-    StaticPopup_Show("FOREVERHEAL_SELFCAST")
-end
-
-function ns.CheckSelfCast()
-    if ns.db.wheel.enabled and not ns.db.wheel.selfcastIgnore and SelfCastOnAlt() then
-        ShowSelfCastPopup()
-    end
-end
-
--- /fh selfcast: pone la tecla de autolanzamiento en "Ninguna" y lo guarda.
-function ns.SelfCastCommand()
-    if not SetModifiedClick then return end
-    if not SelfCastOnAlt() then ns.Print(L.SELFCAST_OK) return end
-    local done = ns.RunOutOfCombat("selfcast", function()
-        SetModifiedClick("SELFCAST", "NONE")
-        if SaveBindings and GetCurrentBindingSet then SaveBindings(GetCurrentBindingSet()) end
-        ns.Print(L.SELFCAST_DONE)
-    end)
-    if not done then ns.Print(L.QUEUED) end
 end

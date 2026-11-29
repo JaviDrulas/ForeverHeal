@@ -93,7 +93,8 @@ end
 
 local function ApplyFrame(frame)
     local needsExtra = SetBindings(frame)
-    -- Con la rueda, el clic izq. lo recoge nuestra capa (Wheel.lua): lleva sus asignaciones.
+    -- Con la rueda, el clic izq. lo recoge nuestra capa (Wheel.lua) y ahí es rueda o seleccionar
+    -- objetivo: las asignaciones del izq. no van a la capa (ns.OverlayWants).
     local overlay = ns.OverlayOf and ns.OverlayOf(frame)
     if overlay then SetBindings(overlay, ns.OverlayWants) end
     -- Blizzard solo escucha clic izq. (al pulsar) y der. (al soltar); el central y los

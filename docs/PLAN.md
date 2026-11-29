@@ -235,14 +235,16 @@ Sustituye al M2 original (marcos propios, aparcado). Concreta §9:
 Sustituye a los anillos de la primera versión de esta sección.
 
 - **Todo con el clic izquierdo; el modificador elige la rueda:** izq. = curas; Shift+izq. = CDs
-  gordos y limpiezas de debufos; Alt+izq. = bufos. El derecho queda para el menú de Blizzard.
+  gordos y limpiezas de debufos; Ctrl+izq. = bufos (cambiado el 2026-11-29: antes era Alt, pero
+  Alt es la tecla de autolanzamiento del juego y te mandaba el bufo a ti). El derecho queda para
+  el menú de Blizzard.
 - **Dirección = hechizo** (máximo 6 por rueda: con más, los sectores son demasiado estrechos para
   acertar en combate). **Distancia = rango:** salen los 3-4 rangos más altos (cuántos,
   configurable). **Lo más cerca del centro = lo más fuerte**, lo más lejos = lo más bajo (Javi: si
   no, casi siempre estarías estirando hasta el final). Franjas de ~40 px por rango.
 - Hechizos de un solo rango (limpiezas, casi todos los bufos): solo dirección, sin franjas.
-- **Clic quieto (sin arrastrar), configurable:** por defecto izq. = cura principal a rango máximo
-  (como ahora); Shift y Alt quietos = nada (para no gastar un CD sin querer).
+- **Clic quieto (sin arrastrar) = seleccionar objetivo**, como Blizzard, con o sin modificador
+  (Javi, 2026-11-29; antes lanzaba la cura principal). Solo se cura arrastrando.
 - Por qué funciona: en combate el juego solo deja decidir al **soltar**, mirando dónde está el
   ratón (no sabe el camino); dirección y distancia salen solo de ese punto.
 - Técnica (probada en sondas v3-v5): botones envueltos con `WrapScript` (código restringido) en

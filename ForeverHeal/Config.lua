@@ -8,8 +8,8 @@ local _, ns = ...
 ns.ClassSpells = {
     PRIEST = {
         defaults = {
-            -- Izq. quieto = cura principal. Shift/Alt+izq. ya no van aquí: son las ruedas de CDs y
-            -- bufos (Wheel.lua); Ctrl+izq. sigue siendo un clic normal.
+            -- Con la rueda encendida el botón izq. es suyo (arrastrar = rueda, quieto = seleccionar
+            -- objetivo): las asignaciones del izq. ("1", "ctrl-1") solo valen con /fh wheel off.
             ["1"] = 2050,        -- Curación inferior
             ["ctrl-1"] = 2061,   -- Destello curativo
             ["shift-2"] = 2060,  -- Curación superior (si aún no se conoce, no se aplica)
