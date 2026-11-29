@@ -370,3 +370,25 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - **Siguiente:** que Javi pruebe la rueda centrada (clic quieto en el borde = cura normal; gesto
   desde el centro) y siga con `docs/PRUEBA-HIBRIDO.md` (combate, banda). Luego: resaltado de
   objetivo/aggro en el aro, tamaño de iconos de aura, quitar la sonda de auras.
+
+## Relevo (2026-11-30, tarde): orbes hechos; la vida del círculo no cuadra con la real
+- Hecho y probado por Javi: rueda centrada, Modo edición sin borde, título «Grupo» oculto
+  (`Skin.lua`, `SkinTitle`), aviso de marcos clásicos, rueda proporcional (`Wheel.lua`, `REFSIDE`
+  60, `MINSCALE` 0.5; banda sin probar, sin prisa), aspecto de orbe (shadow/outline/ring/gloss,
+  nombre con OUTLINE; `tools/make-wheel-art.py`). Javi: "no ha quedado mal".
+- Aviso de disipar (`DispelOverlay`): el recorte en redondo NO funciona (sigue cuadrado). Javi lo
+  acepta así; el código queda (`RoundPart`, inofensivo).
+- Previsión de curas: `PREDICT_KEYS` ya no se esconden y se recortan. Como son texturas sueltas, la
+  vida pasó a llenarse en HORIZONTAL. **Problema (pantallazos de Javi):** la barra de vida es un
+  rectángulo ancho y el círculo enseña solo el centro → con 25 % de vida el círculo parece vacío y
+  con 75 % lleno; la previsión igual. No cuadra con la barra real.
+- **Siguiente (plan propuesto, falta el sí de Javi):** hacer la barra de vida de Blizzard CUADRADA
+  (lado = lado corto del marco) y centrada: `bar:ClearAllPoints(); SetPoint("CENTER", frame);
+  SetSize(d, d)` fuera de combate, guardar sus anclajes originales para `/fh skin off`, y
+  re-aplicar en `DefaultCompactUnitFrameSetup`/`OnSizeChanged` (Blizzard la re-ancla). Con la barra
+  cuadrada el círculo enseña la barra entera y la previsión cuadra. Prueba rápida que se le propuso
+  a Javi: marcos cuadrados en Modo edición (ancho = alto) para confirmar la teoría.
+- Plan B (lo sugiere Javi si los orbes no van): volver a los cuadrados reales de Blizzard con el
+  mismo vestido (aro → borde, brillo, etc.).
+- Pendientes: resaltado de objetivo/aggro en el aro; quitar la sonda de auras
+  (`AuraProbe/AuraMirror/AuraEvents`, `/fh auras`); probar en banda.
