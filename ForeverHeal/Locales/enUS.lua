@@ -45,6 +45,7 @@ ns.L = {
     SELFCAST_IGNORED = "Got it, I won't ask again. /fh selfcast turns it off whenever you want.",
     SELFCAST_OK = "Your self-cast key isn't Alt: nothing to change.",
     SKIN_STATUS = "Round frames: %s (%d frames dressed).",
+    SKIN_TIP_CLASSIC = "You are using the classic party frames: the round look only works on raid-style frames. Turn them on in Edit Mode > Party Frames (raid-style). Best with horizontal layout and no border.",
     ON = "on",
     OFF = "off",
     YES = "yes",

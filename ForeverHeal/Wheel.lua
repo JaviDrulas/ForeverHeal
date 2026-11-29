@@ -21,6 +21,8 @@ local BAND = 40         -- px por franja de rango
 local MARGIN = 24       -- px tras la última franja; más lejos = cancelar
 local AUTOHIDE = 1.5    -- s con el ratón fuera de la rueda para que se cierre sola (si no llegó el soltar)
 local ICON = 24
+local REFSIDE = 60      -- px: lado corto de un marco de grupo "grande"; con él la rueda va a tamaño completo
+local MINSCALE = 0.5    -- la rueda no encoge más que esto (marcos de banda muy pequeños)
 local MAXDIR = 8        -- habilidades como máximo por rueda (Javi: con más, porciones muy estrechas)
 -- Quesito: piezas en ForeverHeal/Media (las genera tools/make-wheel-art.py con los MISMOS
 -- DEADZONE y BAND; ART_RADIUS = DEADZONE + 5 * BAND = radio que cubre cada imagen).
@@ -71,8 +73,16 @@ local CLICK = [[
         -- Siempre desde el centro del marco (Javi, 2026-11-30), pulses donde pulses. Soltar dentro
         -- del círculo del marco (marco redondo, Skin.lua) cuenta como clic quieto, aunque sea más
         -- grande que el círculo central de la rueda: si no, un clic quieto en el borde lanzaría otra cosa.
-        wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", l + fw / 2, b + fh / 2)
-        local rr = (fw < fh and fw or fh) / 2
+        -- Tamaño proporcional al marco (Javi, 2026-11-30): en banda los marcos son pequeños y la
+        -- rueda encoge con ellos. Todo lo que mide la rueda (franjas, cancelar) va en SUS medidas,
+        -- así que escala solo; lo que viene en medidas de pantalla (centro, círculo) se divide.
+        local side = fw < fh and fw or fh
+        local sc = side / REFSIDE
+        if sc < MINSCALE then sc = MINSCALE elseif sc > 1 then sc = 1 end
+        wheel:SetScale(sc)
+        owner:CallMethod("Log", "scale", sc)
+        wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", (l + fw / 2) / sc, (b + fh / 2) / sc)
+        local rr = side / 2 / sc
         owner:SetAttribute("fh-dz2", rr * rr > DZ2 and rr * rr or DZ2)
         wheel:Show()
         wheel:RegisterAutoHide(AUTOHIDE)
@@ -349,6 +359,8 @@ end
 local function OnWheelShow()
     local w = header:GetAttribute("fh-w")
     deco.page = pages[w]
+    -- El dibujo, a la misma escala que la rueda segura (la pone el código seguro al pulsar).
+    deco:SetScale(wheel:GetScale())
     deco.letter = w
     for letter, page in pairs(pages) do page:SetShown(letter == w) end
     if deco.lit and deco.page then Paint(deco.lit, deco.page, false) end
@@ -448,6 +460,8 @@ function ns.BuildWheel()
 
     local code = CLICK
         :gsub("BANDCODE", BandCode(bands))
+        :gsub("REFSIDE", tostring(REFSIDE))
+        :gsub("MINSCALE", tostring(MINSCALE))
         :gsub("DZ2", tostring(DEADZONE * DEADZONE))
         :gsub("OUT2", tostring(outer * outer))
         :gsub("AUTOHIDE", tostring(AUTOHIDE))

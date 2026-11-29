@@ -197,11 +197,32 @@ function ns.SkinFrame(frame)
     end)
 end
 
+-- Título "Grupo" encima de los marcos de grupo: el Modo edición quita el borde y el fondo, pero
+-- el título no (Javi, 2026-11-30). Se esconde con alfa 0 y vuelve con /fh skin off.
+local titleAlpha
+local function PartyTitle()
+    local party = _G.CompactPartyFrame
+    return (party and party.title) or _G.CompactPartyFrameTitle
+end
+
+local function SkinTitle()
+    local title = PartyTitle()
+    if not title or not title.SetAlpha then return end
+    if Enabled() then
+        if titleAlpha == nil then titleAlpha = title:GetAlpha() end
+        title:SetAlpha(0)
+    elseif titleAlpha ~= nil then
+        title:SetAlpha(titleAlpha)
+        titleAlpha = nil
+    end
+end
+
 function ns.SkinAll()
     return ns.RunOutOfCombat("skinAll", function()
         for frame in pairs(ns.frames) do
             if Enabled() then Dress(frame) else Undress(frame) end
         end
+        SkinTitle()
     end)
 end
 
@@ -232,8 +253,24 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("GROUP_ROSTER_UPDATE")
 events:RegisterEvent("UNIT_NAME_UPDATE")
-events:SetScript("OnEvent", function()
+-- Aviso (una vez por sesión): con los marcos de grupo clásicos no hay círculos, solo se visten
+-- los de estilo banda. Se lo decimos al jugador en vez de dejarle sin saber por qué no cambia nada.
+local tipShown = false
+local function CheckClassicParty()
+    if tipShown or not Enabled() or InCombatLockdown() then return end
+    if IsInGroup() and not IsInRaid() and _G.PartyFrame and _G.PartyFrame:IsShown() then
+        tipShown = true
+        ns.Print(L.SKIN_TIP_CLASSIC)
+    end
+end
+
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:SetScript("OnEvent", function(_, event)
     for frame in pairs(skins) do Refresh(frame) end
+    if event ~= "UNIT_NAME_UPDATE" then
+        C_Timer.After(2, CheckClassicParty)
+        if not InCombatLockdown() then SkinTitle() end
+    end
 end)
 
 ---------------------------------------------------------------------------
