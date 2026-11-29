@@ -70,3 +70,6 @@ ReloadUI
 UISpecialFrames
 Settings
 InterfaceOptions_AddCategory
+IsAltKeyDown
+IsControlKeyDown
+IsShiftKeyDown

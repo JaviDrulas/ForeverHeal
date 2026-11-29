@@ -11,7 +11,7 @@ local ROW_H = 26
 local TOP = 64              -- px desde arriba hasta el contenido (título + pestañas)
 local WHEEL_NAMES = { heal = "OPT_TAB_HEAL", cd = "OPT_TAB_CD", buff = "OPT_TAB_BUFF" }
 
-local win, tabs, general, list
+local win, tabs, general, list, keysPanel
 local current = "general"
 local layout, byLead        -- copia de trabajo de la disposición de la clase
 local pendingBands          -- rangos elegidos en la ventana (se aplican al recargar)
@@ -247,6 +247,140 @@ local function DrawGeneral()
 end
 
 ---------------------------------------------------------------------------
+-- Pestaña Teclas (M4): tecla con el ratón sobre el marco = hechizo
+---------------------------------------------------------------------------
+local keyRows = {}
+local capturing             -- fila que espera una tecla
+local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true }
+
+local function KeysChanged()
+    ns.RefreshWheel()
+    if InCombatLockdown() then ns.Print(L.QUEUED) end
+    Redraw()
+end
+
+local function StopCapture()
+    if capturing then
+        capturing.keyBtn:EnableKeyboard(false)
+        capturing.keyBtn:SetScript("OnKeyDown", nil)
+        capturing = nil
+    end
+end
+
+-- Formato de WoW: modificadores en orden ALT, CTRL, SHIFT ("ALT-SHIFT-Q").
+local function KeyName(key)
+    local mods = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "")
+        .. (IsShiftKeyDown() and "SHIFT-" or "")
+    return mods .. key
+end
+
+local function StartCapture(row, entry)
+    StopCapture()
+    -- En combate el juego no deja que un addon se quede con el teclado.
+    if InCombatLockdown() then ns.Print(L.OPT_KEYS_COMBAT) return end
+    capturing = row
+    row.keyBtn:SetText(L.OPT_KEY_PRESS)
+    row.keyBtn:EnableKeyboard(true)
+    if row.keyBtn.SetPropagateKeyboardInput then row.keyBtn:SetPropagateKeyboardInput(false) end
+    row.keyBtn:SetScript("OnKeyDown", function(_, key)
+        if MODIFIER_KEYS[key] then return end
+        StopCapture()
+        if key ~= "ESCAPE" then
+            local name = KeyName(key)
+            -- Una tecla, un hechizo: si ya la tenía otra fila, se la quita.
+            for _, other in ipairs(ns.KeyBindings()) do
+                if other ~= entry and other.key == name then other.key = nil end
+            end
+            entry.key = name
+        end
+        KeysChanged()
+    end)
+end
+
+local function NewKeyRow(i)
+    local r = CreateFrame("Frame", nil, keysPanel)
+    r:SetSize(WIDTH - 32, ROW_H)
+    r:SetPoint("TOPLEFT", keysPanel.rows, "TOPLEFT", 0, -(i - 1) * ROW_H)
+    r.keyBtn = Button(r, "", 110)
+    r.keyBtn:SetPoint("LEFT", 0, 0)
+    r.prev = Button(r, "<", 24)
+    r.prev:SetPoint("LEFT", r.keyBtn, "RIGHT", 8, 0)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(20, 20)
+    r.icon:SetPoint("LEFT", r.prev, "RIGHT", 4, 0)
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.name = Text(r, "GameFontHighlight", 150)
+    r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
+    r.name:SetWordWrap(false)
+    r.next = Button(r, ">", 24)
+    r.next:SetPoint("LEFT", r.name, "RIGHT", 4, 0)
+    r.del = Button(r, L.OPT_KEY_REMOVE, 70)
+    r.del:SetPoint("LEFT", r.next, "RIGHT", 6, 0)
+    keyRows[i] = r
+    return r
+end
+
+local function DrawKeys()
+    local groups, byLead = ns.SpellGroups(select(2, UnitClass("player")))
+    local keys = ns.KeyBindings()
+    local function Cycle(entry, delta)
+        local at = 1
+        for j, g in ipairs(groups) do
+            if g.lead == entry.lead then at = j end
+        end
+        at = (at - 1 + delta) % #groups + 1
+        entry.lead = groups[at].lead
+        KeysChanged()
+    end
+    for i, entry in ipairs(keys) do
+        local r = keyRows[i] or NewKeyRow(i)
+        if capturing ~= r then r.keyBtn:SetText(entry.key or L.OPT_KEY_NONE) end
+        r.keyBtn:SetScript("OnClick", function() StartCapture(r, entry) end)
+        local group = byLead[entry.lead]
+        local def, known = group and ns.ActiveDef(group)
+        local id = def and def.ids[#def.ids]
+        r.icon:SetTexture(id and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id)
+            or "Interface\\Icons\\INV_Misc_QuestionMark")
+        r.icon:SetDesaturated(not known)
+        r.name:SetText(id and (ns.SpellName(id) or def.key) or "?")
+        if known then r.name:SetTextColor(1, 1, 1) else r.name:SetTextColor(0.55, 0.55, 0.55) end
+        r.prev:SetScript("OnClick", function() Cycle(entry, -1) end)
+        r.next:SetScript("OnClick", function() Cycle(entry, 1) end)
+        r.del:SetScript("OnClick", function()
+            StopCapture()
+            table.remove(keys, i)
+            KeysChanged()
+        end)
+        r:Show()
+    end
+    for i = #keys + 1, #keyRows do keyRows[i]:Hide() end
+    keysPanel.add:ClearAllPoints()
+    keysPanel.add:SetPoint("TOPLEFT", keysPanel.rows, "TOPLEFT", 0, -#keys * ROW_H - 8)
+    keysPanel.add:SetEnabled(#keys < ns.MAX_KEYS and #groups > 0)
+    keysPanel.add:SetScript("OnClick", function()
+        local entry = { lead = groups[1].lead }
+        table.insert(keys, entry)
+        Redraw()
+        StartCapture(keyRows[#keys], entry)
+    end)
+    return #keys
+end
+
+local function BuildKeys()
+    keysPanel = CreateFrame("Frame", nil, win)
+    keysPanel:SetPoint("TOPLEFT", 16, -TOP)
+    keysPanel:SetPoint("BOTTOMRIGHT", -16, 16)
+    keysPanel.help = Text(keysPanel, "GameFontNormalSmall", WIDTH - 32)
+    keysPanel.help:SetPoint("TOPLEFT", 0, 0)
+    keysPanel.help:SetText(L.OPT_KEYS_HELP)
+    keysPanel.rows = CreateFrame("Frame", nil, keysPanel)
+    keysPanel.rows:SetPoint("TOPLEFT", keysPanel.help, "BOTTOMLEFT", 0, -10)
+    keysPanel.rows:SetSize(WIDTH - 32, 10)
+    keysPanel.add = Button(keysPanel, L.OPT_KEY_ADD, 160)
+    keysPanel:SetScript("OnHide", StopCapture)
+end
+
+---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
 Redraw = function()
@@ -255,10 +389,13 @@ Redraw = function()
         if key == current then tab:LockHighlight() else tab:UnlockHighlight() end
     end
     general:SetShown(current == "general")
-    list:SetShown(current ~= "general")
+    keysPanel:SetShown(current == "keys")
+    list:SetShown(current ~= "general" and current ~= "keys")
     local height = 360
     if current == "general" then
         DrawGeneral()
+    elseif current == "keys" then
+        height = TOP + 80 + DrawKeys() * ROW_H + 40
     else
         list.help:SetText(L.OPT_WHEEL_HELP:format(ns.WHEEL_MAXDIR))
         local n = DrawWheel(current)
@@ -302,9 +439,9 @@ local function BuildWindow()
     tabs = {}
     local prev
     for _, def in ipairs({ { "general", "OPT_TAB_GENERAL" }, { "heal", "OPT_TAB_HEAL" },
-        { "cd", "OPT_TAB_CD" }, { "buff", "OPT_TAB_BUFF" } }) do
+        { "cd", "OPT_TAB_CD" }, { "buff", "OPT_TAB_BUFF" }, { "keys", "OPT_TAB_KEYS" } }) do
         local key = def[1]
-        local b = Button(f, L[def[2]], 104)
+        local b = Button(f, L[def[2]], 84)
         if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", 16, -30) end
         b:SetScript("OnClick", function()
             current = key
@@ -315,6 +452,7 @@ local function BuildWindow()
     end
 
     BuildGeneral()
+    BuildKeys()
     list = CreateFrame("Frame", nil, f)
     list:SetPoint("TOPLEFT", 16, -(TOP + 34))
     list:SetSize(WIDTH - 24, 10)

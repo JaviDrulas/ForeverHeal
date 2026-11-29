@@ -58,5 +58,12 @@ ns.L = {
     OPT_NO_CLASS = "Your class has no spell table yet (priest, druid, shaman and paladin for now).",
     OPT_PANEL_DESC = "Wheels, spells and their order are set in ForeverHeal's own window (also with /fh).",
     OPT_OPEN = "Open ForeverHeal options",
+    OPT_TAB_KEYS = "Keys",
+    OPT_KEYS_HELP = "With the mouse over a group member, the key casts that spell (your highest rank). While you are over the frame the key stops doing its usual thing. Needs the wheel turned on. Saved for your whole class.",
+    OPT_KEY_PRESS = "Press a key...",
+    OPT_KEY_NONE = "(no key)",
+    OPT_KEY_REMOVE = "Remove",
+    OPT_KEY_ADD = "Add key",
+    OPT_KEYS_COMBAT = "Keys can't be set in combat: try again when it ends.",
     FRAMES_SUMMARY = "%d Blizzard frames registered (late-frame hook: %s; game click bindings: %s). Visible:",
 }

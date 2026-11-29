@@ -187,3 +187,26 @@ function ns.ResetLayout(class)
     class = class or select(2, UnitClass("player"))
     if ns.db.layout then ns.db.layout[class] = nil end
 end
+
+---------------------------------------------------------------------------
+-- Teclas sobre el marco (M4, 2026-11-30): con el ratón encima de un compañero, una tecla lanza un
+-- hechizo de la tabla en su rango más alto. Por clase, en ns.db.keys[CLASE] = { {key, lead}... }
+-- (key con el formato de WoW: "Q", "SHIFT-2", "ALT-CTRL-F"; lead = grupo de SpellGroups).
+---------------------------------------------------------------------------
+ns.MAX_KEYS = 12
+
+function ns.KeyBindings(class)
+    class = class or select(2, UnitClass("player"))
+    ns.db.keys = ns.db.keys or {}
+    ns.db.keys[class] = ns.db.keys[class] or {}
+    return ns.db.keys[class]
+end
+
+-- ID del rango más alto que conoces del hechizo de esa tecla (nil si aún no lo conoces).
+function ns.KeySpell(k)
+    local _, byLead = ns.SpellGroups(select(2, UnitClass("player")))
+    local group = byLead[k.lead]
+    if not group then return nil end
+    local top = ns.TopKnownRanks(ns.ActiveDef(group), 1)[1]
+    return top and top.id
+end

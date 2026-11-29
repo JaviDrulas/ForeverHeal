@@ -97,9 +97,23 @@ local virtual = {}           -- [atributo] = valor (o false = borrar): botones v
 ---------------------------------------------------------------------------
 -- Sobre cada capa. `self` = capa, `owner` = cabecera. `down` = pulsar, si no = soltar.
 local CLICK = [[
-    if down then
+    local isKey = button:sub(1, 3) == "fhk"
+    if down or isKey then
         local host = owner:GetFrameRef("host" .. self:GetAttribute("fh-i"))
         if host then self:SetAttribute("unit", host:GetAttribute("unit")) end
+    end
+    -- Tecla sobre el marco (ver KEYS_ON): lanza al pulsar. Si este cliente solo manda el soltar,
+    -- lanza al soltar; si manda los dos, el soltar no repite.
+    if isKey then
+        if down then
+            self:SetAttribute("fh-kd", true)
+            return
+        end
+        if self:GetAttribute("fh-kd") then
+            self:SetAttribute("fh-kd", nil)
+            return false
+        end
+        return
     end
     if button ~= "LeftButton" then
         if down then return false end
@@ -193,6 +207,20 @@ local CLICK = [[
 ]]
 
 -- Al ocultarse la rueda (soltar, autoocultar, otro clic), la capa crecida vuelve a cubrir su marco.
+-- Teclas sobre el marco (M4, 2026-11-30; la técnica de Clique): al entrar el ratón en la capa, cada
+-- tecla configurada se ata a un clic de la capa con el botón virtual "fhkN" (prioridad: tapa lo que
+-- haga esa tecla normalmente); al salir, se sueltan y la tecla vuelve a lo suyo.
+local KEYS_ON = [[
+    local n = owner:GetAttribute("fh-kn") or 0
+    for i = 1, n do
+        local key = owner:GetAttribute("fh-k" .. i)
+        if key then self:SetBindingClick(true, key, self:GetName(), "fhk" .. i) end
+    end
+]]
+local KEYS_OFF = [[
+    self:ClearBindings()
+]]
+
 local HIDE = [[
     for i = 1, owner:GetAttribute("fh-n") or 0 do
         local b = owner:GetFrameRef("ov" .. i)
@@ -729,6 +757,18 @@ local function Refresh()
         header:SetAttribute("fh-ns-" .. def.letter, #slots)
         DrawPage(pages[def.letter], slots)
     end
+    -- Teclas: la N-ésima tecla lanza su hechizo (rango más alto que conozcas) con el botón "fhkN".
+    local keys = ns.KeyBindings()
+    for i = 1, math.max(#keys, header:GetAttribute("fh-kn") or 0) do
+        local k = keys[i]
+        local id = k and ns.KeySpell(k)
+        header:SetAttribute("fh-k" .. i, (k and id) and k.key or nil)
+        virtual["*type-fhk" .. i] = id and "spell" or false
+        virtual["*spell-fhk" .. i] = id or false
+        virtual["type-fhk" .. i] = id and "spell" or false
+        virtual["spell-fhk" .. i] = id or false
+    end
+    header:SetAttribute("fh-kn", #keys)
     for _, o in ipairs(overlayList) do ApplyVirtual(o) end
 end
 
@@ -768,7 +808,9 @@ function ns.AttachWheel(frame)
     if o.SetPropagateMouseMotion then pcall(o.SetPropagateMouseMotion, o, true) end
     if passThrough == nil then passThrough = okPass and true or false end
     if passThrough then
-        o:RegisterForClicks("LeftButtonDown", "LeftButtonUp")
+        -- "Any": las teclas llegan como clics con el botón virtual fhkN. Los botones que pasan al
+        -- marco de Blizzard (derecho, central...) no llegan a la capa, así que no cambia nada más.
+        o:RegisterForClicks("AnyDown", "AnyUp")
     else
         o:RegisterForClicks("AnyDown", "AnyUp")
         o:SetAttribute("*type2", "togglemenu")
@@ -779,6 +821,9 @@ function ns.AttachWheel(frame)
     header:SetFrameRef("host" .. i, frame)
     header:SetAttribute("fh-n", i)
     header:WrapScript(o, "OnClick", header.clickCode)
+    header:WrapScript(o, "OnEnter", KEYS_ON)
+    header:WrapScript(o, "OnLeave", KEYS_OFF)
+    header:WrapScript(o, "OnHide", KEYS_OFF)
     ApplyVirtual(o)
     o:SetShown(ns.db.wheel.enabled and true or false)
     return o

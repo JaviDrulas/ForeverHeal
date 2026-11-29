@@ -583,3 +583,28 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   `/reload` y `node tools/read-probe.mjs` → si sale "❌NO EXISTE" en algún rango, ese ID está mal
   (pegar la sección "Hechizos" y lo arreglo). Abrir la rueda en un compañero (arrastrar, Shift,
   Ctrl). Si un personaje ya había entrado antes con el addon, `/fh reset` para las asignaciones.
+
+## Hecho (2026-11-30): teclas sobre el marco (M4) + zip — a falta de prueba en el juego
+- **Zip (c558381):** `powershell -File tools\package.ps1` → pasa el gate y crea
+  `dist\ForeverHeal-0.2.0.zip` (dentro, la carpeta `ForeverHeal\` lista para `AddOns`). README con
+  cómo instalarlo. Publicar en CurseForge/Wago: sin decidir (es público, preguntar a Javi).
+- **Teclas (decisión de Javi: tecla = hechizo fijo, como Clique):** pestaña «Teclas» en `/fh`:
+  "Añadir tecla" → pulsas la tecla (con Shift/Ctrl/Alt si quieres) → con < > eliges el hechizo de tu
+  tabla. Con el ratón sobre un compañero, la tecla le lanza ese hechizo en tu rango más alto.
+  Se guarda por clase en `ns.db.keys[CLASE]` (`Ranks.lua`: `ns.KeyBindings`, `ns.KeySpell`).
+- Cómo: al entrar el ratón en la capa de la rueda, código seguro (`KEYS_ON` en `Wheel.lua`) ata
+  cada tecla a un clic de la capa con el botón virtual `fhkN` (`SetBindingClick` con prioridad); al
+  salir o esconderse, `ClearBindings`. La capa ahora se registra para `AnyDown/AnyUp` (los botones
+  que pasan al marco de Blizzard no le llegan). Lanza al pulsar; si el cliente solo manda el
+  soltar, al soltar (atributo `fh-kd` para no lanzar dos veces).
+- Limitación: solo con la rueda encendida (la capa es la que recoge las teclas).
+
+### Qué probar (Javi, unos 10 min) — basta `/reload`
+1. `/fh` → Teclas → Añadir tecla → pulsa Q → con > elige Renovar. Con el ratón sobre un compañero,
+   Q → le cae Renovar. Fuera de un marco, Q hace lo de siempre. Probarlo también en combate.
+2. Una tecla con modificador (p. ej. Shift+E) y otra numérica (2).
+3. Que el clic izquierdo, la rueda, el clic derecho (menú) y seleccionar sigan igual que antes
+   (la capa cambió cómo se registra para clics).
+- Si falla: `/fh wheel debug`, `/reload`, `node tools/read-probe.mjs` (sección "Rueda"). Riesgo
+  principal: que el cliente no acepte el nombre del marco en `SetBindingClick` (la tecla no hace
+  nada) o que la capa con `AnyDown` se coma algún clic que antes pasaba.
