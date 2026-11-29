@@ -330,3 +330,8 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
      probable tras esto, pero barato si Javi lo descarga: 15 min).
 - La sonda (`AuraProbe.lua`, `AuraMirror.lua`, `AuraEvents.lua`, `/fh auras`) puede quedarse de
   momento; quitarla cuando se decida el camino.
+- **Decisión de Javi (2026-11-29): marco híbrido.** Quiere ver cómo quedaría (prototipo). HealBot de
+  Forever ya está instalado en `D:\Wow\World of Warcraft\_forever_\Interface\AddOns\HealBot*`, y
+  Javi ha visto que **tampoco enseña los debuffs en combate** (confirma la conclusión: lo de los
+  auras en combate es solo de retail). Echarle un ojo opcional a su código, por si hay alguna idea
+  para vestir/colocar marcos. Siguiente: plan del marco híbrido (presentar antes de programar) y prototipo.
