@@ -450,3 +450,22 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Borde fino de los marcos: no es el addon (Javi juega con `/fh skin off`), es que en una sesión
   anterior se quitó el borde en el Modo edición. Se vuelve con Modo edición → Marcos de grupo →
   "Mostrar borde".
+
+## Encargo (2026-11-29, tarde) para Fable 5.2 — Javi se ha ido, trabajar sin esperarle
+- Javi probó y ve PERFECTO el remarco dorado y el degradado verde. Dice que "está quedando bastante fino".
+- **Tarea 1 — pasada visual a la rueda (`Wheel.lua`, arte en `tools/make-wheel-art.py`):** Javi
+  pide que Fable le dé una pasada visual al anillo y EJECUTE las propuestas que se le ocurran
+  (sin preguntar). Respetar lo ya decidido: misma forma y orden en todos los marcos (memoria),
+  rueda "fantasma" que no tape a los demás, franjas más anchas dentro (`BAND_W`), degradado verde
+  dentro→fuera, iconos que encogen + número de rango, remarco dorado del objetivo.
+- **Tarea 2 — cambio de controles (Javi):**
+  - Clic izquierdo quieto (sin arrastrar) = **seleccionar objetivo**, como Blizzard por defecto
+    (hoy lanza la cura principal "1"). Solo arrastrando se cura.
+  - **Ctrl + arrastrar = bufos** (hoy es Alt). Ctrl + clic quieto: lo que tenga sentido (objetivo).
+  - **Alt queda libre**: es la tecla de autolanzamiento por defecto del juego. Así no hace falta
+    tocar ajustes del jugador: quitar el aviso/ventana de autolanzamiento (`ns.CheckSelfCast`,
+    `ShowSelfCastPopup`, `/fh selfcast`) y sus textos en `Locales` (es + en).
+  - Shift + arrastrar = CDs/limpiezas (sin cambios).
+  - Actualizar cabecera de `Wheel.lua`, docs de prueba y textos visibles (localizados es + en).
+- Gate: `powershell -File tools\validate.ps1`. Commit + push tras cada bloque en verde.
+- Dejar al final de este fichero qué probar en el juego para cuando vuelva Javi.
