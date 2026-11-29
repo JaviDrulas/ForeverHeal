@@ -420,3 +420,9 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   vestido, vía `ns.SkinDiameter`; borde de 2 px si es cuadrado). Y rangos: icono más pequeño en
   cada franja hacia fuera (`ICON_SHRINK`, mínimo `ICON_MIN`) y número de rango en la esquina
   superior derecha, como exponente (no en hechizos de una sola porción).
+- Javi no vio el remarco, pero su pantallazo era igual al anterior (iconos sin encoger ni número)
+  y el registro de la rueda acaba a las 14:11:25, antes de recargar (14:11:35): casi seguro probó
+  con el código viejo. Pendiente de confirmar tras reiniciar el juego.
+- Franjas de ancho variable, más anchas dentro: `BAND_W = {52, 42, 34, 28, 24}` en `Wheel.lua` y
+  en `tools/make-wheel-art.py` (arte regenerado). `Edge(k)` = radio exterior de la franja k; lo
+  usan el código seguro (BandCode), `Pick`, la posición de iconos y `outer`.

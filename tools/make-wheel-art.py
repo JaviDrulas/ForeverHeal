@@ -2,15 +2,19 @@
 # Todas son cuadradas, del tamaño de la rueda entera (CANVAS px de radio) y se pintan en blanco: el
 # color lo pone el addon (SetVertexColor). Las porciones salen de recortar los anillos con dos
 # máscaras de medio plano giradas, así que no hace falta una imagen por cada número de porciones.
-# Si cambias CENTER/BAND/GAP aquí, cámbialos también en Wheel.lua.
+# Si cambias CENTER/BAND_W/GAP aquí, cámbialos también en Wheel.lua.
 import os
 from PIL import Image, ImageDraw
 
 CENTER = 22        # px: radio del círculo central (= DEADZONE en Wheel.lua)
-BAND = 40          # px por anillo
+BAND_W = [52, 42, 34, 28, 24]   # px de cada anillo, de dentro afuera (= BAND_W en Wheel.lua)
 MAXBANDS = 5
 GAP = 3            # px de separación entre piezas
-CANVAS = CENTER + MAXBANDS * BAND   # radio que cubre la imagen (Wheel.lua: ART_RADIUS)
+def edge(k):
+    return CENTER + sum(BAND_W[:k])
+
+
+CANVAS = edge(MAXBANDS)   # radio que cubre la imagen (Wheel.lua: ART_RADIUS)
 SIZE = 256         # px de la imagen (el juego la estira a 2*CANVAS)
 SS = 4             # supermuestreo para bordes suaves
 
@@ -47,8 +51,8 @@ def halfplane():
 
 os.makedirs(OUT, exist_ok=True)
 for k in range(1, MAXBANDS + 1):
-    save(annulus(CENTER + (k - 1) * BAND + GAP / 2, CENTER + k * BAND - GAP / 2), "ring%d" % k)
-    save(annulus(CENTER + GAP / 2, CENTER + k * BAND - GAP / 2), "full%d" % k)
+    save(annulus(edge(k - 1) + GAP / 2, edge(k) - GAP / 2), "ring%d" % k)
+    save(annulus(CENTER + GAP / 2, edge(k) - GAP / 2), "full%d" % k)
 save(annulus(0, CENTER - GAP / 2), "center")
 halfplane()
 

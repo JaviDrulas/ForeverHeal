@@ -17,7 +17,15 @@ local _, ns = ...
 local L = ns.L
 
 local DEADZONE = 22     -- px: radio del círculo central (soltar dentro = clic quieto)
-local BAND = 40         -- px por franja de rango
+-- px de ancho de cada franja de rango, de dentro afuera. Más ancha dentro (Javi, 2026-11-29):
+-- "más grande = más curación" se ve en la rueda. Los mismos números en tools/make-wheel-art.py.
+local BAND_W = { 52, 42, 34, 28, 24 }
+-- Radio exterior de la franja k (Edge(0) = DEADZONE, el círculo central).
+local function Edge(k)
+    local r = DEADZONE
+    for i = 1, k do r = r + BAND_W[i] end
+    return r
+end
 local MARGIN = 24       -- px tras la última franja; más lejos = cancelar
 local AUTOHIDE = 1.5    -- s con el ratón fuera de la rueda para que se cierre sola (si no llegó el soltar)
 local ICON = 24
@@ -25,8 +33,8 @@ local REFSIDE = 60      -- px: lado corto de un marco de grupo "grande"; con él
 local MINSCALE = 0.5    -- la rueda no encoge más que esto (marcos de banda muy pequeños)
 local MAXDIR = 8        -- habilidades como máximo por rueda (Javi: con más, porciones muy estrechas)
 -- Quesito: piezas en ForeverHeal/Media (las genera tools/make-wheel-art.py con los MISMOS
--- DEADZONE y BAND; ART_RADIUS = DEADZONE + 5 * BAND = radio que cubre cada imagen).
-local ART_RADIUS = DEADZONE + 5 * BAND
+-- DEADZONE y BAND_W; ART_RADIUS = Edge(5) = radio que cubre cada imagen).
+local ART_RADIUS = Edge(5)
 local GAP = 3           -- px de separación entre porciones (los anillos ya la traen en la imagen)
 -- Rueda "fantasma" (Javi, 2026-11-29): la rueda tapaba a los demás jugadores del grupo. Misma rueda
 -- y mismo orden en todos los marcos (se tira de memoria), pero sin disco de fondo: las porciones
@@ -175,12 +183,12 @@ local HIDE = [[
     end
 ]]
 
--- Franja según la distancia (comparando cuadrados: no hay raíz). Franja k si r < DEADZONE + k*BAND.
+-- Franja según la distancia (comparando cuadrados: no hay raíz). Franja k si r < Edge(k).
 local function BandCode(n)
     if n <= 1 then return "k = 1" end
     local parts = {}
     for k = 1, n - 1 do
-        local r = DEADZONE + k * BAND
+        local r = Edge(k)
         parts[#parts + 1] = ("%s r2 < %d then k = %d"):format(k == 1 and "if" or "elseif", r * r, k)
     end
     parts[#parts + 1] = ("else k = %d end"):format(n)
@@ -215,7 +223,11 @@ local function Pick(dx, dy, n)
     local a = math.atan2(dx, dy)          -- 0 = arriba, sentido del reloj
     local step = 2 * math.pi / n
     local s = math.floor((a + step / 2) / step) % n + 1
-    local k = math.min(bands, math.floor((math.sqrt(r2) - DEADZONE) / BAND) + 1)
+    local r = math.sqrt(r2)
+    local k = bands
+    for i = 1, bands - 1 do
+        if r < Edge(i) then k = i break end
+    end
     return s, k
 end
 
@@ -337,7 +349,7 @@ local function DrawPage(page, slots)
             usedIcon = usedIcon + 1
             local icon = page.pool[usedIcon] or NewIcon(page)
             page.pool[usedIcon] = icon
-            local radius = slot.single and (DEADZONE + bands * BAND / 2) or (DEADZONE + (k - 0.5) * BAND)
+            local radius = slot.single and ((DEADZONE + Edge(bands)) / 2) or ((Edge(k - 1) + Edge(k)) / 2)
             local x, y = Polar(SlotAngle(s, n), radius)
             icon:ClearAllPoints()
             icon:SetPoint("CENTER", page, "CENTER", x, y)
@@ -493,7 +505,7 @@ function ns.BuildWheel()
     if header then return end
     local cfg = ns.db.wheel
     bands = math.max(1, math.min(5, tonumber(cfg.bands) or 3))
-    outer = DEADZONE + bands * BAND + MARGIN
+    outer = Edge(bands) + MARGIN
     local size = outer * 2
     ns.db.wheelLog = ns.db.wheelLog or {}
 
