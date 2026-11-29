@@ -404,3 +404,14 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   cambiar el tamaño en Modo edición recoloca bien; sin errores de taint en combate.
 - Si al mover la barra salen errores de taint (contaminación) en combate → plan B: cuadrados de
   Blizzard con el mismo aspecto.
+
+## En curso (2026-11-29): rueda fantasma; la barra cuadrada NO arregló los orbes
+- Javi: con la barra cuadrada los orbes "siguen saliendo regular y no enseñan la realidad"; juega
+  con `/fh skin off` (marcos de Blizzard normales). Problema abierto: falta saber qué se ve mal
+  exactamente (pedir pantallazo con skin on y la vida a ~25 %/75 %).
+- Rueda: tapaba a los demás jugadores. Javi descarta órdenes distintos según el marco (se tira de
+  memoria). Hecho en `Wheel.lua` (gate verde, sin probar): rueda "fantasma", misma forma y orden,
+  sin disco oscuro ni nombre en el centro; porciones al 8 % y la elegida al 55 %
+  (`PIECE_IDLE/PIECE_LIT`); iconos al 75 % y el elegido al 100 % (`ICON_IDLE`).
+- Si aún tapa demasiado: siguiente paso sería franjas más estrechas (`BAND`, hay que regenerar el
+  arte con `tools/make-wheel-art.py`) y que la franja 1 empiece en el borde del marco.

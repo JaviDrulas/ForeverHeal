@@ -28,6 +28,12 @@ local MAXDIR = 8        -- habilidades como máximo por rueda (Javi: con más, p
 -- DEADZONE y BAND; ART_RADIUS = DEADZONE + 5 * BAND = radio que cubre cada imagen).
 local ART_RADIUS = DEADZONE + 5 * BAND
 local GAP = 3           -- px de separación entre porciones (los anillos ya la traen en la imagen)
+-- Rueda "fantasma" (Javi, 2026-11-29): la rueda tapaba a los demás jugadores del grupo. Misma rueda
+-- y mismo orden en todos los marcos (se tira de memoria), pero sin disco de fondo: las porciones
+-- casi transparentes y solo se ilumina la que soltarías. Los iconos, algo apagados salvo el elegido.
+local PIECE_IDLE = 0.08
+local PIECE_LIT = 0.55
+local ICON_IDLE = 0.75
 local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
 local TINTS = { h = { 0.30, 0.85, 0.40 }, c = { 1.00, 0.60, 0.20 }, b = { 0.35, 0.65, 1.00 } }
 local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
@@ -245,6 +251,7 @@ local function NewIcon(page)
     f.tex = f:CreateTexture(nil, "ARTWORK")
     f.tex:SetAllPoints()
     f.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    f:SetAlpha(ICON_IDLE)
     return f
 end
 
@@ -269,7 +276,7 @@ end
 
 local function Paint(piece, page, lit)
     local c = TINTS[page.letter]
-    piece:SetVertexColor(c[1], c[2], c[3], lit and 0.75 or 0.28)
+    piece:SetVertexColor(c[1], c[2], c[3], lit and PIECE_LIT or PIECE_IDLE)
 end
 
 -- Una porción por habilidad y, dentro, un anillo por rango (el de dentro = el más fuerte). Las
@@ -346,6 +353,12 @@ local function UpdateHighlight()
         if lit then Paint(lit, page, true) end
         deco.lit = lit
     end
+    local litIcon = slot and slot.icons[i]
+    if deco.litIcon ~= litIcon then
+        if deco.litIcon then deco.litIcon:SetAlpha(ICON_IDLE) end
+        if litIcon then litIcon:SetAlpha(1) end
+        deco.litIcon = litIcon
+    end
     if not slot then
         local quick = s == "dead" and deco.letter == "h"
         deco.label:SetText((quick and L.WHEEL_QUICK) or (s == "out" and L.WHEEL_CANCEL) or "")
@@ -365,6 +378,8 @@ local function OnWheelShow()
     for letter, page in pairs(pages) do page:SetShown(letter == w) end
     if deco.lit and deco.page then Paint(deco.lit, deco.page, false) end
     deco.lit = nil
+    if deco.litIcon then deco.litIcon:SetAlpha(ICON_IDLE) end
+    deco.litIcon = nil
     -- Nombre del compañero en el centro (con su color de clase): la capa crecida lleva su unidad.
     local unit
     for _, o in ipairs(overlayList) do
@@ -436,15 +451,12 @@ function ns.BuildWheel()
     deco:SetFrameStrata("DIALOG")
     deco:EnableMouse(false)
     deco:Hide()
-    local center = deco:CreateTexture(nil, "BORDER")
-    center:SetTexture(MEDIA .. "center")
-    center:SetSize(ART_RADIUS * 2, ART_RADIUS * 2)
-    center:SetPoint("CENTER")
-    center:SetVertexColor(0, 0, 0, 0.75)
+    -- Sin disco oscuro de fondo ni nombre en el centro (rueda fantasma): el marco ya enseña el nombre.
     deco.name = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     deco.name:SetPoint("CENTER")
     deco.name:SetWidth(DEADZONE * 2 + 16)
     deco.name:SetWordWrap(false)
+    deco.name:Hide()
     deco.label = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     deco.label:SetPoint("TOP", deco, "CENTER", 0, -(outer + 4))
     for _, def in ipairs(WHEELS) do
