@@ -111,12 +111,93 @@ local function FindAuraIcons(frame)
     return found
 end
 
+-- Ronda 3b: el marco de grupo de Forever no tiene iconos de aura entre sus hijos (árbol de la
+-- ronda 3), así que se buscan en TODOS los marcos del juego (EnumerateFrames) y se quedan los
+-- que "pertenecen" a un marco de grupo: cuelgan de él (padre, abuelo...) o están anclados a él.
+local function Owner(f)
+    local ok, owner = pcall(function()
+        local p, n = f, 0
+        while p and n < 6 do
+            if ns.frames[p] then return p end
+            p = p:GetParent()
+            n = n + 1
+        end
+        for i = 1, f:GetNumPoints() do
+            local _, rel = f:GetPoint(i)
+            local r, m = rel, 0
+            while type(r) == "table" and m < 4 do
+                if ns.frames[r] then return r end
+                r = r.GetParent and r:GetParent()
+                m = m + 1
+            end
+        end
+    end)
+    return ok and owner or nil
+end
+
+local function NameOf(f)
+    local ok, name = pcall(function()
+        return f:GetName() or (f:GetParent() and KeyIn(f:GetParent(), f)) or "?"
+    end)
+    return ok and name or "?"
+end
+
+local globalCache, globalAt = {}, -10
+-- Lista de { frame, icon, owner } de todo el juego; se rehace como mucho cada 2 s.
+local function GlobalAuraIcons()
+    if GetTime() - globalAt < 2 then return globalCache end
+    globalAt = GetTime()
+    local out = {}
+    local test = _G.ForeverHealAuraTest
+    local f = EnumerateFrames()
+    while f do
+        local ok, tex = pcall(AuraIconOf, f)
+        if not (ok and tex) then
+            -- Sin reloj dentro: vale igual si el nombre suena a aura (puede no tener textura).
+            local okN, name = pcall(f.GetName, f)
+            local l = okN and type(name) == "string" and name:lower() or ""
+            if l:find("aura") or l:find("buff") then
+                ok = true
+                local cand = f.icon or f.Icon or f.Texture
+                tex = IsObj(cand, "Texture") and cand or false
+            end
+        end
+        if ok and tex ~= nil then
+            -- Fuera los iconos de nuestra propia tira.
+            local okM, mine = pcall(function()
+                local p, n = f, 0
+                while p and n < 5 do
+                    if p == test then return true end
+                    p = p:GetParent()
+                    n = n + 1
+                end
+            end)
+            if not (okM and mine) then
+                out[#out + 1] = { frame = f, icon = tex or nil, owner = Owner(f) }
+            end
+        end
+        f = EnumerateFrames(f)
+    end
+    globalCache = out
+    return out
+end
+
+local function GlobalFor(frame)
+    local out = {}
+    for _, it in ipairs(GlobalAuraIcons()) do
+        if it.owner == frame then out[#out + 1] = it end
+    end
+    return out
+end
+
 -- Copia los iconos encontrados en los hijos a una fila nuestra (buffs y debuffs juntos).
 local function CopyFound(found, mine)
     for _, b in ipairs(mine) do b:Hide() end
     if live then live.mirrorFound = math.max(live.mirrorFound or 0, #found) end
     local i = 0
-    for _, it in ipairs(found) do
+    local withIcon = {}
+    for _, it in ipairs(found) do if it.icon then withIcon[#withIcon + 1] = it end end
+    for _, it in ipairs(withIcon) do
         local okS, shown = pcall(it.frame.IsShown, it.frame)
         Count("hijo: IsShown", okS, shown)
         local secretShown = okS and IsSecret(shown)
@@ -188,7 +269,9 @@ local function RefreshMirror()
                 local all = {}
                 for _, b in ipairs(row.buffs) do all[#all + 1] = b end
                 for _, b in ipairs(row.debuffs) do all[#all + 1] = b end
-                CopyFound(FindAuraIcons(frame), all)
+                local found = FindAuraIcons(frame)
+                if #found == 0 then found = GlobalFor(frame) end
+                CopyFound(found, all)
             end
         else
             row.label:SetText(L.AURA_MIRROR_ROW)
@@ -219,9 +302,15 @@ end
 -- Qué hay dentro de un marco de Blizzard: claves que suenan a auras y cómo son sus iconos.
 function ns.MirrorStructure()
     local out = { frames = 0 }
+    -- Se mira el marco del propio jugador (el que seguro tiene auras: Fuego interno, entereza...).
+    local pick
     for frame in pairs(ns.frames) do
         out.frames = out.frames + 1
-        if not out.name and frame:IsVisible() then
+        local u = frame.unit or frame:GetAttribute("unit")
+        if frame:IsVisible() and u and UnitIsUnit(u, "player") then pick = frame end
+    end
+    for frame in pairs(ns.frames) do
+        if not out.name and frame:IsVisible() and (not pick or frame == pick) then
             out.name = frame:GetName() or "?"
             out.keys = {}
             for k, v in pairs(frame) do
@@ -235,6 +324,41 @@ function ns.MirrorStructure()
             out.found = {}
             for _, it in ipairs(FindAuraIcons(frame)) do
                 out.found[#out.found + 1] = (it.frame:GetName() or it.key or "?") .. " (" .. it.frame:GetObjectType() .. ")"
+            end
+            -- Búsqueda global: todos los "iconos con reloj" del juego (salen también los de las
+            -- barras de acción); se guardan los que pertenecen a un marco de grupo y los que
+            -- suenan a aura por el nombre.
+            globalAt = -10
+            local all = GlobalAuraIcons()
+            out.globalTotal = #all
+            out.global = {}
+            for _, it in ipairs(all) do
+                local name = NameOf(it.frame)
+                local okP, parent = pcall(function() return NameOf(it.frame:GetParent()) end)
+                local lname = tostring(name):lower() .. " " .. tostring(okP and parent or ""):lower()
+                if it.owner or lname:find("aura") or lname:find("buff") or lname:find("defensive") then
+                    local okS, shown = pcall(it.frame.IsShown, it.frame)
+                    out.global[#out.global + 1] = string.format("%s (%s) padre=%s dueño=%s vis=%s",
+                        name, it.frame:GetObjectType(), okP and parent or "?",
+                        it.owner and NameOf(it.owner) or "-",
+                        not okS and "?" or (IsSecret(shown) and "secreto") or tostring(shown))
+                    if #out.global >= 60 then break end
+                end
+            end
+            -- BigDefensiveBuff es lo único con pinta de icono que tiene el marco: ¿dónde vive?
+            local bd = frame.BigDefensiveBuff
+            if type(bd) == "table" and bd.GetObjectType then
+                local okB, desc = pcall(function()
+                    local parts = { bd:GetObjectType(), "padre=" .. NameOf(bd:GetParent()) }
+                    local ks = {}
+                    for k, v in pairs(bd) do if type(k) == "string" then ks[#ks + 1] = k .. "=" .. type(v) end end
+                    table.sort(ks)
+                    parts[#parts + 1] = "claves: " .. table.concat(ks, " ")
+                    return table.concat(parts, "; ")
+                end)
+                out.bigDefensive = okB and desc or ("error: " .. tostring(desc))
+            else
+                out.bigDefensive = type(bd)
             end
             local b1 = type(frame.buffFrames) == "table" and frame.buffFrames[1]
             if b1 then

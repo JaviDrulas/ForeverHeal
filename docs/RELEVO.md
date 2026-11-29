@@ -292,3 +292,16 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   - si «Evento» se llena en combate → marcos propios viables con esa vía: plan del marco redondo (paso 2).
   - si solo «Blizz» → marcos propios "a caballo" de los de Blizzard (ocultos con alpha 0).
   - si nada → HealBot de Forever instalado por Javi y leer su código; o mudar (SetParent) los iconos de Blizzard.
+- **Resultado ronda 3 (Javi: "no parece que haya cambios"):**
+  - Vía evento: `updateInfo` llega en combate, pero `isFullUpdate` es un **booleano secreto** y el
+    `if` de la sonda petaba (39 errores), así que nunca leyó `addedAuras`. Pintar iconos ya
+    guardados en combate SÍ va (SetTexture 174 OK en combate). `GetAuraDuration(id)` en combate:
+    error de taint → sin reloj en combate.
+  - Vía hijos: el marco `CompactPartyFrameMemberN` no tiene NINGÚN icono de aura entre sus hijos
+    (solo barras, rol, ready check, ping y nuestro catcher); `BigDefensiveBuff` tampoco cuelga de él.
+- **Ronda 3b (en prueba, gate verde):** la vía evento mira `IsSecret(isFullUpdate)` y lee
+  added/removed/updated por separado (anota qué partes llegan secretas); el reloj solo fuera de
+  combate. La vía Blizz busca en TODO el juego (`EnumerateFrames`) iconos con reloj o con
+  "aura/buff" en el nombre, y se queda los que cuelgan de un marco de grupo o están anclados a él;
+  la foto mira el marco del propio jugador, lista lo encontrado y describe `BigDefensiveBuff`.
+  Javi solo necesita `/reload` (sin ficheros nuevos). Pasos: `docs/PRUEBA-AURAS.md`, «Ronda 3b».

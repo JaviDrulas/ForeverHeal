@@ -38,3 +38,15 @@ Pasos:
    compañero; Palabra de poder: escudo) y deja que te metan algún perjuicio.
 4. Mira si las filas **«Blizz»** o **«Evento»** enseñan esos iconos nuevos en combate (y si el reloj gira en «Evento»).
 5. Sal de combate, `/reload`, y dime qué viste. Yo leo el resto con `node tools/read-probe.mjs`.
+
+## Ronda 3b (unos 10 min): la misma prueba, con la sonda arreglada
+
+Ronda 3: «Evento» no funcionó por un fallo de la sonda (en combate un dato llega secreto y la
+sonda tropezaba con él), y «Blizz» no encontró iconos porque no están dentro del marco de grupo.
+Arreglado: «Evento» esquiva ese dato y «Blizz» busca los iconos por todo el juego.
+
+1. Esta vez basta con `/reload` (no hay ficheros nuevos).
+2. Repite los pasos 2-5 de la ronda 3. Lo importante en combate: **pon buffs nuevos** (Renovar,
+   Escudo) a ti y a un compañero y mira si salen en las filas verdes «Evento». El reloj de esas
+   filas no girará en combate (el juego lo bloquea), eso ya lo sabemos.
+3. Dime si los marcos de grupo de Blizzard **enseñan** buffs/debuffs (iconos pequeños dentro del marco).

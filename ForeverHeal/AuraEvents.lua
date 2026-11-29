@@ -93,8 +93,12 @@ local function Paint(rowIndex)
         local okT, errT = pcall(b.tex.SetTexture, b.tex, aura.icon)
         Count("SetTexture(icono del evento)", okT, errT)
         -- El ID es la llave de la tabla: si fuera secreto no podría ser llave, así que aquí es visible.
-        local okD, dur = pcall(C_UnitAuras.GetAuraDuration, row.unit, id)
-        Count("GetAuraDuration(id)", okD, dur)
+        -- En combate GetAuraDuration está bloqueado (ronda 3): el reloj se pone fuera de combate.
+        local okD, dur = false, nil
+        if not InCombatLockdown() then
+            okD, dur = pcall(C_UnitAuras.GetAuraDuration, row.unit, id)
+            Count("GetAuraDuration(id)", okD, dur)
+        end
         if okD and dur and b.cd.SetCooldownFromDurationObject then
             local okC, errC = pcall(b.cd.SetCooldownFromDurationObject, b.cd, dur)
             Count("Cooldown(duración)", okC, errC)
@@ -139,46 +143,68 @@ function ns.OnAuraEvent(unit, info)
         return
     end
     e.withInfo = e.withInfo + 1
-    local ok, err = pcall(function()
-        if info.isFullUpdate then
-            e.fullUpdates = e.fullUpdates + 1
-            if combat then
-                -- En combate no se puede rehacer la foto: se pierde la lista (anotado).
-                e.fullInCombat = e.fullInCombat + 1
-            else
-                FullScan(unit)
-            end
+    -- Ronda 3b: en combate isFullUpdate llega SECRETO (un "if" sobre él da error), así que se
+    -- mira antes con IsSecret y cada parte de updateInfo se lee por separado (si una falla, el
+    -- resto sigue). Se apunta qué partes llegan secretas.
+    local function Note(part, v)
+        if not combat then return end
+        live.eventParts = live.eventParts or {}
+        live.eventParts[part] = v == nil and "nil" or (IsSecret(v) and "secreto") or type(v)
+    end
+    local okF, full = pcall(function() return info.isFullUpdate end)
+    Note("isFullUpdate", full)
+    if okF and not IsSecret(full) and full then
+        e.fullUpdates = e.fullUpdates + 1
+        if combat then
+            -- En combate no se puede rehacer la foto: se sigue con la lista que haya.
+            e.fullInCombat = e.fullInCombat + 1
+        else
+            FullScan(unit)
+            Paint(idx)
             return
         end
-        known[unit] = known[unit] or {}
-        local list = known[unit]
-        if info.addedAuras then
-            for _, aura in ipairs(info.addedAuras) do
-                e.added = e.added + 1
-                if combat then e.addedInCombat = e.addedInCombat + 1 end
-                NoteFields(aura)
-                local id = aura.auraInstanceID
-                if id ~= nil and not IsSecret(id) then list[id] = aura
-                else Count("addedAuras: ID secreto o nil", false, tostring(id)) end
-            end
-        end
-        if info.removedAuraInstanceIDs then
-            for _, id in ipairs(info.removedAuraInstanceIDs) do
-                e.removed = e.removed + 1
-                if not IsSecret(id) then list[id] = nil end
-            end
-        end
-        if info.updatedAuraInstanceIDs then
-            for _, id in ipairs(info.updatedAuraInstanceIDs) do
-                e.updated = e.updated + 1
-                -- Refresco de un aura (p. ej. renovar): ¿se puede pedir por ID en combate?
-                local okU, data = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, unit, id)
-                Count("GetAuraDataByAuraInstanceID(updated)", okU, data)
-                if okU and type(data) == "table" and not IsSecret(id) then list[id] = data end
-            end
+    elseif okF and IsSecret(full) then
+        e.fullSecret = (e.fullSecret or 0) + 1
+    end
+    known[unit] = known[unit] or {}
+    local list = known[unit]
+    local okA, errA = pcall(function()
+        local added = info.addedAuras
+        Note("addedAuras", added)
+        if type(added) ~= "table" then return end
+        for _, aura in ipairs(added) do
+            e.added = e.added + 1
+            if combat then e.addedInCombat = e.addedInCombat + 1 end
+            NoteFields(aura)
+            local id = aura.auraInstanceID
+            if IsSecret(id) then Count("addedAuras: ID secreto", false, "secret")
+            elseif id ~= nil then list[id] = aura end
         end
     end)
-    Count("leer updateInfo", ok, err)
+    Count("leer addedAuras", okA, errA)
+    local okR, errR = pcall(function()
+        local removed = info.removedAuraInstanceIDs
+        Note("removedAuraInstanceIDs", removed)
+        if type(removed) ~= "table" then return end
+        for _, id in ipairs(removed) do
+            e.removed = e.removed + 1
+            if IsSecret(id) then Count("removed: ID secreto", false, "secret") else list[id] = nil end
+        end
+    end)
+    Count("leer removedAuraInstanceIDs", okR, errR)
+    local okU, errU = pcall(function()
+        local updated = info.updatedAuraInstanceIDs
+        Note("updatedAuraInstanceIDs", updated)
+        if type(updated) ~= "table" then return end
+        for _, id in ipairs(updated) do
+            e.updated = e.updated + 1
+            -- Refresco de un aura (p. ej. renovar): ¿se puede pedir por ID en combate?
+            local okD, data = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, unit, id)
+            Count("GetAuraDataByAuraInstanceID(updated)", okD, data)
+            if okD and type(data) == "table" and not IsSecret(id) then list[id] = data end
+        end
+    end)
+    Count("leer updatedAuraInstanceIDs", okU, errU)
     Paint(idx)
 end
 

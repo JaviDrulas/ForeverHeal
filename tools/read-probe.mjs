@@ -107,6 +107,8 @@ for (const [label, ap] of Object.entries(db.ForeverHealDB?.auraProbe ?? {})) {
   const m = ap.mirror;
   if (m) console.log(`\nMarcos de Blizzard: ${m.frames}; mirado ${m.name ?? "(ninguno visible)"}: ${list(m.keys).join(", ")}; hijos de buffFrames[1]: ${list(m.buff1).join(", ")}`);
   if (m?.found) console.log(`\nIconos de aura encontrados en los hijos: ${list(m.found).join(", ") || "(ninguno)"}`);
+  if (m?.global) console.log(`\nBúsqueda global (${m.globalTotal} iconos con reloj en todo el juego); de grupo o con nombre de aura:\n\n${list(m.global).map((l) => `    ${l}`).join("\n") || "    (ninguno)"}`);
+  if (m?.bigDefensive) console.log(`\nBigDefensiveBuff: ${m.bigDefensive}`);
   if (m?.tree) console.log(`\nÁrbol de hijos de ${m.name}:\n\n${list(m.tree).map((l) => `    ${l}`).join("\n")}`);
 }
 const al = db.ForeverHealDB?.auraLive;
@@ -123,6 +125,7 @@ if (al) {
   if (ei) {
     console.log(`\n### Vía evento (UNIT_AURA con updateInfo; repintados en combate: ${al.eventCombatPaints ?? 0})`);
     console.log(`Con updateInfo: ${ei.withInfo}; sin: ${ei.withoutInfo}; isFullUpdate: ${ei.fullUpdates} (en combate ${ei.fullInCombat}); añadidos: ${ei.added} (en combate ${ei.addedInCombat}); quitados: ${ei.removed}; actualizados: ${ei.updated}`);
+    console.log(`isFullUpdate secreto: ${ei.fullSecret ?? 0} veces; partes de updateInfo en combate: ${Object.entries(al.eventParts ?? {}).map(([k, v]) => `${k}=${v}`).join(", ") || "(ninguna)"}`);
     console.log(`\nCampos de addedAuras en combate: ${Object.entries(al.eventFields ?? {}).map(([k, v]) => `${k}=${v}`).join(", ") || "(no llegó ninguno en combate)"}`);
     console.log("\n| Paso | OK | OK en combate | Fallos | Último error (¿en combate?) |\n|---|---|---|---|---|");
     for (const [k, s] of Object.entries(al.eventSteps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.okCombat} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
