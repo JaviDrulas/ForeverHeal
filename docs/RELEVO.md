@@ -254,3 +254,21 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   `CompactUnitFrame_UpdateAuras`. Foto automática al entrar en combate. Si las filas «Blizz» siguen
   llenas en combate → marcos propios viables "a caballo" de los de Blizzard (ocultos con alpha 0).
   Si no → otra idea: mover (SetParent) los propios iconos de Blizzard a nuestro marco.
+
+## Relevo (2026-11-29, noche): ronda 2 del espejo, vacía — siguiente = ronda 3
+- **Resultado ronda 2 (Javi):** las filas «Blizz» nunca se llenaron. Causa (read-probe): en Forever
+  el marco de grupo (`CompactPartyFrameMemberN`) **no tiene `buffFrames`/`debuffFrames`**: usa el
+  sistema nuevo de auras. Claves que tiene: `AddPrivateAuraAnchor`, `SetPrivateAuraAnchorUnit`,
+  `UpdatePrivateAuras`, `GetAuraOrganizationType`, `BigDefensiveBuff` (tabla), `DispelOverlay`,
+  `maxBuffs`, `maxDebuffs`, `aurasDirty`, `buffAuraSize`... Los iconos son hijos sin clave "buff".
+- En combate, hasta `GetAuraDataByIndex("player")` da el error de taint: tampoco tus propias auras.
+- Fuera de combate ningún campo de aura es secreto; `GetUnitAuras` va con todos los filtros.
+- **Siguiente (ronda 3), por orden:**
+  1. Pedir a Javi que instale **HealBot de Forever** (CurseForge) y leer su código de auras en
+     `D:\Wow\World of Warcraft\_forever_\Interface\AddOns\HealBot*` (el más decisivo; desde aquí
+     no se puede descargar: el permiso lo bloqueó).
+  2. En paralelo, sonda: recorrer `frame:GetChildren()`/`GetRegions()` del marco de Blizzard para
+     encontrar sus iconos de aura (tipo, nombre, textura), y adaptar `AuraMirror.lua` a lo que salga.
+  3. Mirar `C_UnitAuras.AddPrivateAuraAnchor` (Blizzard pinta el aura en un marco nuestro): ¿sirve
+     solo para auras privadas o para todas?
+  4. Si nada va: mudar (SetParent) el contenedor de auras de Blizzard a nuestro marco.
