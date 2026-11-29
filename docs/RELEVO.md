@@ -211,3 +211,22 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   máscaras) o giren al revés (porciones dibujadas en espejo respecto a lo que se lanza). Si pasa,
   mirar `HalfMask` en `Wheel.lua`. Ficheros nuevos de imagen: hay que CERRAR el juego, no vale /reload.
 - Después: Javi decide si vamos a marcos propios redondos (ojo: en combate el addon no lee auras).
+
+## Relevo (2026-11-29, tarde): quesito OK; siguiente = marcos propios (investigar cómo trackean auras)
+- **Quesito probado por Javi: funciona y le gusta** (máscaras giradas OK en Forever).
+- Pega de Javi: los quesitos tapan al resto del grupo y el cuadrado del marco de Blizzard contra
+  nuestro círculo queda feo. Quiere **marcos propios (custom)**, redondos, ocultando los de Blizzard,
+  que se comporten igual (color de clase, vida, buffs y debuffs) y que el jugador coloque cada uno
+  donde quiera. Banda: por grupos o similar (sin pensar aún).
+- Javi pregunta cómo lo hace **HealBot** ("creo que ellos trakean todo sin problemas").
+- Bloqueo conocido: en M0 `C_UnitAuras.GetAuraDataByIndex` en combate dio "Auras cannot be accessed
+  when secret while tainted by 'ForeverHeal'" (docs/API-FOREVER.md). Los marcos de Blizzard sí pueden.
+- **Siguiente (paso 1, 1-2 h):** averiguar cómo enseñan auras en combate HealBot/Cell en Forever:
+  mirar si están instalados en `D:\Wow\World of Warcraft\_forever_\Interface\AddOns` y leer su
+  código de auras (si no, docs/web: wowforeveraddons.com, warcraft.wiki.gg Secret_Values). Candidatas:
+  `C_UnitAuras.GetUnitAuras` con valores secretos pasados tal cual a widgets (SetTexture, Cooldown),
+  `GetAuraDataByAuraInstanceID`, `IsAuraFilteredOutByInstanceID`, eventos `UNIT_AURA` con updateInfo,
+  plantillas de aura de Blizzard. Luego una sonda en el juego (en combate, en grupo).
+- **Paso 2 si se puede:** prototipo de marco propio redondo (color de clase, vida pintada con
+  StatusBar, buffs/debuffs), movible; la rueda se abre alrededor del propio marco. Plan antes de programar.
+- Paso 3 si no se puede: decidir con Javi con los datos de la sonda.
