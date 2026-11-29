@@ -19,6 +19,7 @@ ns.L = {
     PROBE_SAVED = "Probe '%s' saved (%d checks, %d secret, %d missing). /reload to write it to disk.",
     AURA_PROBE_SAVED = "Aura probe '%s' saved (%d units). Strip open (top: what the addon reads; bottom, 'Blizz': copy of Blizzard frames). Another snapshot is taken on entering combat. /reload to write it to disk.",
     AURA_MIRROR_ROW = "Blizz",
+    AURA_EVENT_ROW = "Event",
     AURA_TEST_TITLE = "ForeverHeal: aura test (buffs | debuffs)",
     NO_BINDINGS = "No assignments. /fh reset restores the defaults.",
     BINDING_LINE = "%s -> %s (ID %d)%s",

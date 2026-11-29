@@ -4,6 +4,10 @@
 -- copiar lo que Blizzard ya ha pintado en sus iconos (buffFrames/debuffFrames de cada marco):
 -- el icono (aunque venga secreto, se puede pasar a SetTexture) y si se ve o no.
 -- Se pinta debajo de la tira de /fh auras, una fila "Blizz" por unidad.
+-- Ronda 3: en Forever el marco de grupo NO tiene buffFrames/debuffFrames (sistema nuevo de
+-- auras), así que los iconos se buscan recorriendo sus hijos: un "icono de aura" es un hijo
+-- (hasta 3 niveles) con una textura en .icon/.Icon y un Cooldown dentro, o lo que haya en
+-- listas con nombre de aura. Además se guarda el árbol de hijos para leerlo con read-probe.
 local _, ns = ...
 local L = ns.L
 
@@ -66,6 +70,78 @@ function ns.BuildMirror(test)
     end
 end
 
+local function IsObj(v, kind)
+    return type(v) == "table" and type(v.IsObjectType) == "function" and v:IsObjectType(kind)
+end
+
+-- Clave con la que el padre guarda a un hijo (parentKey), si la hay.
+-- pcall: si algún valor del padre fuera secreto, compararlo daría error.
+local function KeyIn(parent, child)
+    local ok, key = pcall(function()
+        for k, v in pairs(parent) do
+            if type(v) == "table" and v == child and type(k) == "string" then return k end
+        end
+    end)
+    return ok and key or nil
+end
+
+-- ¿Parece un icono de aura? Textura en .icon/.Icon/.Texture y algún Cooldown dentro.
+local function AuraIconOf(f)
+    local tex = f.icon or f.Icon or f.Texture
+    if not IsObj(tex, "Texture") then return end
+    local cd = f.cooldown or f.Cooldown
+    if IsObj(cd, "Cooldown") then return tex end
+    for _, c in ipairs({ f:GetChildren() }) do
+        if IsObj(c, "Cooldown") then return tex end
+    end
+end
+
+-- Recorre los hijos (hasta 3 niveles) y devuelve { {frame, icon}... } en orden de aparición.
+local function FindAuraIcons(frame)
+    local found = {}
+    local function walk(f, depth)
+        if depth > 3 then return end
+        for _, c in ipairs({ f:GetChildren() }) do
+            local tex = AuraIconOf(c)
+            if tex then found[#found + 1] = { frame = c, icon = tex, key = KeyIn(f, c) }
+            else walk(c, depth + 1) end
+        end
+    end
+    walk(frame, 1)
+    return found
+end
+
+-- Copia los iconos encontrados en los hijos a una fila nuestra (buffs y debuffs juntos).
+local function CopyFound(found, mine)
+    for _, b in ipairs(mine) do b:Hide() end
+    if live then live.mirrorFound = math.max(live.mirrorFound or 0, #found) end
+    local i = 0
+    for _, it in ipairs(found) do
+        local okS, shown = pcall(it.frame.IsShown, it.frame)
+        Count("hijo: IsShown", okS, shown)
+        local secretShown = okS and IsSecret(shown)
+        if okS and (secretShown or shown) then
+            i = i + 1
+            local b = mine[i]
+            if not b then break end
+            local okG, tex = pcall(it.icon.GetTexture, it.icon)
+            Count("hijo: icon:GetTexture", okG, tex)
+            if okG then
+                if IsSecret(tex) then Count("hijo: textura secreta (se pasa igual)", true) end
+                local okT, errT = pcall(b.tex.SetTexture, b.tex, tex)
+                Count("hijo: SetTexture(copia)", okT, errT)
+                if secretShown then
+                    local okV, errV = pcall(b.SetShown, b, shown)
+                    Count("hijo: SetShown(secreto)", okV, errV)
+                else
+                    b:Show()
+                end
+            end
+        end
+    end
+    if InCombatLockdown() and i > 0 then live.mirrorCombatCopies = (live.mirrorCombatCopies or 0) + 1 end
+end
+
 -- Copia un grupo de iconos de Blizzard (frame.buffFrames, frame.debuffFrames) a los nuestros.
 local function CopyIcons(source, mine, kind)
     for _, b in ipairs(mine) do b:Hide() end
@@ -105,8 +181,15 @@ local function RefreshMirror()
         local frame = BlizzardFrameFor(row.unit)
         if frame then
             row.label:SetText(L.AURA_MIRROR_ROW .. " " .. row.unit)
-            CopyIcons(frame.buffFrames, row.buffs, "buff")
-            CopyIcons(frame.debuffFrames, row.debuffs, "debuff")
+            if type(frame.buffFrames) == "table" then
+                CopyIcons(frame.buffFrames, row.buffs, "buff")
+                CopyIcons(frame.debuffFrames, row.debuffs, "debuff")
+            else
+                local all = {}
+                for _, b in ipairs(row.buffs) do all[#all + 1] = b end
+                for _, b in ipairs(row.debuffs) do all[#all + 1] = b end
+                CopyFound(FindAuraIcons(frame), all)
+            end
         else
             row.label:SetText(L.AURA_MIRROR_ROW)
             for _, b in ipairs(row.buffs) do b:Hide() end
@@ -148,6 +231,11 @@ function ns.MirrorStructure()
                 end
             end
             table.sort(out.keys)
+            out.tree = ns.DumpTree(frame)
+            out.found = {}
+            for _, it in ipairs(FindAuraIcons(frame)) do
+                out.found[#out.found + 1] = (it.frame:GetName() or it.key or "?") .. " (" .. it.frame:GetObjectType() .. ")"
+            end
             local b1 = type(frame.buffFrames) == "table" and frame.buffFrames[1]
             if b1 then
                 out.buff1 = {}
@@ -159,4 +247,37 @@ function ns.MirrorStructure()
         end
     end
     return out
+end
+
+-- Árbol de hijos y regiones de un marco (3 niveles), una línea por objeto:
+-- "nivel tipo nombre|clave visible? tamaño [textura: tipo/secreta] [atlas]".
+function ns.DumpTree(root)
+    local lines = {}
+    local function describeTexture(t)
+        local ok, tex = pcall(t.GetTexture, t)
+        local txt = not ok and "err" or (IsSecret(tex) and "secreta") or tostring(tex)
+        local okA, atlas = pcall(t.GetAtlas, t)
+        if okA and atlas and not IsSecret(atlas) then txt = txt .. " atlas=" .. tostring(atlas) end
+        return txt
+    end
+    local function line(depth, obj, parent)
+        local okS, shown = pcall(obj.IsShown, obj)
+        local vis = not okS and "?" or (IsSecret(shown) and "secreto") or tostring(shown)
+        local okW, w, h = pcall(function() return obj:GetSize() end)
+        local size = (okW and not IsSecret(w) and not IsSecret(h)) and string.format("%dx%d", w or 0, h or 0) or "?"
+        local name = obj:GetName() or KeyIn(parent, obj) or "-"
+        local s = string.rep(">", depth) .. " " .. obj:GetObjectType() .. " " .. name .. " vis=" .. vis .. " " .. size
+        if obj:IsObjectType("Texture") then s = s .. " tex=" .. describeTexture(obj) end
+        lines[#lines + 1] = s
+    end
+    local function walk(f, depth)
+        if depth > 3 or #lines > 250 then return end
+        for _, r in ipairs({ f:GetRegions() }) do line(depth, r, f) end
+        for _, c in ipairs({ f:GetChildren() }) do
+            line(depth, c, f)
+            walk(c, depth + 1)
+        end
+    end
+    walk(root, 1)
+    return lines
 end

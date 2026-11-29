@@ -20,3 +20,21 @@ arriba se quedan vacíos). La tira trae ahora unas filas **«Blizz»** debajo: c
 ya pintan los marcos de Blizzard. Lo importante es si esas filas **siguen llenas en combate**.
 
 `/fh auras off` cierra la tira. Se puede arrastrar con el ratón.
+
+## Ronda 3 (unos 10 min): dos vías nuevas a la vez
+
+La ronda 2 salió vacía porque en Forever los marcos de grupo guardan sus iconos de otra forma.
+Ahora la tira trae **tres bloques** de filas:
+
+- Arriba (blancas): lo que el addon lee preguntando al juego (ya sabemos que en combate se vacía).
+- **«Blizz»** (grises): copia de los iconos de Blizzard, ahora buscándolos entre los hijos del marco.
+- **«Evento»** (verdes, abajo del todo): lista que el addon lleva él solo con los avisos de
+  "este aura entra / este aura sale", sin preguntar al juego. Es la vía con más pinta.
+
+Pasos:
+1. **Cierra el juego del todo** y ábrelo (hay un fichero nuevo; /reload no basta).
+2. En grupo, usando los marcos de grupo de Blizzard, fuera de combate: `/fh auras`.
+3. Entra en combate y, **ya dentro del combate**, pon y quita buffs (p. ej. Renovar a ti y a un
+   compañero; Palabra de poder: escudo) y deja que te metan algún perjuicio.
+4. Mira si las filas **«Blizz»** o **«Evento»** enseñan esos iconos nuevos en combate (y si el reloj gira en «Evento»).
+5. Sal de combate, `/reload`, y dime qué viste. Yo leo el resto con `node tools/read-probe.mjs`.

@@ -272,3 +272,23 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   3. Mirar `C_UnitAuras.AddPrivateAuraAnchor` (Blizzard pinta el aura en un marco nuestro): ¿sirve
      solo para auras privadas o para todas?
   4. Si nada va: mudar (SetParent) el contenedor de auras de Blizzard a nuestro marco.
+
+## En curso (2026-11-29, noche): ronda 3 de la sonda de auras
+- HealBot sigue sin estar instalado en Forever (vía 1 del plan pendiente de Javi).
+- Hecho (código, gate verde, a falta de prueba en el juego):
+  - **Vía evento** (`ForeverHeal/AuraEvents.lua`, filas verdes «Evento»): foto completa con
+    `GetUnitAuras` fuera de combate y, en combate, la lista se lleva con el 2º argumento de
+    `UNIT_AURA` (`updateInfo.addedAuras` / `removedAuraInstanceIDs` / `updatedAuraInstanceIDs`),
+    sin llamar a la API de lista. Mide si updateInfo llega en combate, qué campos llegan secretos,
+    si SetTexture del icono va, y si `GetAuraDuration(unit, id)` y
+    `GetAuraDataByAuraInstanceID` van en combate. Punto débil: un `isFullUpdate` en combate vacía la lista.
+  - **Vía hijos** (`AuraMirror.lua`): si el marco no tiene buffFrames, busca iconos de aura en los
+    hijos (hasta 3 niveles: textura en .icon/.Icon/.Texture + un Cooldown) y los copia a «Blizz».
+    La foto guarda además el árbol de hijos/regiones del marco (`mirror.tree`) para read-probe.
+  - `AddPrivateAuraAnchor` (punto 3 del plan): por lo que se sabe de Midnight, solo sirve para
+    auras **privadas** (las que el juego esconde a todos los addons); no se prueba.
+- Pasos para Javi: `docs/PRUEBA-AURAS.md`, sección «Ronda 3».
+- **Siguiente:** con el resultado (`node tools/read-probe.mjs`, secciones «Vía evento» y «Árbol de hijos»):
+  - si «Evento» se llena en combate → marcos propios viables con esa vía: plan del marco redondo (paso 2).
+  - si solo «Blizz» → marcos propios "a caballo" de los de Blizzard (ocultos con alpha 0).
+  - si nada → HealBot de Forever instalado por Javi y leer su código; o mudar (SetParent) los iconos de Blizzard.

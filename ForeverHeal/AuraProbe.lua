@@ -215,8 +215,9 @@ local function BuildTest()
         for j = 1, PER_ROW_DEBUFFS do row.debuffs[j] = NewIcon(row, j, true) end
         test.rows[i] = row
     end
-    test:SetScript("OnEvent", function(_, event, unit)
+    test:SetScript("OnEvent", function(_, event, unit, info)
         if event == "UNIT_AURA" then
+            ns.OnAuraEvent(unit, info)
             live.events = live.events + 1
             if InCombatLockdown() then live.combatEvents = live.combatEvents + 1 end
             for i, u in ipairs(UNITS) do
@@ -228,9 +229,11 @@ local function BuildTest()
             C_Timer.After(1, function() ns.AuraSnapshot() end)
         else
             for i in ipairs(UNITS) do Refresh(i) end
+            ns.StartAuraEvents(live)
         end
     end)
     ns.BuildMirror(test)
+    ns.BuildEventRows(test)
 end
 
 local function ShowTest()
@@ -266,4 +269,5 @@ function ns.AuraCommand(rest)
     ShowTest()
     ns.AuraSnapshot()
     ns.StartMirror(live)
+    ns.StartAuraEvents(live)
 end

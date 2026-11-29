@@ -106,6 +106,8 @@ for (const [label, ap] of Object.entries(db.ForeverHealDB?.auraProbe ?? {})) {
   }
   const m = ap.mirror;
   if (m) console.log(`\nMarcos de Blizzard: ${m.frames}; mirado ${m.name ?? "(ninguno visible)"}: ${list(m.keys).join(", ")}; hijos de buffFrames[1]: ${list(m.buff1).join(", ")}`);
+  if (m?.found) console.log(`\nIconos de aura encontrados en los hijos: ${list(m.found).join(", ") || "(ninguno)"}`);
+  if (m?.tree) console.log(`\nÁrbol de hijos de ${m.name}:\n\n${list(m.tree).map((l) => `    ${l}`).join("\n")}`);
 }
 const al = db.ForeverHealDB?.auraLive;
 if (al) {
@@ -115,4 +117,14 @@ if (al) {
   console.log(`\n### Espejo de Blizzard (gancho UpdateAuras: ${al.mirrorHook}; copias en combate: ${al.mirrorCombatCopies ?? 0})`);
   console.log("\n| Paso | OK | Fallos | Último error (¿en combate?) |\n|---|---|---|---|");
   for (const [k, s] of Object.entries(al.mirrorSteps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
+  console.log(`\nIconos encontrados en los hijos (máx. por marco): ${al.mirrorFound ?? 0}`);
+  // Ronda 3: lista llevada con los eventos UNIT_AURA (updateInfo) en vez de preguntar al juego.
+  const ei = al.eventInfo;
+  if (ei) {
+    console.log(`\n### Vía evento (UNIT_AURA con updateInfo; repintados en combate: ${al.eventCombatPaints ?? 0})`);
+    console.log(`Con updateInfo: ${ei.withInfo}; sin: ${ei.withoutInfo}; isFullUpdate: ${ei.fullUpdates} (en combate ${ei.fullInCombat}); añadidos: ${ei.added} (en combate ${ei.addedInCombat}); quitados: ${ei.removed}; actualizados: ${ei.updated}`);
+    console.log(`\nCampos de addedAuras en combate: ${Object.entries(al.eventFields ?? {}).map(([k, v]) => `${k}=${v}`).join(", ") || "(no llegó ninguno en combate)"}`);
+    console.log("\n| Paso | OK | OK en combate | Fallos | Último error (¿en combate?) |\n|---|---|---|---|---|");
+    for (const [k, s] of Object.entries(al.eventSteps ?? {})) console.log(`| ${k} | ${s.ok} | ${s.okCombat} | ${s.fail} | ${s.lastError ?? ""}${s.lastError ? ` (${s.lastErrorInCombat})` : ""} |`);
+  }
 }
