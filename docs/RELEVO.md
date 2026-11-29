@@ -504,3 +504,27 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Riesgos: que Ctrl+clic tenga otro uso en el cliente que se coma el clic; que la máscara redonda
   no se aplique a los iconos (saldrían cuadrados con un disco negro detrás); que la animación de
   aparición no exista (entonces sale de golpe, sin error).
+
+## Encargo (2026-11-30) — rueda que se despliega desde el marco + mini espera
+- **Javi probó los controles nuevos y la pasada visual: "bastante nice".** Controles y aspecto, OK.
+- **Orbes DESCARTADOS (Javi, 2026-11-30):** no seguir con el marco redondo. Quitar de pendientes lo
+  de "los orbes no enseñan la vida real". Limpieza posible (preguntar antes de borrar): `Skin.lua`,
+  `/fh skin`, sus textos e imágenes (`disc.tga` SÍ se usa: máscara de los iconos de la rueda; `ring.tga`
+  también: remarco redondo en `ShowTarget`).
+- OJO: `Wheel.lua` cambió en disco después del commit c57b65d (mirar `git status`/`git diff` antes
+  de tocar: puede ser un ajuste de Javi; no revertirlo).
+- **Tarea 1 — mini espera antes de enseñar la rueda:** hoy un clic normal (seleccionar en la
+  party) hace parpadear la rueda. Javi quiere que un clic rápido NO la enseñe.
+  Idea: la espera es SOLO del dibujo. La rueda segura (`wheel`) tiene que seguir abriéndose al
+  pulsar (el gesto depende de ella y en el código restringido no hay `GetTime`). En `OnWheelShow`
+  no hacer `deco:Show()` ni `ShowTarget` al momento: guardar `GetTime()` y la posición del cursor,
+  y que un marco aparte siempre visible (el OnUpdate de `deco` no corre si está oculto) lo enseñe
+  cuando pasen ~0,12 s (`SHOW_DELAY`) O el ratón se haya movido más de ~6 px (`SHOW_MOVE`), lo que
+  ocurra antes: así un gesto rápido de verdad no pierde la rueda. En `OnHide` de `wheel`, cancelar.
+- **Tarea 2 — que la rueda "se extienda" desde el marco, rápido:** sustituir (o acompañar) la
+  aparición de alfa (`deco.fade`, `FADE_IN` 0,08 s) por una animación de escala desde el centro:
+  en el mismo AnimationGroup, `CreateAnimation("Scale")` con `SetScaleFrom(0.3, 0.3)`,
+  `SetScaleTo(1, 1)`, `SetOrigin("CENTER", 0, 0)`, ~0,10-0,12 s, suavizado `OUT`
+  (`SetSmoothing`). Es solo dibujo: no toca dónde mide el código seguro ni `UpdateHighlight` (que
+  usa la escala de `wheel`, no la de `deco`). Mantener el `pcall` por si el cliente no la tiene.
+- Gate `powershell -File tools\validate.ps1`, commit + push, y dejar aquí qué probar (basta `/reload`).
