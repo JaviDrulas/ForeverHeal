@@ -26,15 +26,40 @@ def save(img, name):
     img.save(os.path.join(OUT, name + ".tga"))
 
 
-def annulus(r_in, r_out):
+# Relieve de las piezas (pasada visual, 2026-11-29): en vez de un blanco plano, cada anillo lleva
+# el cuerpo algo más transparente y un filo fino más opaco en el borde de fuera (y otro más suave en
+# el de dentro). Tapa menos y la pieza queda mejor dibujada. Va en el alfa: el color lo pone el addon.
+BODY_IN = 0.62     # alfa del cuerpo pegado al borde interior...
+BODY_OUT = 0.80    # ...y pegado al exterior (sube hacia fuera)
+RIM_OUT = 2.2      # px de filo exterior (alfa 1)
+RIM_IN = 1.2       # px de filo interior
+RIM_IN_A = 0.90
+
+
+def annulus(r_in, r_out, flat=False):
     big = SIZE * SS
     k = big / (2 * CANVAS)
     a = Image.new("L", (big, big), 0)
     d = ImageDraw.Draw(a)
     c = big / 2
-    d.ellipse([c - r_out * k, c - r_out * k, c + r_out * k, c + r_out * k], fill=255)
+
+    def disc(r, v):
+        d.ellipse([c - r * k, c - r * k, c + r * k, c + r * k], fill=int(round(255 * v)))
+
+    if flat:
+        disc(r_out, 1)
+    else:
+        # De fuera adentro, discos concéntricos: filo, cuerpo en degradado, filo interior.
+        disc(r_out, 1)
+        r = r_out - RIM_OUT
+        span = max(1e-6, (r_out - RIM_OUT) - (r_in + RIM_IN))
+        while r > r_in + RIM_IN:
+            t = (r - (r_in + RIM_IN)) / span
+            disc(r, BODY_IN + (BODY_OUT - BODY_IN) * t)
+            r -= 1.0 / k
+        disc(r_in + RIM_IN, RIM_IN_A)
     if r_in > 0:
-        d.ellipse([c - r_in * k, c - r_in * k, c + r_in * k, c + r_in * k], fill=0)
+        disc(r_in, 0)
     img = Image.new("RGBA", (big, big), (255, 255, 255, 0))
     img.putalpha(a)
     return img
@@ -53,7 +78,7 @@ os.makedirs(OUT, exist_ok=True)
 for k in range(1, MAXBANDS + 1):
     save(annulus(edge(k - 1) + GAP / 2, edge(k) - GAP / 2), "ring%d" % k)
     save(annulus(CENTER + GAP / 2, edge(k) - GAP / 2), "full%d" % k)
-save(annulus(0, CENTER - GAP / 2), "center")
+save(annulus(0, CENTER - GAP / 2, flat=True), "center")
 halfplane()
 
 # Marco redondo (Skin.lua): disco que ocupa toda la imagen (máscara de la vida y fondo) y aro fino

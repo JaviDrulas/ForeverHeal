@@ -52,6 +52,13 @@ local PIECE_DARK = 0.70
 local PIECE_LIT = 0.80
 local LIT_WHITEN = 0.35
 local ICON_IDLE = 0.75
+-- Pasada visual (2026-11-29; se ajustó a ojo con tools/preview-wheel.py, que copia estos números):
+local ICON_BORDER = 1.5     -- px de borde oscuro alrededor de cada icono (redondo, como el quesito)
+local ICON_LIT = 1.22       -- el icono que soltarías crece
+local COLUMN_LIFT = 1.45    -- las otras franjas del hechizo apuntado suben de alfa: ves su "columna"
+local PAGE_OUT = 0.35       -- alfa de toda la rueda cuando apuntas fuera (soltar = cancelar)
+local LABEL_GAP = 10        -- px entre la última franja y el texto de lo que vas a lanzar
+local FADE_IN = 0.08        -- s de aparición (que no salte de golpe, sin retrasar el gesto)
 -- Los rangos bajos van hacia fuera: cada franja, el icono un poco más pequeño (y su rango en la
 -- esquina, como un exponente), para que se lea "más lejos = más flojo" (Javi, 2026-11-29).
 local ICON_SHRINK = 0.13
@@ -278,6 +285,17 @@ local function NewIcon(page)
     f.tex = f:CreateTexture(nil, "ARTWORK")
     f.tex:SetAllPoints()
     f.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    -- Redondo (misma máscara que el marco redondo de Skin.lua) y con un disco oscuro detrás que
+    -- asoma como borde: se lee encima de cualquier barra de vida. El borde se tiñe al elegirlo.
+    f.mask = f:CreateMaskTexture()
+    f.mask:SetTexture(MEDIA .. "disc", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    f.mask:SetAllPoints(f.tex)
+    f.tex:AddMaskTexture(f.mask)
+    f.border = f:CreateTexture(nil, "BACKGROUND")
+    f.border:SetTexture(MEDIA .. "disc")
+    f.border:SetPoint("TOPLEFT", f, "TOPLEFT", -ICON_BORDER, ICON_BORDER)
+    f.border:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", ICON_BORDER, -ICON_BORDER)
+    f.border:SetVertexColor(0, 0, 0, 0.85)
     f:SetAlpha(ICON_IDLE)
     f.rank = f:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     f.rank:SetPoint("CENTER", f, "TOPRIGHT", -1, -1)
@@ -305,17 +323,50 @@ local function NewPiece(page)
     return t
 end
 
+-- Color del tinte de la rueda aclarado hacia el blanco (w de 0 a 1).
+local function Whiten(c, w)
+    return c[1] + (1 - c[1]) * w, c[2] + (1 - c[2]) * w, c[3] + (1 - c[3]) * w
+end
+
+-- `lit` = true: la pieza que soltarías; "col": otra franja del mismo hechizo; nil/false: en reposo.
 local function Paint(piece, page, lit)
     local c = TINTS[page.letter]
     -- Las porciones enteras (hechizo de un solo rango) van con el alfa de la franja del medio.
     local k = piece.fhK or 2
-    if lit then
-        local w = LIT_WHITEN
-        piece:SetVertexColor(c[1] + (1 - c[1]) * w, c[2] + (1 - c[2]) * w, c[3] + (1 - c[3]) * w, PIECE_LIT)
+    if lit == true then
+        local r, g, b = Whiten(c, LIT_WHITEN)
+        piece:SetVertexColor(r, g, b, PIECE_LIT)
     else
         local d = PIECE_DARK ^ (k - 1)
-        piece:SetVertexColor(c[1] * d, c[2] * d, c[3] * d, PIECE_IDLE * PIECE_FADE ^ (k - 1))
+        local a = PIECE_IDLE * PIECE_FADE ^ (k - 1)
+        if lit == "col" then a = math.min(1, a * COLUMN_LIFT) end
+        piece:SetVertexColor(c[1] * d, c[2] * d, c[3] * d, a)
     end
+end
+
+-- Icono elegido: más grande, opaco y con el borde del color de la rueda. En reposo, lo contrario.
+local function LightIcon(icon, page, lit)
+    local size = icon.fhSize or ICON
+    if lit then
+        icon:SetSize(size * ICON_LIT, size * ICON_LIT)
+        icon:SetAlpha(1)
+        local r, g, b = Whiten(TINTS[page.letter], 0.25)
+        icon.border:SetVertexColor(r, g, b, 1)
+    else
+        icon:SetSize(size, size)
+        icon:SetAlpha(ICON_IDLE)
+        icon.border:SetVertexColor(0, 0, 0, 0.85)
+    end
+end
+
+-- Quita el resaltado (pieza, columna e icono) que hubiera.
+local function ClearLit()
+    local page = deco.litPage
+    if page then
+        for _, piece in ipairs(deco.litSlot and deco.litSlot.pieces or {}) do Paint(piece, page, false) end
+        if deco.litIcon then LightIcon(deco.litIcon, page, false) end
+    end
+    deco.lit, deco.litIcon, deco.litSlot, deco.litPage = nil, nil, nil, nil
 end
 
 -- Una porción por habilidad y, dentro, un anillo por rango (el de dentro = el más fuerte). Las
@@ -371,7 +422,8 @@ local function DrawPage(page, slots)
             icon:SetPoint("CENTER", page, "CENTER", x, y)
             icon.tex:SetTexture(SpellIcon(slot.ranks[k].id))
             local size = slot.single and ICON or ICON * math.max(ICON_MIN, 1 - ICON_SHRINK * (k - 1))
-            icon:SetSize(size, size)
+            icon.fhSize = size
+            LightIcon(icon, page, false)
             icon.rank:SetText(slot.single and "" or tostring(slot.ranks[k].rank))
             icon:Show()
             slot.icons[k] = icon
@@ -392,20 +444,33 @@ local function UpdateHighlight()
     local i = slot and (slot.single and 1 or math.min(k, #slot.ranks))
     local lit = slot and slot.pieces[i]
     if deco.lit ~= lit then
-        if deco.lit then Paint(deco.lit, page, false) end
-        if lit then Paint(lit, page, true) end
-        deco.lit = lit
+        ClearLit()
+        if lit then
+            for _, piece in ipairs(slot.pieces) do Paint(piece, page, piece == lit or "col") end
+            LightIcon(slot.icons[i], page, true)
+            deco.lit, deco.litIcon, deco.litSlot, deco.litPage = lit, slot.icons[i], slot, page
+        end
     end
-    local litIcon = slot and slot.icons[i]
-    if deco.litIcon ~= litIcon then
-        if deco.litIcon then deco.litIcon:SetAlpha(ICON_IDLE) end
-        if litIcon then litIcon:SetAlpha(1) end
-        deco.litIcon = litIcon
+    -- Apuntando fuera (soltar = cancelar) la rueda entera se apaga: se ve que no vas a lanzar nada.
+    page:SetAlpha(s == "out" and PAGE_OUT or 1)
+    -- El texto va al lado contrario del ratón (abajo si apuntas arriba y al revés), para que la
+    -- mano no lo tape; con un margen para que no baile al cruzar la horizontal.
+    local dy = cy / scale - wy
+    if dy < -DEADZONE and not deco.labelUp then
+        deco.labelUp = true
+        deco.label:ClearAllPoints()
+        deco.label:SetPoint("BOTTOM", deco, "CENTER", 0, Edge(bands) + LABEL_GAP)
+    elseif dy > DEADZONE and deco.labelUp then
+        deco.labelUp = false
+        deco.label:ClearAllPoints()
+        deco.label:SetPoint("TOP", deco, "CENTER", 0, -(Edge(bands) + LABEL_GAP))
     end
     if not slot then
+        if s == "out" then deco.label:SetTextColor(1, 0.55, 0.5) else deco.label:SetTextColor(1, 1, 1) end
         deco.label:SetText((s == "dead" and L.WHEEL_QUICK) or (s == "out" and L.WHEEL_CANCEL) or "")
         return
     end
+    deco.label:SetTextColor(Whiten(TINTS[page.letter], 0.45))
     local r = slot.ranks[i]
     local name = ns.SpellName(r.id) or tostring(r.id)
     deco.label:SetText(slot.single and name or L.WHEEL_SLICE:format(name, r.rank))
@@ -464,11 +529,12 @@ local function OnWheelShow()
     -- El dibujo, a la misma escala que la rueda segura (la pone el código seguro al pulsar).
     deco:SetScale(wheel:GetScale())
     deco.letter = w
-    for letter, page in pairs(pages) do page:SetShown(letter == w) end
-    if deco.lit and deco.page then Paint(deco.lit, deco.page, false) end
-    deco.lit = nil
-    if deco.litIcon then deco.litIcon:SetAlpha(ICON_IDLE) end
-    deco.litIcon = nil
+    for letter, page in pairs(pages) do
+        page:SetShown(letter == w)
+        page:SetAlpha(1)
+    end
+    ClearLit()
+    deco.label:SetText("")
     -- Nombre del compañero en el centro (con su color de clase): la capa crecida lleva su unidad.
     local unit, host
     for _, o in ipairs(overlayList) do
@@ -483,6 +549,10 @@ local function OnWheelShow()
     local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if color then deco.name:SetTextColor(color.r, color.g, color.b) else deco.name:SetTextColor(1, 1, 1) end
     deco:Show()
+    if deco.fade then
+        deco.fade:Stop()
+        deco.fade:Play()
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -551,7 +621,18 @@ function ns.BuildWheel()
     deco.name:SetWordWrap(false)
     deco.name:Hide()
     deco.label = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    deco.label:SetPoint("TOP", deco, "CENTER", 0, -(outer + 4))
+    deco.label:SetPoint("TOP", deco, "CENTER", 0, -(Edge(bands) + LABEL_GAP))
+    local font, fsize = deco.label:GetFont()
+    if font then deco.label:SetFont(font, fsize, "OUTLINE") end
+    -- Aparición rápida. Si el cliente no tuviera estas animaciones, la rueda sale de golpe como antes.
+    pcall(function()
+        local fade = deco:CreateAnimationGroup()
+        local alpha = fade:CreateAnimation("Alpha")
+        alpha:SetFromAlpha(0)
+        alpha:SetToAlpha(1)
+        alpha:SetDuration(FADE_IN)
+        deco.fade = fade
+    end)
     for _, def in ipairs(WHEELS) do
         local page = CreateFrame("Frame", nil, deco)
         page:SetAllPoints(deco)

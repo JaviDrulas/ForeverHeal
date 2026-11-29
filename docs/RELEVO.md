@@ -469,3 +469,38 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   - Actualizar cabecera de `Wheel.lua`, docs de prueba y textos visibles (localizados es + en).
 - Gate: `powershell -File tools\validate.ps1`. Commit + push tras cada bloque en verde.
 - Dejar al final de este fichero qué probar en el juego para cuando vuelva Javi.
+
+## Hecho (2026-11-29, noche): controles nuevos + pasada visual — a falta de prueba en el juego
+- **Controles (commit d3a703a):** clic izq. quieto = seleccionar objetivo (con o sin modificador;
+  la capa lleva `*type1` = `target`); arrastrar = curas; Shift+arrastrar = CDs/limpiezas;
+  **Ctrl+arrastrar = bufos**. Alt libre (autolanzamiento del juego: Alt+arrastrar te lanza a ti).
+  Fuera el aviso de autolanzamiento, `/fh selfcast` y sus textos. Las asignaciones de M1 del botón
+  izquierdo (`1`, `ctrl-1`) ya no van a la capa: solo valen con `/fh wheel off`.
+- **Pasada visual (Fable, 5 cambios; antes/ahora en `docs/img/rueda-antes-despues.png`):**
+  1. Anillos con relieve: cuerpo algo más transparente y filo fino en el borde (arte regenerado).
+  2. Iconos redondos con borde oscuro (se leen sobre cualquier barra de vida).
+  3. Selección: el icono elegido crece y su borde coge el color de la rueda; las otras franjas
+     del mismo hechizo se aclaran un poco (ves la "columna" de rangos).
+  4. Apuntar fuera (cancelar) apaga la rueda entera; el texto va con contorno, en el color de la
+     rueda, más cerca y al lado contrario del ratón (la mano no lo tapa).
+  5. Aparición suave de 0,08 s.
+  Constantes al principio de `Wheel.lua` (`ICON_BORDER`, `ICON_LIT`, `COLUMN_LIFT`, `PAGE_OUT`,
+  `LABEL_GAP`, `FADE_IN`) y relieve en `tools/make-wheel-art.py` (`BODY_IN/OUT`, `RIM_*`).
+- **Herramienta nueva:** `python tools/preview-wheel.py [salida.png] [--wheel h|c|b] [--old]` pinta
+  la rueda fuera del juego (con iconos de mentira) para ajustar el aspecto a ojo. Copia las
+  constantes de `Wheel.lua` a mano: si cambian allí, cambiarlas también en el script.
+- Gate verde. **Sin probar en el juego.**
+
+### Qué probar en el juego (Javi, unos 10 min) — CERRAR el juego antes: hay imágenes nuevas
+1. Al entrar ya NO sale la ventanita de autolanzamiento (aunque la tecla siga en Alt).
+2. Clic izq. quieto sobre un compañero → lo selecciona como objetivo, no lanza nada. Igual con
+   Shift y con Ctrl pulsados. Probarlo también en combate.
+3. Arrastrar → cura al compañero. Shift+arrastrar → CDs. **Ctrl+arrastrar → bufo al compañero**
+   (no a ti). Alt+arrastrar → la cura te cae a ti (es el autolanzamiento del juego; es lo esperado).
+4. Clic derecho → sigue el menú de Blizzard.
+5. Aspecto: iconos redondos con borde, el elegido crece, la rueda se apaga al apuntar fuera, el
+   texto no queda bajo la mano. ¿Algo sobra o molesta? Cada cosa se quita con su constante.
+- Si algo falla: `/fh wheel debug`, repetir, `/reload` y `node tools/read-probe.mjs` (sección "Rueda").
+- Riesgos: que Ctrl+clic tenga otro uso en el cliente que se coma el clic; que la máscara redonda
+  no se aplique a los iconos (saldrían cuadrados con un disco negro detrás); que la animación de
+  aparición no exista (entonces sale de golpe, sin error).
