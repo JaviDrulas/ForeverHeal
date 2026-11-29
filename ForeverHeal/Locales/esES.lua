@@ -3,8 +3,9 @@ local _, ns = ...
 if GetLocale() ~= "esES" and GetLocale() ~= "esMX" then return end
 
 local L = ns.L
-L.LOADED = "ForeverHeal cargado: pulsa y arrastra sobre un marco de grupo para la rueda (Shift = CDs, Ctrl = bufos; clic sin arrastrar = seleccionar objetivo). /fh para ayuda."
+L.LOADED = "ForeverHeal cargado: pulsa y arrastra sobre un marco de grupo para la rueda (Shift = CDs, Ctrl = bufos; clic sin arrastrar = seleccionar objetivo). /fh abre las opciones; /fh help, los comandos."
 L.HELP = {
+    "/fh - ventana de opciones (ruedas, hechizos y su orden)",
     "/fh list - muestra tus asignaciones de clic",
     "/fh bind <tecla> <hechizo> - p. ej. /fh bind shift-1 Renovar  (1=izq., 2=der., 3=central; alt/ctrl/shift)",
     "/fh unbind <tecla> - quita una asignación (vuelve el clic normal de Blizzard)",
@@ -36,3 +37,26 @@ L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"
 L.NO = "no"
+L.OPT_TITLE = "ForeverHeal"
+L.OPT_TAB_GENERAL = "General"
+L.OPT_TAB_HEAL = "Curas"
+L.OPT_TAB_CD = "CDs"
+L.OPT_TAB_BUFF = "Bufos"
+L.OPT_ENABLED = "Usar la rueda en los marcos de grupo"
+L.OPT_CONTROLS = "Arrastrar = curas · Shift+arrastrar = CDs · Ctrl+arrastrar = bufos · clic sin arrastrar = seleccionar objetivo. Alt es la tecla de autolanzamiento del juego."
+L.OPT_BANDS = "Rangos por hechizo: %d"
+L.OPT_BANDS_HELP = "Cuántos de tus rangos más altos enseña cada hechizo (lo más cerca del centro = lo más fuerte)."
+L.OPT_RELOAD = "Recargar ahora"
+L.OPT_RELOAD_NOTE = "Se aplica al recargar (/reload)."
+L.OPT_RESET = "Restablecer las ruedas de mi clase"
+L.OPT_RESET_HELP = "Vuelve a poner los hechizos y el orden de serie en las tres ruedas (de tu clase)."
+L.OPT_RESET_DONE = "Ruedas restablecidas a las de tu clase."
+L.OPT_WHEEL_HELP = "Orden en la rueda: la n.º 1 arriba y las demás en el sentido del reloj. Caben %d. La casilla enseña u oculta el hechizo. Se guarda para toda tu clase."
+L.OPT_MOVE_TO = "a %s"
+L.OPT_HIDDEN = "oculto"
+L.OPT_UNKNOWN = "aún no"
+L.OPT_NO_ROOM = "no cabe"
+L.OPT_EMPTY_WHEEL = "Esta rueda no tiene hechizos. Mándale uno desde otra pestaña."
+L.OPT_NO_CLASS = "Tu clase aún no tiene tabla de hechizos (de momento solo sacerdote)."
+L.OPT_PANEL_DESC = "Las ruedas, sus hechizos y su orden se configuran en la ventana de ForeverHeal (también con /fh)."
+L.OPT_OPEN = "Abrir opciones de ForeverHeal"

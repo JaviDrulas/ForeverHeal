@@ -544,3 +544,29 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 4. Al salir, la rueda crece desde el marco. ¿Muy lenta/rápida? `GROW_TIME`; ¿desde muy pequeña? `GROW_FROM`.
 - Riesgos: si la rueda sale descolocada durante la animación (escala alrededor de otra esquina),
   quitar el bloque `Scale`; si un clic quieto aún la enseña, subir `SHOW_DELAY`.
+
+## Hecho (2026-11-30): limpieza + ventana de opciones (M2) — a falta de prueba en el juego
+- **Limpieza (be0fbdb):** fuera el marco redondo (`Skin.lua`, `/fh skin`), la sonda de auras
+  (`AuraProbe/AuraMirror/AuraEvents.lua`, `/fh auras`), sus textos, imágenes y pruebas. El remarco
+  del objetivo ya solo es el borde dorado cuadrado. `disc.tga` se queda (máscara de los iconos).
+- **Ventana de opciones (`Options.lua`):** `/fh` a secas la abre (`/fh help` = comandos); también
+  hay entrada en Opciones > AddOns con un botón que la abre. Pestañas:
+  - General: usar la rueda sí/no, rangos por hechizo (1-5, se aplica al recargar, con botón
+    "Recargar ahora"), restablecer las ruedas de la clase.
+  - Curas / CDs / Bufos: cada hechizo con icono (descripción al pasar el ratón), casilla
+    mostrar/ocultar, posición en la rueda (#1 arriba; "aún no", "oculto", "no cabe"), ▲▼ para el
+    orden y botones para mandarlo a otra rueda.
+- **Datos:** la disposición se guarda POR CLASE en `ns.db.layout[CLASE]` (`Ranks.lua`:
+  `ns.WheelLayout`, `ns.SaveLayout`, `ns.ResetLayout`). Los hechizos que comparten rueda y `dir`
+  en `Ranks` van juntos como un "grupo" (Curación inferior/Curar). Sin nada guardado sale la de siempre.
+- Gate verde. **Sin probar en el juego.**
+
+### Qué probar en el juego (Javi, unos 10 min) — CERRAR el juego antes (hay fichero nuevo)
+1. `/fh` abre la ventana; se mueve arrastrando y Esc la cierra. Opciones > AddOns > ForeverHeal
+   tiene un botón que también la abre.
+2. Pestaña Curas: subir/bajar un hechizo con ▲▼ y abrir la rueda → el orden cambia (#1 arriba).
+3. Quitar la casilla de uno → desaparece de la rueda. Mandar uno "a Bufos" → sale con Ctrl.
+4. General: cambiar los rangos a 4 → "Recargar ahora" → la rueda sale con 4 franjas.
+5. "Restablecer las ruedas de mi clase" → todo como antes.
+- Riesgos: que alguna plantilla de Blizzard no exista en Forever (la ventana saldría sin marco o
+  con flechas de texto; no debería dar error); que la entrada del menú no aparezca (queda `/fh`).

@@ -53,3 +53,86 @@ function ns.TopKnownRanks(def, count)
     end
     return out
 end
+
+---------------------------------------------------------------------------
+-- Disposición de las ruedas (ventana de opciones, 2026-11-30): qué hechizos van en cada rueda,
+-- en qué orden y cuáles están ocultos. Se guarda POR CLASE (Javi: tus sacerdotes comparten rueda)
+-- en ns.db.layout[CLASE] = { heal = {lead...}, cd = {...}, buff = {...}, hidden = {[lead] = true} }.
+-- Sin nada guardado sale la de Ranks (wheel + dir).
+---------------------------------------------------------------------------
+ns.WHEEL_KEYS = { "heal", "cd", "buff" }
+
+-- Grupos: los hechizos que comparten rueda y `dir` en Ranks son "el mismo sitio" (Curación inferior
+-- y Curar; Curar enfermedad y Suprimir enfermedad). La ventana y la disposición trabajan por grupo;
+-- `lead` = clave del primero, que es la que se guarda.
+function ns.SpellGroups(class)
+    local groups, byLead, seen = {}, {}, {}
+    for _, def in ipairs(ns.Ranks[class] or {}) do
+        local id = def.wheel .. ":" .. tostring(def.dir)
+        local g = seen[id]
+        if not g then
+            g = { lead = def.key, wheel = def.wheel, dir = def.dir or 99, defs = {} }
+            seen[id] = g
+            groups[#groups + 1] = g
+            byLead[g.lead] = g
+        end
+        g.defs[#g.defs + 1] = def
+    end
+    return groups, byLead
+end
+
+-- El hechizo del grupo que toca enseñar: el primero no sustituido del que conozcas algún rango
+-- (si no conoces ninguno, el primero no sustituido, para poner su nombre en la ventana).
+function ns.ActiveDef(group)
+    local fallback
+    for _, def in ipairs(group.defs) do
+        if not (def.replacedBy and ns.IsKnown(def.replacedBy)) then
+            fallback = fallback or def
+            for _, id in ipairs(def.ids) do
+                if ns.IsKnown(id) then return def, true end
+            end
+        end
+    end
+    return fallback or group.defs[1], false
+end
+
+-- Disposición en uso: la guardada, completada con lo que falte (hechizos añadidos a Ranks después)
+-- y sin lo que ya no exista. Devuelve { heal = {lead...}, cd = ..., buff = ..., hidden = {...} }.
+function ns.WheelLayout(class)
+    class = class or select(2, UnitClass("player"))
+    local groups, byLead = ns.SpellGroups(class)
+    local saved = ns.db and ns.db.layout and ns.db.layout[class]
+    local out, placed = { hidden = {} }, {}
+    for _, w in ipairs(ns.WHEEL_KEYS) do
+        out[w] = {}
+        for _, lead in ipairs(saved and saved[w] or {}) do
+            if byLead[lead] and not placed[lead] then
+                placed[lead] = true
+                out[w][#out[w] + 1] = lead
+            end
+        end
+    end
+    -- Lo que no está guardado va a su rueda por defecto, por orden de `dir`.
+    local rest = {}
+    for _, g in ipairs(groups) do
+        if not placed[g.lead] and out[g.wheel] then rest[#rest + 1] = g end
+    end
+    table.sort(rest, function(a, b) return a.dir < b.dir end)
+    for _, g in ipairs(rest) do out[g.wheel][#out[g.wheel] + 1] = g.lead end
+    for lead in pairs(saved and saved.hidden or {}) do
+        if byLead[lead] then out.hidden[lead] = true end
+    end
+    return out, byLead
+end
+
+-- Guarda una disposición (la ventana la edita sobre una copia de WheelLayout).
+function ns.SaveLayout(layout, class)
+    class = class or select(2, UnitClass("player"))
+    ns.db.layout = ns.db.layout or {}
+    ns.db.layout[class] = layout
+end
+
+function ns.ResetLayout(class)
+    class = class or select(2, UnitClass("player"))
+    if ns.db.layout then ns.db.layout[class] = nil end
+end

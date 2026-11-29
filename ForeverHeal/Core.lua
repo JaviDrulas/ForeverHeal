@@ -76,6 +76,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.SetOnNewFrame(ns.SetupFrame)
         ns.ScanFrames()
         ns.RefreshWheel()
+        ns.BuildOptionsPanel()
         ns.ready = true
         ns.Print(L.LOADED)
     elseif not ns.ready then
@@ -149,8 +150,14 @@ SLASH_FOREVERHEAL1 = "/fh"
 SLASH_FOREVERHEAL2 = "/foreverheal"
 SlashCmdList.FOREVERHEAL = function(msg)
     local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
-    local fn = commands[cmd:lower()]
-    if fn then fn(rest) else
+    cmd = cmd:lower()
+    local fn = commands[cmd]
+    if fn then
+        fn(rest)
+    elseif cmd == "" or cmd == "config" or cmd == "options" or cmd == "opciones" then
+        -- /fh a secas abre la ventana de opciones (M2); la lista de comandos, con /fh help.
+        ns.OpenOptions()
+    else
         for _, line in ipairs(L.HELP) do ns.Print(line) end
     end
 end

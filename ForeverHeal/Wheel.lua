@@ -258,25 +258,22 @@ end
 ---------------------------------------------------------------------------
 -- Datos: qué hechizo y rangos van en cada dirección de cada rueda
 ---------------------------------------------------------------------------
+-- El orden y lo que se ve salen de la disposición de la clase (ns.WheelLayout, que edita la ventana
+-- de opciones): tantas porciones como habilidades conocidas y no ocultas (máx. MAXDIR), la 1 arriba.
 local function SlotsFor(wheelKey)
-    local _, class = UnitClass("player")
-    local byDir = {}
-    for _, def in ipairs(ns.Ranks[class] or {}) do
-        if def.wheel == wheelKey and def.dir and not byDir[def.dir]
-            and not (def.replacedBy and ns.IsKnown(def.replacedBy)) then
+    local layout, byLead = ns.WheelLayout()
+    local slots = {}
+    for _, lead in ipairs(layout[wheelKey] or {}) do
+        if #slots >= MAXDIR then break end
+        if not layout.hidden[lead] then
+            local def = ns.ActiveDef(byLead[lead])
             local ranks = ns.TopKnownRanks(def, bands)
             if #ranks > 0 then
                 -- Un solo rango (o uno conocido): solo dirección, toda la porción es ese hechizo.
-                byDir[def.dir] = { def = def, ranks = ranks, single = #def.ids == 1 or #ranks == 1 }
+                slots[#slots + 1] = { def = def, ranks = ranks, single = #def.ids == 1 or #ranks == 1 }
             end
         end
     end
-    -- `dir` ya solo es el orden: tantas porciones como habilidades conocidas (máx. MAXDIR).
-    local dirs = {}
-    for d in pairs(byDir) do dirs[#dirs + 1] = d end
-    table.sort(dirs)
-    local slots = {}
-    for i = 1, math.min(#dirs, MAXDIR) do slots[i] = byDir[dirs[i]] end
     return slots
 end
 
@@ -787,6 +784,20 @@ function ns.AttachWheel(frame)
     return o
 end
 
+-- Enciende o apaga la rueda (comando y ventana de opciones). En combate, al salir.
+function ns.SetWheelEnabled(on)
+    ns.db.wheel.enabled = on and true or false
+    local done = ns.RunOutOfCombat("wheelToggle", function()
+        for _, o in ipairs(overlayList) do o:SetShown(ns.db.wheel.enabled) end
+    end)
+    if not done then ns.Print(L.QUEUED) end
+end
+
+-- Para la ventana de opciones: cuántas porciones caben y cuántas franjas hay ahora (cambiar las
+-- franjas pide /reload: el tamaño de la rueda y el código seguro se montan al cargar).
+ns.WHEEL_MAXDIR = MAXDIR
+function ns.WheelBands() return bands end
+
 -- /fh wheel [on|off]
 function ns.WheelCommand(arg)
     arg = (arg or ""):lower()
@@ -795,13 +806,7 @@ function ns.WheelCommand(arg)
         ns.Print(L.WHEEL_DEBUG, ns.db.wheel.debug and L.ON or L.OFF)
         return
     end
-    if arg == "on" or arg == "off" then
-        ns.db.wheel.enabled = arg == "on"
-        local done = ns.RunOutOfCombat("wheelToggle", function()
-            for _, o in ipairs(overlayList) do o:SetShown(ns.db.wheel.enabled) end
-        end)
-        if not done then ns.Print(L.QUEUED) end
-    end
+    if arg == "on" or arg == "off" then ns.SetWheelEnabled(arg == "on") end
     ns.Print(L.WHEEL_STATUS, ns.db.wheel.enabled and L.ON or L.OFF, #overlayList, bands or 0,
         passThrough and L.YES or L.NO)
 end

@@ -16,3 +16,4 @@ Probe.lua
 Ranks.lua
 SpellProbe.lua
 Wheel.lua
+Options.lua

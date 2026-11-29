@@ -64,3 +64,9 @@ EnumerateFrames
 UnitIsUnit
 IsInGroup
 IsInRaid
+# --- Ventana de opciones (Options.lua)
+GameTooltip
+ReloadUI
+UISpecialFrames
+Settings
+InterfaceOptions_AddCategory
