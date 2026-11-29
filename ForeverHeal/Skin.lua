@@ -18,14 +18,26 @@ local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
 local BG_COLOR = { 0, 0, 0, 0.65 }      -- disco de fondo (lo que se ve donde falta vida)
 local RING_ALPHA = 0.95
 local NAME_MARGIN = 6                     -- px a cada lado del nombre dentro del círculo
+local OUTLINE_SCALE = 1.08                -- la línea oscura queda justo por fuera del aro
+local OUTLINE_ALPHA = 0.85
+local SHADOW_SCALE = 1.35
+local SHADOW_ALPHA = 0.55
+local GLOSS_ALPHA = 0.30
 
 -- Piezas de Blizzard que se dejan visibles (sufijo del nombre global): icono de rol, texto de
 -- estado ("Muerto", "Desconectado"), listo/no listo, icono central (resurrección...) y marca de ping.
 local KEEP_REGIONS = { RoleIcon = true, StatusText = true }
 -- Hijos (marcos) de Blizzard que se esconden. La barra de vida NO: es la que recortamos.
 local HIDE_CHILDREN = { PowerBar = true, TempMaxHealthLoss = true }
+-- Previsión de curas y escudos (la "simulación" de cuánto vas a curar): se dejan visibles y se
+-- recortan en redondo. Clave en la tabla del marco y sufijo del nombre global (Blizzard usa ambos).
+local PREDICT_KEYS = {
+    myHealPrediction = "MyHealPrediction", otherHealPrediction = "OtherHealPrediction",
+    totalAbsorb = "TotalAbsorb", totalAbsorbOverlay = "TotalAbsorbOverlay",
+    myHealAbsorb = "MyHealAbsorb",
+}
 
-local skins = {}        -- [marco de Blizzard] = { front, ring, name, bg, mask, fill, hidden, orient, dispel }
+local skins = {}        -- [marco de Blizzard] = { front, ring, name, bg, mask, fill, hidden, orient, round, predict }
 
 local function Enabled()
     return ns.db and ns.db.skin ~= false
@@ -86,11 +98,32 @@ end
 ---------------------------------------------------------------------------
 -- Vestir / desvestir (solo fuera de combate)
 ---------------------------------------------------------------------------
+-- Piezas de previsión de curas que tiene este marco: [pieza] = true.
+local function PredictionParts(frame)
+    local parts = {}
+    local name = frame:GetName()
+    for key, suf in pairs(PREDICT_KEYS) do
+        local p = frame[key] or (name and _G[name .. suf])
+        if type(p) == "table" and p.SetAlpha and not (p.IsForbidden and p:IsForbidden()) then
+            parts[p] = true
+        end
+    end
+    return parts
+end
+
 local function HideBlizzardParts(frame, s)
     local frameName = frame:GetName()
+    s.predict = PredictionParts(frame)
+    -- Si alguna se escondió antes (versión anterior del addon), se vuelve a enseñar.
+    for p in pairs(s.predict) do
+        if s.hidden[p] ~= nil then
+            p:SetAlpha(s.hidden[p])
+            s.hidden[p] = nil
+        end
+    end
     for _, region in ipairs({ frame:GetRegions() }) do
         local suf = Suffix(region, frameName)
-        if not (suf and KEEP_REGIONS[suf]) and s.hidden[region] == nil then
+        if not (suf and KEEP_REGIONS[suf]) and not s.predict[region] and s.hidden[region] == nil then
             s.hidden[region] = region:GetAlpha()
         end
     end
@@ -111,12 +144,25 @@ local function Layout(frame, s)
     local w, h = bar:GetWidth(), bar:GetHeight()
     if not w or not h or w <= 0 or h <= 0 then return end
     local d = math.min(w, h)
-    bar:SetOrientation(h <= w and "VERTICAL" or "HORIZONTAL")
+    -- Blizzard coloca la previsión de curas en horizontal, a la derecha de la vida: si este marco
+    -- la tiene como texturas sueltas, la vida se llena de izquierda a derecha para que cuadre.
+    local predictTex = false
+    for p in pairs(s.predict or {}) do
+        if p:IsObjectType("Texture") then predictTex = true end
+    end
+    local vertical = h <= w and not predictTex
+    bar:SetOrientation(vertical and "VERTICAL" or "HORIZONTAL")
+    for p in pairs(s.predict or {}) do
+        if p:IsObjectType("StatusBar") then p:SetOrientation(vertical and "VERTICAL" or "HORIZONTAL") end
+    end
     s.mask:SetSize(d, d)
     s.bg:SetSize(d, d)
     s.ring:SetSize(d, d)
+    s.outline:SetSize(d * OUTLINE_SCALE, d * OUTLINE_SCALE)
+    s.gloss:SetSize(d, d)
+    s.shadow:SetSize(d * SHADOW_SCALE, d * SHADOW_SCALE)
     s.name:SetWidth(math.max(d - 2 * NAME_MARGIN, 10))
-    for _, m in pairs(s.dispel.masks) do m:SetSize(d, d) end
+    for _, m in pairs(s.round.masks) do m:SetSize(d, d) end
     s.d = d
 end
 
@@ -136,30 +182,35 @@ local function TexturesOf(f, out)
     return out
 end
 
-local function RoundDispel(frame, s)
-    local overlay = frame.DispelOverlay
-    if type(overlay) ~= "table" or (overlay.IsForbidden and overlay:IsForbidden()) then return end
+-- Recorta en redondo todas las texturas de `part` (aviso de disipar, previsión de curas).
+local function RoundPart(frame, s, part)
+    if type(part) ~= "table" or (part.IsForbidden and part:IsForbidden()) then return end
     local bar = HealthBarOf(frame)
-    for _, tex in ipairs(TexturesOf(overlay, {})) do
-        if not s.dispel.masked[tex] and not (tex.IsForbidden and tex:IsForbidden()) then
+    for _, tex in ipairs(TexturesOf(part, {})) do
+        if not s.round.masked[tex] and not (tex.IsForbidden and tex:IsForbidden()) then
             -- Una máscara por marco dueño de texturas (las máscaras se crean en el marco de la textura).
             local owner = tex:GetParent()
-            local m = s.dispel.masks[owner]
+            local m = s.round.masks[owner]
             if not m then
                 m = owner:CreateMaskTexture()
                 m:SetTexture(MEDIA .. "disc", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
                 m:SetPoint("CENTER", bar, "CENTER")
                 if s.d then m:SetSize(s.d, s.d) end
-                s.dispel.masks[owner] = m
+                s.round.masks[owner] = m
             end
-            if pcall(tex.AddMaskTexture, tex, m) then s.dispel.masked[tex] = m end
+            if pcall(tex.AddMaskTexture, tex, m) then s.round.masked[tex] = m end
         end
     end
 end
 
-local function UnroundDispel(s)
-    for tex, m in pairs(s.dispel.masked) do pcall(tex.RemoveMaskTexture, tex, m) end
-    s.dispel.masked = {}
+local function RoundExtras(frame, s)
+    RoundPart(frame, s, frame.DispelOverlay)
+    for p in pairs(s.predict or {}) do RoundPart(frame, s, p) end
+end
+
+local function UnroundExtras(s)
+    for tex, m in pairs(s.round.masked) do pcall(tex.RemoveMaskTexture, tex, m) end
+    s.round.masked = {}
 end
 
 local function AttachMask(frame, s)
@@ -174,7 +225,7 @@ end
 
 local function Build(frame)
     local bar = HealthBarOf(frame)
-    local s = { hidden = {}, orient = bar:GetOrientation(), dispel = { masks = {}, masked = {} } }
+    local s = { hidden = {}, orient = bar:GetOrientation(), round = { masks = {}, masked = {} }, predict = {} }
 
     -- Máscara y fondo cuelgan de la barra de vida (para quedar justo debajo de su relleno).
     s.mask = bar:CreateMaskTexture()
@@ -184,18 +235,37 @@ local function Build(frame)
     s.bg:SetTexture(MEDIA .. "disc")
     s.bg:SetVertexColor(BG_COLOR[1], BG_COLOR[2], BG_COLOR[3], BG_COLOR[4])
     s.bg:SetPoint("CENTER", bar, "CENTER")
+    -- Sombra suave debajo de todo, un poco desplazada hacia abajo (despega el círculo del suelo).
+    s.shadow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
+    s.shadow:SetTexture(MEDIA .. "shadow")
+    s.shadow:SetVertexColor(0, 0, 0, SHADOW_ALPHA)
+    s.shadow:SetPoint("CENTER", bar, "CENTER", 1, -2)
 
     -- Aro y nombre: marco normal (no seguro) por encima de la barra. Es hijo del de Blizzard para
     -- que aparezca, desaparezca y se atenúe (fuera de alcance) con él.
     s.front = CreateFrame("Frame", nil, frame)
     s.front:SetAllPoints(bar)
     s.front:SetFrameLevel(bar:GetFrameLevel() + 2)
-    s.ring = s.front:CreateTexture(nil, "ARTWORK")
+    -- Aspecto de orbe (Javi, 2026-11-30): línea oscura por fuera del aro (se ve en suelo claro),
+    -- aro con relieve (la imagen trae luz arriba y sombra abajo; el color de clase la tiñe) y un
+    -- brillo de cristal arriba.
+    s.outline = s.front:CreateTexture(nil, "ARTWORK", nil, 0)
+    s.outline:SetTexture(MEDIA .. "outline")
+    s.outline:SetVertexColor(0, 0, 0, OUTLINE_ALPHA)
+    s.outline:SetPoint("CENTER", bar, "CENTER")
+    s.ring = s.front:CreateTexture(nil, "ARTWORK", nil, 1)
     s.ring:SetTexture(MEDIA .. "ring")
     s.ring:SetPoint("CENTER", bar, "CENTER")
+    s.gloss = s.front:CreateTexture(nil, "ARTWORK", nil, 2)
+    s.gloss:SetTexture(MEDIA .. "gloss")
+    s.gloss:SetVertexColor(1, 1, 1, GLOSS_ALPHA)
+    s.gloss:SetPoint("CENTER", bar, "CENTER")
     s.name = s.front:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     s.name:SetPoint("CENTER", bar, "CENTER")
     s.name:SetWordWrap(false)
+    -- Contorno negro: se lee igual sobre la vida llena (blanca) que vacía.
+    local font, size = s.name:GetFont()
+    if font then s.name:SetFont(font, size, "OUTLINE") end
     s.name:SetShadowOffset(1, -1)
     return s
 end
@@ -217,8 +287,9 @@ local function Dress(frame)
     HideBlizzardParts(frame, s)
     AttachMask(frame, s)
     Layout(frame, s)
-    RoundDispel(frame, s)
+    RoundExtras(frame, s)
     s.bg:Show()
+    s.shadow:Show()
     s.front:Show()
     Refresh(frame)
 end
@@ -231,9 +302,10 @@ local function Undress(frame)
     s.hidden = {}
     if s.fill then s.fill:RemoveMaskTexture(s.mask) end
     s.fill = nil
-    UnroundDispel(s)
+    UnroundExtras(s)
     HealthBarOf(frame):SetOrientation(s.orient or "HORIZONTAL")
     s.bg:Hide()
+    s.shadow:Hide()
     s.front:Hide()
 end
 
@@ -283,7 +355,7 @@ local function OnBlizzardUpdate(frame)
         -- Por si Blizzard ha vuelto a enseñar algo o ha cambiado la textura de la vida.
         HideBlizzardParts(frame, skins[frame])
         AttachMask(frame, skins[frame])
-        RoundDispel(frame, skins[frame])
+        RoundExtras(frame, skins[frame])
     end
 end
 
@@ -333,7 +405,7 @@ function ns.SkinCommand(rest)
     for _, s in pairs(skins) do
         if s.on then
             n = n + 1
-            for _ in pairs(s.dispel.masked) do round = round + 1 end
+            for _ in pairs(s.predict) do round = round + 1 end
         end
     end
     ns.Print(L.SKIN_STATUS, Enabled() and L.ON or L.OFF, n, round)

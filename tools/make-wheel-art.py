@@ -73,5 +73,77 @@ def skin(r_in, r_out, name):
 
 
 skin(0, RSKIN - 1, "disc")
-skin(RSKIN - 1 - RING_W, RSKIN - 1, "ring")
+# Línea oscura fina por fuera del aro (Skin.lua la estira a OUTLINE_SCALE = 1.08 del círculo).
+skin(RSKIN / 1.08 - 1.5, RSKIN - 1, "outline")
+
+
+def orb_ring():
+    # Aro con relieve: blanco arriba, gris abajo (el color de clase lo tiñe) y un filo claro por
+    # dentro. Sigue siendo del mismo grosor que el aro plano de antes.
+    from PIL import ImageFilter
+    big = SIZE * SS
+    k = big / (2 * RSKIN)
+    c = big / 2
+    a = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(a)
+    r_out, r_in = (RSKIN - 1) * k, (RSKIN - 1 - RING_W) * k
+    d.ellipse([c - r_out, c - r_out, c + r_out, c + r_out], fill=255)
+    d.ellipse([c - r_in, c - r_in, c + r_in, c + r_in], fill=0)
+    lum = Image.new("L", (big, big), 0)
+    px = lum.load()
+    for y in range(big):
+        v = int(255 - 105 * (y / big))   # 255 arriba -> 150 abajo
+        for x in range(0, big, 1):
+            px[x, y] = v
+    edge = Image.new("L", (big, big), 0)
+    de = ImageDraw.Draw(edge)
+    r_e = r_in + 1.2 * k
+    de.ellipse([c - r_e, c - r_e, c + r_e, c + r_e], fill=255)
+    de.ellipse([c - r_in, c - r_in, c + r_in, c + r_in], fill=0)
+    lum = Image.composite(Image.new("L", (big, big), 255), lum, edge)
+    img = Image.merge("RGBA", (lum, lum, lum, a))
+    save(img, "ring")
+
+
+def gloss():
+    # Brillo de cristal: elipse en la mitad de arriba, blanca, que se desvanece hacia abajo.
+    from PIL import ImageFilter
+    big = SIZE * SS
+    k = big / (2 * RSKIN)
+    c = big / 2
+    a = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(a)
+    w, h = 62 * k, 38 * k
+    cy = c - 46 * k
+    d.ellipse([c - w, cy - h, c + w, cy + h], fill=255)
+    a = a.filter(ImageFilter.GaussianBlur(6 * k))
+    fade = Image.linear_gradient("L").resize((big, big))   # 0 arriba -> 255 abajo
+    fade = fade.point(lambda v: max(0, 255 - int(v * 2.2)))
+    a = Image.composite(a, Image.new("L", (big, big), 0), fade)
+    # Que no se salga del círculo.
+    disc = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(disc).ellipse([c - (RSKIN - 1 - RING_W) * k] * 2 + [c + (RSKIN - 1 - RING_W) * k] * 2, fill=255)
+    a = Image.composite(a, Image.new("L", (big, big), 0), disc)
+    img = Image.new("RGBA", (big, big), (255, 255, 255, 0))
+    img.putalpha(a)
+    save(img, "gloss")
+
+
+def shadow():
+    # Sombra: disco difuminado (Skin.lua la estira a SHADOW_SCALE = 1.35 del círculo).
+    from PIL import ImageFilter
+    big = SIZE * SS
+    c = big / 2
+    r = big / 2 / 1.35
+    a = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(a).ellipse([c - r, c - r, c + r, c + r], fill=255)
+    a = a.filter(ImageFilter.GaussianBlur(big * 0.06))
+    img = Image.new("RGBA", (big, big), (255, 255, 255, 0))
+    img.putalpha(a)
+    save(img, "shadow")
+
+
+orb_ring()
+gloss()
+shadow()
 print("ok:", sorted(os.listdir(OUT)))
