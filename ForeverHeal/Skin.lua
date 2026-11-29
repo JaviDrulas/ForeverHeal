@@ -136,14 +136,50 @@ local function HideBlizzardParts(frame, s)
     for region in pairs(s.hidden) do region:SetAlpha(0) end
 end
 
+-- Barra de vida CUADRADA y centrada (Javi, 2026-11-30): si la barra es un rectángulo ancho, el
+-- círculo solo enseña su centro y con 25 % de vida parece vacío y con 75 % lleno. Cuadrada, el
+-- círculo enseña la barra entera y la vida y la previsión de curas cuadran con las reales.
+-- Se guardan los anclajes de Blizzard para devolverlos con /fh skin off. Blizzard la vuelve a
+-- anclar al reconfigurar el marco (DefaultCompactUnitFrameSetup): entonces se capturan de nuevo.
+local BAR_INSET = 1                       -- px que Blizzard deja entre el borde del marco y la barra
+
+local function IsOurAnchor(bar, frame)
+    if bar:GetNumPoints() ~= 1 then return false end
+    local p, rel, rp = bar:GetPoint(1)
+    return p == "CENTER" and rel == frame and rp == "CENTER"
+end
+
+local function SquareBar(frame, s)
+    local bar = HealthBarOf(frame)
+    local fw, fh = frame:GetWidth(), frame:GetHeight()
+    if not fw or not fh or fw <= 0 or fh <= 0 then return nil end
+    if not IsOurAnchor(bar, frame) then
+        s.points = {}
+        for i = 1, bar:GetNumPoints() do s.points[i] = { bar:GetPoint(i) } end
+    end
+    local d = math.max(math.min(fw, fh) - 2 * BAR_INSET, 4)
+    bar:ClearAllPoints()
+    bar:SetPoint("CENTER", frame, "CENTER")
+    bar:SetSize(d, d)
+    return d
+end
+
+local function UnsquareBar(frame, s)
+    if not s.points then return end
+    local bar = HealthBarOf(frame)
+    bar:ClearAllPoints()
+    for _, pt in ipairs(s.points) do bar:SetPoint(unpack(pt)) end
+    s.points = nil
+end
+
 -- Tamaño y orientación: el círculo es tan grande como el lado corto del marco. La vida se llena de
--- abajo arriba si el marco es más ancho que alto (así el alto de la barra = el del círculo); si es
--- más alto que ancho, de izquierda a derecha por la misma razón.
+-- abajo arriba si el marco es más ancho que alto; si hay previsión de curas como texturas sueltas,
+-- de izquierda a derecha (Blizzard la pone a la derecha de la vida).
 local function Layout(frame, s)
     local bar = HealthBarOf(frame)
-    local w, h = bar:GetWidth(), bar:GetHeight()
-    if not w or not h or w <= 0 or h <= 0 then return end
-    local d = math.min(w, h)
+    local d = SquareBar(frame, s)
+    if not d then return end
+    local w, h = frame:GetWidth(), frame:GetHeight()
     -- Blizzard coloca la previsión de curas en horizontal, a la derecha de la vida: si este marco
     -- la tiene como texturas sueltas, la vida se llena de izquierda a derecha para que cuadre.
     local predictTex = false
@@ -244,7 +280,7 @@ local function Build(frame)
     -- Aro y nombre: marco normal (no seguro) por encima de la barra. Es hijo del de Blizzard para
     -- que aparezca, desaparezca y se atenúe (fuera de alcance) con él.
     s.front = CreateFrame("Frame", nil, frame)
-    s.front:SetAllPoints(bar)
+    s.front:SetAllPoints(frame)
     s.front:SetFrameLevel(bar:GetFrameLevel() + 2)
     -- Aspecto de orbe (Javi, 2026-11-30): línea oscura por fuera del aro (se ve en suelo claro),
     -- aro con relieve (la imagen trae luz arriba y sombra abajo; el color de clase la tiñe) y un
@@ -303,6 +339,7 @@ local function Undress(frame)
     if s.fill then s.fill:RemoveMaskTexture(s.mask) end
     s.fill = nil
     UnroundExtras(s)
+    UnsquareBar(frame, s)
     HealthBarOf(frame):SetOrientation(s.orient or "HORIZONTAL")
     s.bg:Hide()
     s.shadow:Hide()

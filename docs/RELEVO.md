@@ -392,3 +392,15 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
   mismo vestido (aro → borde, brillo, etc.).
 - Pendientes: resaltado de objetivo/aggro en el aro; quitar la sonda de auras
   (`AuraProbe/AuraMirror/AuraEvents`, `/fh auras`); probar en banda.
+
+## En curso (2026-11-29): barra de vida cuadrada, a falta de prueba en el juego
+- Javi dijo sí al plan. Hecho en `Skin.lua` (gate verde, SIN probar): `SquareBar` deja la barra de
+  vida de Blizzard cuadrada (lado = lado corto del marco − 2 px) y centrada en el marco; guarda sus
+  anclajes en `s.points` (solo si no son ya los nuestros) y `UnsquareBar` los devuelve en
+  `/fh skin off`. Se aplica en cada `Layout` (vestir, `OnSizeChanged`, `DefaultCompactUnitFrameSetup`).
+  `s.front` cuelga ahora del marco entero, no de la barra.
+- **Qué mirar en la prueba:** con 25 % de vida el círculo enseña un cuarto; la previsión de curas
+  (verde) sale pegada a la vida y dentro del círculo; `/fh skin off` deja la barra como antes;
+  cambiar el tamaño en Modo edición recoloca bien; sin errores de taint en combate.
+- Si al mover la barra salen errores de taint (contaminación) en combate → plan B: cuadrados de
+  Blizzard con el mismo aspecto.
