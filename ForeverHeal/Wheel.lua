@@ -332,7 +332,22 @@ local function NewIcon(page)
     f.border:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", ICON_BORDER, -ICON_BORDER)
     f.border:SetVertexColor(0, 0, 0, 0.85)
     f:SetAlpha(ICON_IDLE)
-    f.rank = f:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    -- Barrido de reutilización, como en las barras de acción. Redondo si el cliente deja cambiar la
+    -- textura del barrido; si no, cuadrado (se nota poco en iconos tan pequeños).
+    local okCd, cd = pcall(CreateFrame, "Cooldown", nil, f, "CooldownFrameTemplate")
+    if okCd and cd then
+        cd:SetAllPoints(f.tex)
+        pcall(cd.SetSwipeTexture, cd, MEDIA .. "disc")
+        pcall(cd.SetDrawEdge, cd, false)
+        pcall(cd.SetDrawBling, cd, false)
+        pcall(cd.SetHideCountdownNumbers, cd, true)
+        f.cd = cd
+    end
+    -- El número de rango, por encima del barrido.
+    local top = CreateFrame("Frame", nil, f)
+    top:SetAllPoints(f)
+    top:SetFrameLevel(f:GetFrameLevel() + 3)
+    f.rank = top:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     f.rank:SetPoint("CENTER", f, "TOPRIGHT", -1, -1)
     local font, size = f.rank:GetFont()
     if font then f.rank:SetFont(font, size, "OUTLINE") end
@@ -391,6 +406,135 @@ local function LightIcon(icon, page, lit)
         icon:SetSize(size, size)
         icon:SetAlpha(ICON_IDLE)
         icon.border:SetVertexColor(0, 0, 0, 0.85)
+    end
+end
+
+---------------------------------------------------------------------------
+-- ¿Se puede lanzar? (Javi, 2026-12-01): al abrir la rueda, cada icono enseña si ahora mismo no
+-- lo puedes lanzar, como las barras de acción de Blizzard:
+--   fuera de alcance del compañero → rojo; sin maná → azul; no usable por otra cosa → gris;
+--   en reutilización → barrido de reloj. Solo pinta: el gesto lanza igual (y el juego dirá por qué no).
+-- Todo dato puede venir "en sobre cerrado" (secreto, ver docs/API-FOREVER.md). Nunca se compara un
+-- valor secreto: si lo es, se intenta pintar sin leerlo (…FromBoolean) y, si no hay forma, se salta.
+-- Lo que llegue secreto se apunta UNA vez en el registro de la rueda (evento "secret").
+---------------------------------------------------------------------------
+local STATE_EVERY = 0.2     -- s entre repasos mientras la rueda está abierta (cuesta poco: ~20 iconos)
+local TINT_RANGE = { 1.00, 0.30, 0.30 }
+local TINT_MANA = { 0.30, 0.30, 0.80 }
+local GCD_MAX = 1.6         -- s: reutilizaciones así de cortas son la global; no se pintan (ruido)
+local secretSeen = {}
+
+local function IsSecret(v)
+    return type(issecretvalue) == "function" and issecretvalue(v) and true or false
+end
+
+local function NoteSecret(what)
+    if secretSeen[what] then return end
+    secretSeen[what] = true
+    if header and header.Log then header.Log(nil, "secret", what) end
+end
+
+-- Devuelve usable, sinManá (nil si no se sabe). Valores secretos se devuelven tal cual (y marcados).
+local function SpellUsable(id)
+    local fn = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
+    if not fn then return nil, nil end
+    local ok, usable, noMana = pcall(fn, id)
+    if not ok then return nil, nil end
+    return usable, noMana
+end
+
+-- Devuelve inicio, duración (o nil si no hay datos o es la global).
+local function SpellCooldown(id)
+    if C_Spell and C_Spell.GetSpellCooldown then
+        local ok, info = pcall(C_Spell.GetSpellCooldown, id)
+        if not ok or type(info) ~= "table" then return nil end
+        if not IsSecret(info.isOnGCD) and info.isOnGCD then return nil end
+        return info.startTime, info.duration
+    elseif GetSpellCooldown then
+        local ok, start, duration = pcall(GetSpellCooldown, id)
+        if ok then return start, duration end
+    end
+end
+
+local function ClearCooldown(cd)
+    if cd.Clear then cd:Clear() else cd:SetCooldown(0, 0) end
+end
+
+local function TintIcon(icon, c)
+    icon.tex:SetDesaturated(false)
+    if c then icon.tex:SetVertexColor(c[1], c[2], c[3]) else icon.tex:SetVertexColor(1, 1, 1) end
+end
+
+-- Pinta según un booleano secreto: color c si `flag` es verdadero, blanco si no. Sin lectura.
+local function TintFromSecret(icon, flag, c, onTrue)
+    local tex = icon.tex
+    if not tex.SetVertexColorFromBoolean or not CreateColor then return false end
+    local yes, no = CreateColor(c[1], c[2], c[3], 1), CreateColor(1, 1, 1, 1)
+    if not onTrue then yes, no = no, yes end
+    tex:SetDesaturated(false)
+    return pcall(tex.SetVertexColorFromBoolean, tex, flag, yes, no)
+end
+
+local function UpdateIconState(icon, id, unit)
+    -- 1) Alcance hasta el compañero tocado (legible según las sondas: true, false o nil).
+    local inRange
+    if unit and C_Spell and C_Spell.IsSpellInRange then
+        local ok, v = pcall(C_Spell.IsSpellInRange, id, unit)
+        if ok then inRange = v end
+    end
+    local tinted = false
+    if IsSecret(inRange) then
+        NoteSecret("IsSpellInRange")
+        tinted = TintFromSecret(icon, inRange, TINT_RANGE, false)
+    elseif inRange == false then
+        TintIcon(icon, TINT_RANGE)
+        tinted = true
+    end
+    -- 2) Maná / usable. En modo prueba los hechizos son fingidos (el juego dice "no usable"): se
+    -- salta para no ver toda la rueda en gris.
+    if not tinted and not ns.test then
+        local usable, noMana = SpellUsable(id)
+        if IsSecret(noMana) then
+            NoteSecret("IsSpellUsable")
+            tinted = TintFromSecret(icon, noMana, TINT_MANA, true)
+        elseif noMana then
+            TintIcon(icon, TINT_MANA)
+            tinted = true
+        elseif IsSecret(usable) then
+            NoteSecret("IsSpellUsable")
+        elseif usable == false then
+            icon.tex:SetVertexColor(1, 1, 1)
+            icon.tex:SetDesaturated(true)
+            tinted = true
+        end
+    end
+    if not tinted then TintIcon(icon, nil) end
+    -- 3) Reutilización: el marco Cooldown acepta los números sin que los leamos nosotros.
+    if icon.cd then
+        local start, duration = SpellCooldown(id)
+        if IsSecret(start) or IsSecret(duration) then
+            NoteSecret("GetSpellCooldown")
+            if not pcall(icon.cd.SetCooldown, icon.cd, start, duration) then ClearCooldown(icon.cd) end
+        elseif start and duration and duration > GCD_MAX and start > 0 then
+            icon.cd:SetCooldown(start, duration)
+        else
+            ClearCooldown(icon.cd)
+        end
+    end
+end
+
+-- Repasa todos los iconos de la página abierta. Con pcall: un fallo aquí no debe tocar la rueda.
+local function UpdateStates()
+    local page = deco and deco.page
+    if not page or not page.slots then return end
+    for _, slot in ipairs(page.slots) do
+        for k, icon in ipairs(slot.icons or {}) do
+            local r = slot.ranks[k]
+            if r then
+                local ok, err = pcall(UpdateIconState, icon, r.id, deco.unit)
+                if not ok then NoteSecret("error: " .. tostring(err)) end
+            end
+        end
     end
 end
 
@@ -470,6 +614,12 @@ end
 local function UpdateHighlight()
     local page = deco.page
     if not page then return end
+    -- Estado de los hechizos (maná, reutilización, alcance), cada STATE_EVERY s mientras está abierta.
+    local now = GetTime()
+    if not deco.stateAt or now - deco.stateAt >= STATE_EVERY then
+        deco.stateAt = now
+        UpdateStates()
+    end
     local cx, cy = GetCursorPosition()
     local wx, wy = wheel:GetCenter()
     if not cx or not wx then return end
@@ -564,6 +714,8 @@ local function OnWheelShow()
             break
         end
     end
+    deco.unit = unit
+    deco.stateAt = nil
     deco.name:SetText(unit and UnitName(unit) or "")
     local class = unit and select(2, UnitClass(unit))
     local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -588,6 +740,8 @@ local function RevealTick(self)
     if GetTime() - self.since < SHOW_DELAY and dx * dx + dy * dy < SHOW_MOVE * SHOW_MOVE then return end
     self:Hide()
     ShowTarget(self.host)
+    UpdateStates()
+    deco.stateAt = GetTime()
     deco:Show()
     if deco.fade then
         deco.fade:Stop()

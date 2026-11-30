@@ -69,3 +69,11 @@ Existen: `issecretvalue`, `issecrettable`, `canaccessvalue`, `canaccesstable`,
 `UnitHealthPercent`, `UnitHealthMissing`, `CreateUnitHealPredictionCalculator`,
 `C_CurveUtil.CreateColorCurve`/`CreateCurve`, todo `C_UnitAuras` probado,
 `UnitDetailedThreatSituation`, `ClickCastFrames` (tabla). No existe: `C_Console.GetAllCommands`.
+
+### Pendiente de medir (sonda ampliada 2026-12-01)
+
+`C_Spell.IsSpellUsable`, `C_Spell.GetSpellCooldown` (y las viejas `IsUsableSpell`,
+`GetSpellCooldown`), `Texture:SetVertexColorFromBoolean` y `Cooldown:SetSwipeTexture`: ¿legibles o
+secretos, en combate y fuera? La rueda ya los usa con cuidado (si llegan secretos intenta pintar sin
+leer y, si no puede, lo salta y apunta `secret` en el registro). Rellenar aquí tras la prueba de
+docs/PRUEBA-RUEDA.md («Hechizos que no puedes lanzar»).

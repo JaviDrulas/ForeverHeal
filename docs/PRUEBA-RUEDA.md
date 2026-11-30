@@ -28,3 +28,18 @@ Curas (sacerdote): ↑ Curación inferior (Curar desde Curar R2) · ↗ Destello
 6. `/reload` y avísame. Leo el resultado con `node tools/read-probe.mjs` (sección "Rueda").
 
 Apunta: errores Lua, bloqueos, si la rueda sale donde está el ratón y si el gesto es cómodo.
+
+## Hechizos que no puedes lanzar (2026-12-01) — unos 10 min
+
+Al abrir la rueda, cada icono enseña si ahora no lo puedes lanzar (como las barras de acción):
+**rojo** = el compañero está fuera de alcance · **azul** = sin maná · **gris** = no usable por otra
+cosa · **reloj oscuro** encima = en reutilización (la global de 1,5 s no se pinta). Solo pinta: el
+gesto lanza igual. En `/fh test` no se pinta el gris/azul (los hechizos son fingidos).
+
+1. `/reload`. Fuera de combate, `/fh probe`. Luego en combate, con poco maná y algo en
+   reutilización (p. ej. Escudo o Tranquilidad), otro `/fh probe`.
+2. Abre la rueda sobre un compañero **lejos** (más de 40 m) → ¿iconos en rojo?
+3. Gasta el maná casi entero → ¿las curas caras salen azules y las baratas normales?
+4. Lanza algo con reutilización y abre la rueda → ¿sale el reloj sobre ese icono?
+5. `/reload` y avísame: `node tools/read-probe.mjs` dice si estos datos llegan secretos (en el
+   registro de la rueda saldría un evento `secret`); si llegan secretos, esa parte no se pinta.

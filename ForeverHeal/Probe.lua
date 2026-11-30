@@ -78,6 +78,8 @@ local API_NAMES = {
     "C_UnitAuras.GetAuraDataByAuraInstanceID", "C_UnitAuras.IsAuraFilteredOutByInstanceID",
     "C_UnitAuras.GetAuraDispelTypeColor", "C_UnitAuras.GetAuraDuration",
     "C_Spell.IsSpellInRange", "C_Spell.GetSpellInfo", "C_SpellBook.IsSpellKnown",
+    "C_Spell.IsSpellUsable", "C_Spell.GetSpellCooldown", "IsUsableSpell", "GetSpellCooldown",
+    "CreateColor",
     "UnitInRange", "UnitThreatSituation", "UnitDetailedThreatSituation",
     "C_Console.GetAllCommands", "ClickCastFrames", "C_ClickBindings.GetProfileInfo",
     "CompactUnitFrame_SetUpFrame", "hooksecurefunc",
@@ -155,6 +157,26 @@ function ns.RunProbe(label)
             ProbeUnit(results, unit, spellID)
         end
     end
+    -- ¿Se puede lanzar? (para atenuar la rueda, 2026-12-01): usable / sin maná y reutilización.
+    -- Mejor hacer la sonda en combate y con poco maná o algo en reutilización.
+    if spellID then
+        Check(results, "C_Spell.IsSpellUsable(" .. spellID .. ")", "C_Spell.IsSpellUsable", spellID)
+        Check(results, "C_Spell.GetSpellCooldown(" .. spellID .. ")", "C_Spell.GetSpellCooldown", spellID)
+        Check(results, "IsUsableSpell(" .. spellID .. ")", "IsUsableSpell", spellID)
+        Check(results, "GetSpellCooldown(" .. spellID .. ")", "GetSpellCooldown", spellID)
+    end
+    -- Y de cada hechizo conocido de la lista (alguno tendrá reutilización larga).
+    for _, s in ipairs(snapshot.spells) do
+        if s.known and s.id ~= spellID then
+            Check(results, "C_Spell.GetSpellCooldown(" .. s.id .. ")", "C_Spell.GetSpellCooldown", s.id)
+        end
+    end
+    local tex = UIParent:CreateTexture()
+    snapshot.api["Texture:SetVertexColorFromBoolean"] = type(tex.SetVertexColorFromBoolean)
+    snapshot.api["Texture:SetAlphaFromBoolean"] = type(tex.SetAlphaFromBoolean)
+    local okCd, cd = pcall(CreateFrame, "Cooldown", nil, UIParent, "CooldownFrameTemplate")
+    snapshot.api["Cooldown:SetSwipeTexture"] = okCd and cd and type(cd.SetSwipeTexture) or "no Cooldown"
+    if okCd and cd then cd:Hide() end
     -- Amenaza del jugador respecto a su objetivo (aggro).
     if UnitExists("target") then
         Check(results, "UnitThreatSituation(player,target)", "UnitThreatSituation", "player", "target")

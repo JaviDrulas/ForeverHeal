@@ -22,3 +22,9 @@
 4. Ojo con el modo prueba (/fh test): los hechizos fingidos no se conocen → no pintarlos todos en gris
    (tratar ns.test como "todo usable" o tintar solo por maná/alcance).
 5. Gate tools\validate.ps1, commit + push, y que Javi lo pruebe (texto de prueba en el chat o docs).
+
+## Estado (2026-12-01, sesión de relevo)
+- Hecho: pasos 2-4 en Wheel.lua (rojo/azul/gris/barrido, repaso cada 0,2 s con la rueda abierta,
+  modo prueba sin gris/azul) y la sonda ampliada (paso 1) en Probe.lua.
+- Falta: que Javi lo pruebe en el juego (docs/PRUEBA-RUEDA.md, última sección) y apuntar en
+  docs/API-FOREVER.md lo que mida la sonda.
