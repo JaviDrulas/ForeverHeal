@@ -62,6 +62,9 @@ ns.Ranks = {
         { key = "swiftmend",    wheel = "heal", dir = 4, ids = { 18562 } },
         -- Crecimiento salvaje (talento de Forever, R1 nv40, R2 50, R3 60). 409810 es un ayudante oculto.
         { key = "wildGrowth",   wheel = "heal", dir = 5, ids = { 408120, 1238214, 1238215 } },
+        -- Tranquilidad: área alrededor de ti, pero va en la rueda como Rezo de curación del sacerdote
+        -- (Javi, 2026-12-01: se tira como una curación más). IDs de 1.12 (R1 nv30..R4 60), sin comprobar.
+        { key = "tranquility",  wheel = "heal", dir = 6, ids = { 740, 8918, 9862, 9863 } },
         { key = "removeCurse",  wheel = "cd",   dir = 1, ids = { 2782 } },
         { key = "curePoison",   wheel = "cd",   dir = 2, replacedBy = 2893, ids = { 8946 } },
         { key = "abolishPoison", wheel = "cd",  dir = 2, ids = { 2893 } },
