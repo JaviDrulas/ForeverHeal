@@ -12,7 +12,13 @@
   llevan el texto en el nombre (sin texto: los nuevos de Forever, en inglés y castellano). read-probe.mjs lo
   imprime agrupado por nombre.
 - Hecho en Ranks.lua: Mareas vivas con R2/R3 (`firstRank = 2`), quitadas Salvación/Luz/Santuario.
-- Falta: que Javi haga `/fh find` + `/reload`, leer con `node tools/read-probe.mjs` y meter el resto de IDs.
+- HECHO (3.ª tanda): Javi hizo /fh find; IDs cruzados con wowhead.com/forever (coste/potencia) y metidos:
+  Mareas vivas 408521/1239242/1239243; Crecimiento salvaje 408120/1238214/1238215; Revivir 437138,
+  1237948-1237951; Penitencia 402174/1240720/1240721/1316995; Rezo de alivio 401859/1240826/1240827;
+  Plan de contingencia 1277462/1277634/1277638/1277639/1277640 (R3-R5 por orden de ID, sin confirmar);
+  Vigilia de la Luz 1310911/1311590/1311595 (cd); Juramento de Luz 1328548 (buff).
+- Gracia divina (racial humana) NO se ha metido: opcional.
+- Falta: que Javi lo mire con /fh spells y /fh test <clase>.
 
 ## Lo que falta (fuentes: talentsforever.com/<clase>/abilities, classicwowforever.com/class-changes/<clase>/,
 ## wow-forever-talent-calculator.com/<clase>/spells; build 1.60.1.70755-71037)

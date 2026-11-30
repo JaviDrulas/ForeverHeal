@@ -11,7 +11,8 @@
 -- IDs de memoria (clásico 1.12); /fh spells los comprueba contra el cliente de verdad.
 -- `firstRank` = número del primer rango de `ids` cuando faltan los de abajo (p. ej. Mareas vivas
 -- sin R1 todavía): así la rueda pone "R2" y no "R1". Sin él, el primero es el R1.
--- Los hechizos propios de Forever llevan IDs de más de un millón (wowhead.com/forever, /fh find).
+-- Los hechizos propios de Forever: IDs sacados con /fh find y comprobados en wowhead.com/forever
+-- (coste de maná y potencia para ordenar los rangos).
 local _, ns = ...
 
 ns.Ranks = {
@@ -26,6 +27,11 @@ ns.Ranks = {
         { key = "shield",       wheel = "heal", dir = 5,
           ids = { 17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 } },
         { key = "greaterHeal",  wheel = "heal", dir = 6, ids = { 2060, 10963, 10964, 10965, 25314 } },
+        -- De Forever (talentos). Penitencia: R1 nv30..R4 60; los demás IDs con ese nombre son los
+        -- pulsos ocultos del canalizado. Rezo de alivio: R1 nv40, R2 50, R3 60. Con esto la rueda de
+        -- curar del sacerdote queda llena (8).
+        { key = "penance",      wheel = "heal", dir = 7, ids = { 402174, 1240720, 1240721, 1316995 } },
+        { key = "prayerMending", wheel = "heal", dir = 8, ids = { 401859, 1240826, 1240827 } },
         { key = "dispel",       wheel = "cd",   dir = 1, ids = { 527, 988 } },
         { key = "cureDisease",  wheel = "cd",   dir = 2, replacedBy = 552, ids = { 528 } },
         { key = "abolishDis",   wheel = "cd",   dir = 2, ids = { 552 } },
@@ -33,7 +39,9 @@ ns.Ranks = {
         { key = "fearWard",     wheel = "cd",   dir = 4, ids = { 6346 } },
         -- Propio de WoW Forever: CD gordo sobre un jugador (Javi). Destello desconcertante (aturdir) y
         -- Palabra de las Sombras: muerte son contra enemigos: fuera.
-        { key = "contingency",  wheel = "cd",   dir = 5, ids = { 1277462, 1277634 } },
+        -- 5 rangos (nv 20-60). R1 y R2 los confirma el juego; R3-R5 por orden de ID (wowhead no los
+        -- distingue): si /fh spells los nombra con otro rango, reordenar.
+        { key = "contingency",  wheel = "cd",   dir = 5, ids = { 1277462, 1277634, 1277638, 1277639, 1277640 } },
         { key = "resurrection", wheel = "cd",   dir = 6, ids = { 2006, 2010, 10880, 10881 } },
         { key = "fortitude",    wheel = "buff", dir = 1, ids = { 1243, 1244, 1245, 2791, 10937, 10938 } },
         { key = "prayerFort",   wheel = "buff", dir = 2, ids = { 21562, 21564 } },
@@ -52,11 +60,15 @@ ns.Ranks = {
         { key = "regrowth",     wheel = "heal", dir = 3,
           ids = { 8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 } },
         { key = "swiftmend",    wheel = "heal", dir = 4, ids = { 18562 } },
+        -- Crecimiento salvaje (talento de Forever, R1 nv40, R2 50, R3 60). 409810 es un ayudante oculto.
+        { key = "wildGrowth",   wheel = "heal", dir = 5, ids = { 408120, 1238214, 1238215 } },
         { key = "removeCurse",  wheel = "cd",   dir = 1, ids = { 2782 } },
         { key = "curePoison",   wheel = "cd",   dir = 2, replacedBy = 2893, ids = { 8946 } },
         { key = "abolishPoison", wheel = "cd",  dir = 2, ids = { 2893 } },
         { key = "innervate",    wheel = "cd",   dir = 3, ids = { 29166 } },
         { key = "rebirth",      wheel = "cd",   dir = 4, ids = { 20484, 20739, 20742, 20747, 20748 } },
+        -- Revivir (de Forever): resurrección fuera de combate, 5 rangos (nv 12, 24, 36, 48, 60).
+        { key = "revive",       wheel = "cd",   dir = 5, ids = { 437138, 1237948, 1237949, 1237950, 1237951 } },
         { key = "markWild",     wheel = "buff", dir = 1, ids = { 1126, 5232, 6756, 5234, 8907, 9884, 9885 } },
         { key = "giftWild",     wheel = "buff", dir = 2, ids = { 21849, 21850 } },
         { key = "thorns",       wheel = "buff", dir = 3, ids = { 467, 782, 1075, 8914, 9756, 9910 } },
@@ -66,9 +78,9 @@ ns.Ranks = {
           ids = { 331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357 } },
         { key = "lesserWave",   wheel = "heal", dir = 2, ids = { 8004, 8008, 8010, 10466, 10467, 10468 } },
         { key = "chainHeal",    wheel = "heal", dir = 3, ids = { 1064, 10622, 10623 } },
-        -- Mareas vivas (talento de Forever, R1 nv40, R2 50, R3 60). R2 y R3 confirmados en
-        -- wowhead.com/forever; el R1 NO es 1239241 (eso es "Cripple"): falta sacarlo con /fh find.
-        { key = "riptide",      wheel = "heal", dir = 4, firstRank = 2, ids = { 1239242, 1239243 } },
+        -- Mareas vivas (talento de Forever, R1 nv40, R2 50, R3 60). El R1 reaprovecha el ID de la
+        -- runa de Season of Discovery; 1239241 NO es (eso es "Cripple").
+        { key = "riptide",      wheel = "heal", dir = 4, ids = { 408521, 1239242, 1239243 } },
         { key = "curePoison",   wheel = "cd",   dir = 1, ids = { 526 } },
         { key = "cureDisease",  wheel = "cd",   dir = 2, ids = { 2870 } },
         { key = "ancestralSpirit", wheel = "cd", dir = 3, ids = { 2008, 20609, 20610, 20776, 20777 } },
@@ -91,9 +103,14 @@ ns.Ranks = {
         { key = "sacrifice",    wheel = "cd",   dir = 4, ids = { 6940, 20729 } },
         { key = "intervention", wheel = "cd",   dir = 5, ids = { 19752 } },
         { key = "redemption",   wheel = "cd",   dir = 6, ids = { 7328, 10322, 10324, 20772, 20773 } },
+        -- Vigilia de la Luz (talento de Forever, R1 nv40, R2 50, R3 60). Los demás IDs con ese nombre
+        -- son auras y pulsos ocultos (aunque el juego llame "Rango 2" a 1311594).
+        { key = "lightsVigil",  wheel = "cd",   dir = 7, ids = { 1310911, 1311590, 1311595 } },
         { key = "might",        wheel = "buff", dir = 1, ids = { 19740, 19834, 19835, 19836, 19837, 19838, 25291 } },
         { key = "wisdom",       wheel = "buff", dir = 2, ids = { 19742, 19850, 19852, 19853, 19854, 25290 } },
         { key = "kings",        wheel = "buff", dir = 3, ids = { 20217 } },
+        -- Juramento de Luz (talento Sagrado de Forever, nv25): 1 h sobre un aliado, solo uno a la vez.
+        { key = "oathLight",    wheel = "buff", dir = 4, ids = { 1328548 } },
     },
 }
 
