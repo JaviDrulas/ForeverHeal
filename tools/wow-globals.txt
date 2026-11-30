@@ -75,3 +75,4 @@ InterfaceOptions_AddCategory
 IsAltKeyDown
 IsControlKeyDown
 IsShiftKeyDown
+LOCALIZED_CLASS_NAMES_MALE

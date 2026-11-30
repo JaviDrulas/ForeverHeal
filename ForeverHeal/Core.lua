@@ -39,11 +39,23 @@ end
 ---------------------------------------------------------------------------
 -- Hechizos
 ---------------------------------------------------------------------------
-function ns.IsKnown(spellID)
+-- Lo que el juego dice de verdad (las sondas usan esta; el resto, ns.IsKnown).
+function ns.IsKnownReal(spellID)
     if C_SpellBook and C_SpellBook.IsSpellKnown then
         return C_SpellBook.IsSpellKnown(spellID) and true or false
     end
     return IsPlayerSpell and IsPlayerSpell(spellID) or false
+end
+
+-- Con el modo prueba (/fh test, Test.lua) se finge conocer todos los IDs de la tabla de rangos.
+function ns.IsKnown(spellID)
+    if ns.test and ns.test.ids[spellID] then return true end
+    return ns.IsKnownReal(spellID)
+end
+
+-- Clase con la que se montan ruedas, teclas y ventana: la tuya, o la fingida con /fh test.
+function ns.PlayerClass()
+    return ns.test and ns.test.class or select(2, UnitClass("player"))
 end
 
 function ns.SpellName(spellID)
@@ -145,6 +157,10 @@ end
 
 function commands.spells()
     ns.RunSpellProbe()
+end
+
+function commands.test(rest)
+    ns.TestCommand(rest)
 end
 
 function commands.frames()

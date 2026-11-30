@@ -16,5 +16,6 @@ ClickCast.lua
 Probe.lua
 Ranks.lua
 SpellProbe.lua
+Test.lua
 Wheel.lua
 Options.lua

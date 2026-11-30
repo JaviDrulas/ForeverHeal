@@ -71,7 +71,9 @@ if (wp) {
 const wl = db.ForeverHealDB?.wheelLog;
 if (wl) {
   // Rueda de verdad (Wheel.lua): pick = dirección y franja elegidas (rueda h/c/b, sector 1-6, franja);
-  // quick = soltar quieto; cancel = soltar fuera; cast = hechizo que salió; ADDON_ACTION_* = bloqueos.
+  // quick = soltar quieto; cancel = soltar fuera; spell = hechizo y rango de esa dirección
+  // (sale aunque el juego no lo lance, p. ej. con /fh test); cast = hechizo que salió de verdad;
+  // ADDON_ACTION_* = bloqueos.
   console.log(`\n## Rueda (registro, últimos ${list(wl).length} eventos)`);
   console.log("\n| Hora | Combate | Evento | a | b | c |\n|---|---|---|---|---|---|");
   for (const e of list(wl)) console.log(`| ${e.time} | ${e.combat} | ${e.event} | ${e.a ?? ""} | ${e.b ?? ""} | ${e.c ?? ""} |`);
@@ -80,8 +82,18 @@ if (wl) {
 const sp = db.ForeverHealDB?.spellProbe;
 if (sp) {
   console.log(`\n## Hechizos (/fh spells) — ${sp.time} — ${sp.class} nivel ${sp.level}`);
-  console.log("\n| Hechizo | Rueda | Rangos (ID nombre subtexto, ✓ = conocido) |\n|---|---|---|");
+  // Desde 2026-12-01 trae las 4 clases (r.class); las sondas viejas solo la tuya (sin r.class).
+  for (const c of list(sp.summary)) {
+    const miss = list(c.missing);
+    console.log(`- ${c.class}: ${c.total - miss.length}/${c.total} IDs existen${miss.length ? ` — ❌NO EXISTEN: ${miss.join(", ")}` : ""}`);
+  }
+  let current;
   for (const r of list(sp.table)) {
+    const cls = r.class ?? sp.class;
+    if (cls !== current) {
+      current = cls;
+      console.log(`\n### ${cls}\n\n| Hechizo | Rueda | Rangos (ID nombre subtexto, ✓ = conocido) |\n|---|---|---|`);
+    }
     const ranks = list(r.ranks).map((k) => `${k.id} ${k.name ?? "❌NO EXISTE"}${k.sub ? ` (${k.sub})` : ""}${k.known ? " ✓" : ""}`);
     console.log(`| ${r.key} | ${r.wheel} | ${ranks.join("; ")} |`);
   }

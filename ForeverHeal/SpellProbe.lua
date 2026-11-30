@@ -44,24 +44,52 @@ local function ScanBook(out)
     return book
 end
 
+-- Orden fijo para el resumen (pairs no lo garantiza).
+local CLASSES = { "PRIEST", "DRUID", "SHAMAN", "PALADIN" }
+
+-- Comprueba la tabla de rangos de UNA clase: por cada ID, si existe en el cliente, su nombre y si
+-- lo conoces de verdad (nunca el del modo prueba). Devuelve filas, IDs que faltan y total.
+local function CheckClass(class)
+    local rows, missing, total = {}, {}, 0
+    for _, def in ipairs(ns.Ranks[class] or {}) do
+        local row = { class = class, key = def.key, wheel = def.wheel, ranks = {} }
+        for rank, id in ipairs(def.ids) do
+            total = total + 1
+            local name = ns.SpellName(id)
+            if not name then missing[#missing + 1] = id end
+            row.ranks[rank] = { id = id, name = name, sub = Subtext(id), known = ns.IsKnownReal(id) }
+        end
+        rows[#rows + 1] = row
+    end
+    return rows, missing, total
+end
+
+-- /fh spells: las tablas de las 4 clases (Javi, 2026-12-01: así un sacerdote 35 comprueba también
+-- los IDs de rangos altos y de otras clases, que existen en el cliente aunque no los conozcas).
 function ns.RunSpellProbe()
     local _, class = UnitClass("player")
     local out = {
         time = date("%Y-%m-%d %H:%M:%S"), class = class, level = UnitLevel("player"),
-        table = {},
+        table = {}, summary = {},
     }
-    local missing = 0
-    for _, def in ipairs(ns.Ranks[class] or {}) do
-        local row = { key = def.key, wheel = def.wheel, ranks = {} }
-        for rank, id in ipairs(def.ids) do
-            local name = ns.SpellName(id)
-            if not name then missing = missing + 1 end
-            row.ranks[rank] = { id = id, name = name, sub = Subtext(id), known = ns.IsKnown(id) }
-        end
-        out.table[#out.table + 1] = row
+    local list, seen = {}, {}
+    for _, c in ipairs(CLASSES) do
+        list[#list + 1] = c
+        seen[c] = true
+    end
+    for c in pairs(ns.Ranks) do
+        if not seen[c] then list[#list + 1] = c end
+    end
+    for _, c in ipairs(list) do
+        local rows, missing, total = CheckClass(c)
+        for _, row in ipairs(rows) do out.table[#out.table + 1] = row end
+        out.summary[#out.summary + 1] = { class = c, total = total, missing = missing }
+        ns.Print(L.SPELLS_CLASS, c, total - #missing, total,
+            #missing == 0 and L.SPELLS_ALL_OK or L.SPELLS_MISSING:format(table.concat(missing, ", ", 1,
+                math.min(#missing, 12)) .. (#missing > 12 and " ..." or "")))
     end
     local ok, book = pcall(ScanBook, out)
     if ok then out.book = book else out.bookError = tostring(book) end
     ns.db.spellProbe = out
-    ns.Print(L.SPELLS_SAVED, #out.table, missing, ok and #book or 0)
+    ns.Print(L.SPELLS_SAVED, ok and #book or 0)
 end

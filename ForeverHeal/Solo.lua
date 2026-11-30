@@ -32,11 +32,16 @@ end
 local function UpdateLook()
     if not frame then return end
     frame.name:SetText(UnitName("player") or "")
-    local class = select(2, UnitClass("player"))
+    local class = ns.PlayerClass()
     local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if c then frame.bar:SetStatusBarColor(c.r, c.g, c.b) else frame.bar:SetStatusBarColor(0.2, 0.8, 0.3) end
+    -- Con /fh test la etiqueta avisa (marco normal: se puede cambiar también en combate).
+    frame.tag:SetText(ns.test and L.TEST_TAG or L.SOLO_TAG)
+    if ns.test then frame.tag:SetTextColor(1, 0.5, 0.1) else frame.tag:SetTextColor(0.5, 0.5, 0.5) end
     UpdateHealth()
 end
+
+ns.UpdateSoloLook = UpdateLook
 
 local function SavePosition()
     local point, _, rel, x, y = frame:GetPoint(1)
@@ -107,7 +112,6 @@ function ns.BuildSoloFrame()
     frame.name:SetWordWrap(false)
     frame.tag = frame.bar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     frame.tag:SetPoint("BOTTOMRIGHT", -2, 2)
-    frame.tag:SetText(L.SOLO_TAG)
 
     Place()
     BuildHandle()

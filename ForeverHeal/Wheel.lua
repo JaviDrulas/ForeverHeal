@@ -555,6 +555,7 @@ local function OnWheelShow()
     end
     ClearLit()
     deco.label:SetText("")
+    deco.test:SetText(ns.TestLabel and ns.TestLabel() or "")
     -- Nombre del compañero en el centro (con su color de clase): la capa crecida lleva su unidad.
     local unit, host
     for _, o in ipairs(overlayList) do
@@ -598,6 +599,9 @@ end
 -- Registro (para probar: lo lee tools/read-probe.mjs tras /reload)
 ---------------------------------------------------------------------------
 local LOG_MAX = 300
+-- Qué hechizo va en cada botón virtual ("fh" .. rueda .. dirección .. franja), para apuntar qué se
+-- lanzó al soltar (lo rellena Refresh). Útil sobre todo en /fh test, donde el juego no lo lanza.
+local castMap = {}
 
 local function Log(_, event, a, b, c)
     local log = ns.db.wheelLog
@@ -609,6 +613,14 @@ local function Log(_, event, a, b, c)
     }
     if #log > LOG_MAX then table.remove(log, 1) end
     if ns.db.wheel.debug then ns.Print("rueda: %s %s %s %s", event, a or "", b or "", c or "") end
+    if event == "pick" then
+        local spell = castMap["fh" .. tostring(a) .. tostring(b) .. tostring(c)]
+        if spell then
+            local name = ns.SpellName(spell.id) or "?"
+            Log(nil, "spell", spell.id, name, spell.rank)
+            if ns.test then ns.Print(L.TEST_WOULD_CAST, name, spell.rank, spell.id) end
+        end
+    end
 end
 
 local function OnEvent(_, event, ...)
@@ -659,6 +671,10 @@ function ns.BuildWheel()
     deco.name:SetWidth(DEADZONE * 2 + 16)
     deco.name:SetWordWrap(false)
     deco.name:Hide()
+    -- Aviso del modo prueba (/fh test) encima de la rueda.
+    deco.test = deco:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    deco.test:SetPoint("BOTTOM", deco, "CENTER", 0, Edge(bands) + LABEL_GAP)
+    deco.test:SetTextColor(1, 0.5, 0.1)
     deco.label = deco:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     deco.label:SetPoint("TOP", deco, "CENTER", 0, -(Edge(bands) + LABEL_GAP))
     local font, fsize = deco.label:GetFont()
@@ -735,6 +751,7 @@ end
 
 -- Botones virtuales y dibujo según los hechizos que conoces. Fuera de combate.
 local function Refresh()
+    castMap = {}
     for _, def in ipairs(WHEELS) do
         local slots = SlotsFor(def.key)
         local any = false
@@ -743,7 +760,11 @@ local function Refresh()
             if slot then any = true end
             for k = 1, bands do
                 local id
-                if slot then id = slot.ranks[slot.single and 1 or math.min(k, #slot.ranks)].id end
+                if slot then
+                    local r = slot.ranks[slot.single and 1 or math.min(k, #slot.ranks)]
+                    id = r.id
+                    castMap["fh" .. def.letter .. s .. k] = r
+                end
                 -- "*" = con cualquier modificador (al soltar puedes seguir con Shift pulsado).
                 local suffix = "-fh" .. def.letter .. s .. k
                 virtual["*type" .. suffix] = id and "spell" or false

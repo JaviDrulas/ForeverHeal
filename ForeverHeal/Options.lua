@@ -329,7 +329,7 @@ local function NewKeyRow(i)
 end
 
 local function DrawKeys()
-    local groups, byLead = ns.SpellGroups(select(2, UnitClass("player")))
+    local groups, byLead = ns.SpellGroups(ns.PlayerClass())
     local keys = ns.KeyBindings()
     local function Cycle(entry, delta)
         local at = 1

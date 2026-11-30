@@ -132,7 +132,7 @@ function ns.RunProbe(label)
     local data = ns.ClassSpells[classToken]
     for _, id in ipairs(data and data.probeSpells or {}) do
         snapshot.spells[#snapshot.spells + 1] = {
-            id = id, name = ns.SpellName(id), known = ns.IsKnown(id),
+            id = id, name = ns.SpellName(id), known = ns.IsKnownReal(id),
         }
     end
 

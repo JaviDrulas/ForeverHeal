@@ -14,7 +14,8 @@ L.HELP = {
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh solo [on|off|mover|reset] - tu propio marco cuando vas sin grupo, para probar la rueda",
-    "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
+    "/fh spells - comprueba en el juego las tablas de rangos de las 4 clases sanadoras (diagnóstico)",
+    "/fh test [all|<clase>|off] - finge que conoces todos los rangos (tuyos o de otra clase) para ver la rueda entera; se apaga con /reload",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
 L.PROBE_SAVED = "Sonda '%s' guardada (%d pruebas, %d secretas, %d inexistentes). /reload para escribirla en disco."
@@ -27,7 +28,19 @@ L.BOUND = "%s -> %s (ID %d)."
 L.UNBOUND = "%s quitado."
 L.RESET = "Asignaciones restauradas a las de tu clase."
 L.WHEEL_SLICE = "%s (R%d)"
-L.SPELLS_SAVED = "Hechizos comprobados: %d de la tabla (%d IDs no existen), %d en el libro. /reload para guardarlo en disco."
+L.SPELLS_SAVED = "Libro de hechizos: %d entradas. /reload para guardarlo todo en disco (node tools/read-probe.mjs)."
+L.SPELLS_CLASS = "%s: existen %d de %d IDs. %s"
+L.SPELLS_ALL_OK = "Todo bien."
+L.SPELLS_MISSING = "NO EXISTEN: %s"
+L.TEST_TAG = "PRUEBA"
+L.TEST_BADGE = "PRUEBA: %s (todos los rangos)"
+L.TEST_ON = "Modo prueba ENCENDIDO: finjo ser %s y conocer los %d IDs de rangos. Lanzar fallará (no los conoces); el chat dice qué habría lanzado. /fh test off o /reload para salir."
+L.TEST_OFF = "Modo prueba APAGADO: vuelven tus hechizos de verdad."
+L.TEST_ALREADY_OFF = "El modo prueba ya estaba apagado."
+L.TEST_STATUS_ON = "El modo prueba está ENCENDIDO (%s)."
+L.TEST_USAGE = "/fh test all = tu clase con todos los rangos; /fh test sacerdote|druida|chaman|paladin = otra clase; /fh test off = salir. Nunca sobrevive a un /reload."
+L.TEST_NO_TABLE = "Tu clase aún no tiene tabla de rangos: usa /fh test sacerdote|druida|chaman|paladin."
+L.TEST_WOULD_CAST = "Prueba: habría lanzado %s (rango %d, ID %d)."
 L.FRAMES_SUMMARY = "%d marcos de Blizzard registrados (gancho para marcos nuevos: %s; click-casting del juego: %s). Visibles:"
 L.WHEEL_STATUS = "Rueda: %s (%d marcos; %d rangos por hechizo; clic der. pasa al marco de Blizzard: %s)."
 L.WHEEL_QUICK = "Suelta aquí: seleccionar objetivo"

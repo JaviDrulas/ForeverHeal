@@ -150,7 +150,7 @@ end
 -- Disposición en uso: la guardada, completada con lo que falte (hechizos añadidos a Ranks después)
 -- y sin lo que ya no exista. Devuelve { heal = {lead...}, cd = ..., buff = ..., hidden = {...} }.
 function ns.WheelLayout(class)
-    class = class or select(2, UnitClass("player"))
+    class = class or ns.PlayerClass()
     local groups, byLead = ns.SpellGroups(class)
     local saved = ns.db and ns.db.layout and ns.db.layout[class]
     local out, placed = { hidden = {} }, {}
@@ -178,13 +178,13 @@ end
 
 -- Guarda una disposición (la ventana la edita sobre una copia de WheelLayout).
 function ns.SaveLayout(layout, class)
-    class = class or select(2, UnitClass("player"))
+    class = class or ns.PlayerClass()
     ns.db.layout = ns.db.layout or {}
     ns.db.layout[class] = layout
 end
 
 function ns.ResetLayout(class)
-    class = class or select(2, UnitClass("player"))
+    class = class or ns.PlayerClass()
     if ns.db.layout then ns.db.layout[class] = nil end
 end
 
@@ -196,7 +196,7 @@ end
 ns.MAX_KEYS = 12
 
 function ns.KeyBindings(class)
-    class = class or select(2, UnitClass("player"))
+    class = class or ns.PlayerClass()
     ns.db.keys = ns.db.keys or {}
     ns.db.keys[class] = ns.db.keys[class] or {}
     return ns.db.keys[class]
@@ -204,7 +204,7 @@ end
 
 -- ID del rango más alto que conoces del hechizo de esa tecla (nil si aún no lo conoces).
 function ns.KeySpell(k)
-    local _, byLead = ns.SpellGroups(select(2, UnitClass("player")))
+    local _, byLead = ns.SpellGroups(ns.PlayerClass())
     local group = byLead[k.lead]
     if not group then return nil end
     local top = ns.TopKnownRanks(ns.ActiveDef(group), 1)[1]
