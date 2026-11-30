@@ -34,3 +34,13 @@ wow-forever.gg/db (único sitio con IDs) da 403 a WebFetch. Opciones, en este or
 - Meter los IDs en Ranks.lua (comentario: "IDs de Forever, wow-forever.gg"), gate tools\validate.ps1,
   commit + push, y que Javi lo mire con `/fh spells` y `/fh test <clase>`.
 - Ojo: con 8 sitios máximo por rueda, revisar que no se pase (paladín cd ya tiene 6).
+
+## Añadido (búsqueda web, 2026-12-01) — IDs vistos en títulos de resultados de wow-forever.gg
+- Riptide R2 1239242, R3 1239243 (R1 sin ver).
+- Prayer of Mending R1 401859 (raro: quizá el ID del talento, comprobar), R2 1240826 (R3 sin ver).
+- Oath of Light 1328548.
+- Sin ID aún: Wild Growth (R1 40, R2 50, R3 60), Penance (R1-4), Light's Vigil (R1-3), Revive.
+- Listados por clase con TODOS los hechizos (dan 403 a WebFetch; probar con Chrome de Javi):
+  wow-forever.gg/db/spells/browse/class/<clase>/ y wow-forever.gg/classes/<clase>/spellbook/.
+- Truco que funciona: WebSearch con allowed_domains ["wow-forever.gg"] y "<Hechizo> (Rank N)":
+  los títulos de los resultados traen la URL /db/spells/<ID>-<nombre>/.
