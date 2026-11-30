@@ -1,0 +1,36 @@
+# Relevo — hechizos nuevos de Forever que faltan en Ranks.lua (2026-12-01)
+
+## Estado
+- Hecho y probado por Javi: `/fh test [all|<clase>|off]` y `/fh spells` de las 4 clases (commit 46f2662).
+- Javi: "me fallan algunas habilidades del chamán (Mareas vivas / Riptide)". Ranks.lua copia Classic 1.12;
+  Forever añade y quita hechizos. Hay que poner los nuevos y quitar los eliminados.
+
+## Lo que falta (fuentes: talentsforever.com/<clase>/abilities, classicwowforever.com/class-changes/<clase>/,
+## wow-forever-talent-calculator.com/<clase>/spells; build 1.60.1.70755-71037)
+Solo hechizos que se lanzan sobre un aliado.
+- CHAMÁN: Riptide/Mareas vivas (talento, R1 nv40, R2 50, R3 60; heal "heal"). IDs vistos en títulos de
+  búsqueda: R2 = 1239242, R3 = 1239243 (wow-forever.gg/db). R1 probablemente 1239241 (SIN confirmar).
+  Earth Shield NO existe. Water Shield = solo para ti (fuera).
+- DRUIDA: Wild Growth/Crecimiento salvaje (talento, R1 40, R2 50, R3 60; "heal"). Revive/Revivir (resurrección
+  fuera de combate, 5 rangos nv 12,24,36,48,60; "cd", junto a Renacer o en su propio sitio).
+- SACERDOTE: Penance/Penitencia (talento Disc, R1 30, R2 40, R3 50, R4 60; "heal"). Prayer of Mending/Rezo de
+  alivio (talento Holy, R1 40, R2 50, R3 60; "heal"). Binding Heal y Lightwell ELIMINADOS (no estaban).
+  Contingency (1277462, 1277634) = racial de gnomo "Contingency Plan" (5 rangos 20-60): faltan 3 IDs.
+  Divine Grace = racial humana sobre aliado <50% vida (7 rangos): opcional.
+- PALADÍN: Oath of Light/Juramento de Luz (talento Holy nv25, 1 rango; "buff" o "cd"). Light's Vigil/Vigilia
+  de la Luz (talento, R1 40, R2 50, R3 60; "cd"). ELIMINADOS en Forever: Bendición de Salvación (key
+  salvation), de Luz (light), de Santuario (sanctuary) → quitarlas de Ranks.PALADIN.
+- Nombres en castellano: sacarlos del juego (GetSpellInfo), no inventarlos.
+
+## Cómo conseguir los IDs (el problema)
+wow-forever.gg/db (único sitio con IDs) da 403 a WebFetch. Opciones, en este orden:
+1. Claude in Chrome: abrir wow-forever.gg/db/spells/... en el Chrome de Javi y buscar cada hechizo
+   (la URL lleva el ID: /db/spells/<ID>-<nombre>/).
+2. Si falla: comando `/fh find <texto>` que recorra IDs 1..1.400.000 con C_Spell.GetSpellInfo por tandas
+   (OnUpdate, ~50k por frame) y guarde coincidencias de nombre (+ subtexto de rango) en ForeverHealDB,
+   para leerlas con read-probe.mjs. Funciona con nombres en castellano.
+
+## Después
+- Meter los IDs en Ranks.lua (comentario: "IDs de Forever, wow-forever.gg"), gate tools\validate.ps1,
+  commit + push, y que Javi lo mire con `/fh spells` y `/fh test <clase>`.
+- Ojo: con 8 sitios máximo por rueda, revisar que no se pase (paladín cd ya tiene 6).
