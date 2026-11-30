@@ -159,6 +159,10 @@ function commands.spells()
     ns.RunSpellProbe()
 end
 
+function commands.find(rest)
+    ns.FindCommand(rest)
+end
+
 function commands.test(rest)
     ns.TestCommand(rest)
 end

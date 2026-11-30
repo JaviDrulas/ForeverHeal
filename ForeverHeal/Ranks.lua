@@ -9,6 +9,9 @@
 -- Si dos comparten `dir`, gana el primero de la lista que no esté `replacedBy` (sustituido cuando
 -- conoces ese ID): así Curación inferior deja su sitio a Curar al aprender Curar R2.
 -- IDs de memoria (clásico 1.12); /fh spells los comprueba contra el cliente de verdad.
+-- `firstRank` = número del primer rango de `ids` cuando faltan los de abajo (p. ej. Mareas vivas
+-- sin R1 todavía): así la rueda pone "R2" y no "R1". Sin él, el primero es el R1.
+-- Los hechizos propios de Forever llevan IDs de más de un millón (wowhead.com/forever, /fh find).
 local _, ns = ...
 
 ns.Ranks = {
@@ -63,6 +66,9 @@ ns.Ranks = {
           ids = { 331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357 } },
         { key = "lesserWave",   wheel = "heal", dir = 2, ids = { 8004, 8008, 8010, 10466, 10467, 10468 } },
         { key = "chainHeal",    wheel = "heal", dir = 3, ids = { 1064, 10622, 10623 } },
+        -- Mareas vivas (talento de Forever, R1 nv40, R2 50, R3 60). R2 y R3 confirmados en
+        -- wowhead.com/forever; el R1 NO es 1239241 (eso es "Cripple"): falta sacarlo con /fh find.
+        { key = "riptide",      wheel = "heal", dir = 4, firstRank = 2, ids = { 1239242, 1239243 } },
         { key = "curePoison",   wheel = "cd",   dir = 1, ids = { 526 } },
         { key = "cureDisease",  wheel = "cd",   dir = 2, ids = { 2870 } },
         { key = "ancestralSpirit", wheel = "cd", dir = 3, ids = { 2008, 20609, 20610, 20776, 20777 } },
@@ -70,6 +76,8 @@ ns.Ranks = {
         { key = "waterWalking", wheel = "buff", dir = 2, ids = { 546 } },
     },
     -- Paladín: las bendiciones mayores (de clase entera) no van: no caben con las normales (máx. 8).
+    -- Bendición de Salvación, de Luz y de Santuario NO existen en Forever (las quitó; /fh spells
+    -- 2026-12-01 lo confirma: sus IDs no están en el cliente).
     PALADIN = {
         { key = "holyLight",    wheel = "heal", dir = 1,
           ids = { 635, 639, 647, 1026, 1042, 3472, 10328, 10329, 25292 } },
@@ -86,9 +94,6 @@ ns.Ranks = {
         { key = "might",        wheel = "buff", dir = 1, ids = { 19740, 19834, 19835, 19836, 19837, 19838, 25291 } },
         { key = "wisdom",       wheel = "buff", dir = 2, ids = { 19742, 19850, 19852, 19853, 19854, 25290 } },
         { key = "kings",        wheel = "buff", dir = 3, ids = { 20217 } },
-        { key = "salvation",    wheel = "buff", dir = 4, ids = { 1038 } },
-        { key = "light",        wheel = "buff", dir = 5, ids = { 19977, 19978, 19979 } },
-        { key = "sanctuary",    wheel = "buff", dir = 6, ids = { 20911, 20912, 20913, 20914 } },
     },
 }
 
@@ -98,7 +103,7 @@ function ns.TopKnownRanks(def, count)
     local out = {}
     for i = #def.ids, 1, -1 do
         if ns.IsKnown(def.ids[i]) then
-            out[#out + 1] = { id = def.ids[i], rank = i }
+            out[#out + 1] = { id = def.ids[i], rank = i + (def.firstRank or 1) - 1 }
             if #out >= count then break end
         end
     end

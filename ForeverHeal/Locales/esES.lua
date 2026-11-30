@@ -15,6 +15,7 @@ L.HELP = {
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh solo [on|off|mover|reset] - tu propio marco cuando vas sin grupo, para probar la rueda",
     "/fh spells - comprueba en el juego las tablas de rangos de las 4 clases sanadoras (diagnóstico)",
+    "/fh find [texto] - busca en el juego los IDs de los hechizos con ese texto en el nombre (sin texto: los nuevos de Forever); tarda unos segundos",
     "/fh test [all|<clase>|off] - finge que conoces todos los rangos (tuyos o de otra clase) para ver la rueda entera; se apaga con /reload",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
@@ -32,6 +33,12 @@ L.SPELLS_SAVED = "Libro de hechizos: %d entradas. /reload para guardarlo todo en
 L.SPELLS_CLASS = "%s: existen %d de %d IDs. %s"
 L.SPELLS_ALL_OK = "Todo bien."
 L.SPELLS_MISSING = "NO EXISTEN: %s"
+L.FIND_START = "Buscando hechizos con: %s (IDs 1 a %d)..."
+L.FIND_PROGRESS = "Búsqueda: %d%% (%d encontrados)."
+L.FIND_DONE = "Búsqueda terminada: %d hechizos.%s /reload para guardarlo en disco (node tools/read-probe.mjs)."
+L.FIND_TRUNCATED = " (Demasiados: se cortó; busca un texto más concreto.)"
+L.FIND_BUSY = "Ya hay una búsqueda en marcha; espera a que acabe."
+L.FIND_NO_API = "Este cliente no tiene C_Spell.GetSpellInfo: no puedo buscar."
 L.TEST_TAG = "PRUEBA"
 L.TEST_BADGE = "PRUEBA: %s (todos los rangos)"
 L.TEST_ON = "Modo prueba ENCENDIDO: finjo ser %s y conocer los %d IDs de rangos. Lanzar fallará (no los conoces); el chat dice qué habría lanzado. /fh test off o /reload para salir."

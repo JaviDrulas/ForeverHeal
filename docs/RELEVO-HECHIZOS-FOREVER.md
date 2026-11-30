@@ -5,6 +5,15 @@
 - Javi: "me fallan algunas habilidades del chamán (Mareas vivas / Riptide)". Ranks.lua copia Classic 1.12;
   Forever añade y quita hechizos. Hay que poner los nuevos y quitar los eliminados.
 
+## Avance 2026-12-01 (2.ª sesión)
+- Chrome no conectado. wowhead.com/forever SÍ se deja leer (WebFetch): confirma Mareas vivas R2 = 1239242,
+  R3 = 1239243; 1239241 es "Cripple" (NO es R1). La búsqueda y las listas de clase de wowhead no dan IDs.
+- Hecho: `/fh find [texto]` (Find.lua): recorre IDs 1..1.500.000 y guarda en ForeverHealDB.spellFind los que
+  llevan el texto en el nombre (sin texto: los nuevos de Forever, en inglés y castellano). read-probe.mjs lo
+  imprime agrupado por nombre.
+- Hecho en Ranks.lua: Mareas vivas con R2/R3 (`firstRank = 2`), quitadas Salvación/Luz/Santuario.
+- Falta: que Javi haga `/fh find` + `/reload`, leer con `node tools/read-probe.mjs` y meter el resto de IDs.
+
 ## Lo que falta (fuentes: talentsforever.com/<clase>/abilities, classicwowforever.com/class-changes/<clase>/,
 ## wow-forever-talent-calculator.com/<clase>/spells; build 1.60.1.70755-71037)
 Solo hechizos que se lanzan sobre un aliado.

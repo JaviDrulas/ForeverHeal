@@ -101,3 +101,17 @@ if (sp) {
   for (const b of list(sp.book)) console.log(`- [${b.tab}] ${b.id} ${b.name}${b.sub ? ` (${b.sub})` : ""}`);
 }
 
+
+const sf = db.ForeverHealDB?.spellFind;
+if (sf) {
+  // /fh find: hechizos del cliente cuyo nombre lleva alguno de los textos buscados (agrupados por nombre).
+  const hits = list(sf.hits);
+  console.log(`\n## Búsqueda (/fh find) — ${sf.time} — ${hits.length} hechizos${sf.truncated ? " (CORTADA)" : ""}`);
+  console.log(`Textos: ${list(sf.terms).join(", ")} (IDs 1-${sf.maxId})`);
+  const byName = new Map();
+  for (const h of hits) {
+    if (!byName.has(h.name)) byName.set(h.name, []);
+    byName.get(h.name).push(`${h.id}${h.sub ? ` (${h.sub})` : ""}${h.known ? " ✓" : ""}${h.icon ? ` [icono ${h.icon}]` : ""}`);
+  }
+  for (const [name, ids] of [...byName].sort((a, b) => a[0].localeCompare(b[0]))) console.log(`- **${name}**: ${ids.join("; ")}`);
+}
