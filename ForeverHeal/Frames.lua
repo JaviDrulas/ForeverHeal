@@ -43,6 +43,9 @@ function ns.ScanFrames()
             if f then ns.RegisterFrame(f) end
         end
     end
+    -- Marco propio para cuando vas solo (Solo.lua).
+    local solo = ns.SoloFrame and ns.SoloFrame()
+    if solo then ns.RegisterFrame(solo) end
 end
 
 function ns.SetOnNewFrame(fn)

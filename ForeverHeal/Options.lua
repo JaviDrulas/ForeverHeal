@@ -234,10 +234,18 @@ local function BuildGeneral()
     general.resetHelp = Text(general, "GameFontNormalSmall", WIDTH - 40)
     general.resetHelp:SetPoint("TOPLEFT", general.reset, "BOTTOMLEFT", 0, -6)
     general.resetHelp:SetText(L.OPT_RESET_HELP)
+
+    general.solo = Check(general, L.OPT_SOLO)
+    general.solo:SetPoint("TOPLEFT", general.resetHelp, "BOTTOMLEFT", -4, -18)
+    general.solo:SetScript("OnClick", function(self) ns.SetSoloEnabled(self:GetChecked()) end)
+    general.soloHelp = Text(general, "GameFontNormalSmall", WIDTH - 40)
+    general.soloHelp:SetPoint("TOPLEFT", general.solo, "BOTTOMLEFT", 4, -4)
+    general.soloHelp:SetText(L.OPT_SOLO_HELP)
 end
 
 local function DrawGeneral()
     general.enabled:SetChecked(ns.db.wheel.enabled and true or false)
+    general.solo:SetChecked(ns.db.solo and ns.db.solo.enabled and true or false)
     general.bandsLabel:SetText(L.OPT_BANDS:format(pendingBands))
     general.minus:SetEnabled(pendingBands > 1)
     general.plus:SetEnabled(pendingBands < 5)
@@ -391,7 +399,7 @@ Redraw = function()
     general:SetShown(current == "general")
     keysPanel:SetShown(current == "keys")
     list:SetShown(current ~= "general" and current ~= "keys")
-    local height = 360
+    local height = 430   -- General (con la casilla del marco solo)
     if current == "general" then
         DrawGeneral()
     elseif current == "keys" then

@@ -74,6 +74,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.hooked = ns.HookFrameCreation()
         ns.BuildWheel()
         ns.SetOnNewFrame(ns.SetupFrame)
+        ns.BuildSoloFrame()
         ns.ScanFrames()
         ns.RefreshWheel()
         ns.BuildOptionsPanel()
@@ -136,6 +137,10 @@ end
 
 function commands.wheel(rest)
     ns.WheelCommand(rest)
+end
+
+function commands.solo(rest)
+    ns.SoloCommand(rest)
 end
 
 function commands.spells()

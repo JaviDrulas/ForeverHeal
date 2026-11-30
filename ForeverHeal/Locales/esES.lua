@@ -13,6 +13,7 @@ L.HELP = {
     "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
+    "/fh solo [on|off|mover|reset] - tu propio marco cuando vas sin grupo, para probar la rueda",
     "/fh spells - comprueba la tabla de rangos de tu clase (diagnóstico)",
 }
 L.QUEUED = "En combate: cambio guardado, se aplica al salir de combate."
@@ -33,6 +34,13 @@ L.WHEEL_QUICK = "Suelta aquí: seleccionar objetivo"
 L.WHEEL_CANCEL = "Suelta aquí: cancelar"
 L.WHEEL_BLOCKED = "El juego bloqueó una acción del addon (%s). Avísame: /reload y lo miro."
 L.WHEEL_DEBUG = "Depuración de la rueda en el chat: %s."
+L.SOLO_TAG = "solo"
+L.SOLO_DRAG = "arrastrar"
+L.SOLO_STATUS = "Marco solo (tu personaje cuando no vas en grupo): %s. /fh solo on|off|mover|reset"
+L.SOLO_MOVE_ON = "Arrastra la barra amarilla de encima del marco. /fh solo mover otra vez para fijarlo."
+L.SOLO_MOVE_OFF = "Marco solo fijado."
+L.OPT_SOLO = "Enseñar mi marco cuando voy sin grupo"
+L.OPT_SOLO_HELP = "Para probar la rueda yendo solo. En grupo se esconde. Se mueve con /fh solo mover."
 L.ON = "encendida"
 L.OFF = "apagada"
 L.YES = "sí"

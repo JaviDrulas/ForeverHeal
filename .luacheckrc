@@ -8,4 +8,5 @@ read_globals = {
     "UIParent", "UnitClass", "UnitExists", "UnitHealth", "UnitHealthMax", "UnitName",
     "issecretvalue", "date", "hooksecurefunc", "C_ClickBindings", "GetCursorPosition", "Enum",
     "GetNumSpellTabs", "GetSpellTabInfo", "GetSpellBookItemInfo", "GetSpellBookItemName", "UnitLevel",
+    "RegisterStateDriver", "UnregisterStateDriver", "RAID_CLASS_COLORS",
 }

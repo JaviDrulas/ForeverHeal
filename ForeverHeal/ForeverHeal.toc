@@ -11,6 +11,7 @@ Locales\esES.lua
 Config.lua
 Core.lua
 Frames.lua
+Solo.lua
 ClickCast.lua
 Probe.lua
 Ranks.lua

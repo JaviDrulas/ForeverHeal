@@ -64,6 +64,8 @@ EnumerateFrames
 UnitIsUnit
 IsInGroup
 IsInRaid
+RegisterStateDriver
+UnregisterStateDriver
 # --- Ventana de opciones (Options.lua)
 GameTooltip
 ReloadUI
