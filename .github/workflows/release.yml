@@ -1,0 +1,29 @@
+# Al subir una etiqueta vX.Y.Z (o vX.Y.Z-beta): pasa el gate, hace el zip y crea la release de
+# GitHub con él. Si la etiqueta lleva "beta" o "alpha", sale marcada como prerelease.
+# CurseForge, de momento, a mano (docs/PUBLICAR.md): aún no sabemos cómo llama a WoW Forever.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gate y zip
+        shell: powershell
+        run: powershell -NoProfile -File tools\package.ps1
+      - name: Release de GitHub
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          pre=""
+          case "$tag" in *beta*|*alpha*) pre="--prerelease" ;; esac
+          gh release create "$tag" dist/*.zip --title "ForeverHeal $tag" --generate-notes $pre

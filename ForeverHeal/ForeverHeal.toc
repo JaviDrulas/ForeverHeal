@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: ForeverHeal
-## Notes: Click-casting on Blizzard's party/raid frames for WoW Forever.
-## Notes-esES: Click-casting sobre los marcos de grupo/banda de Blizzard para WoW Forever.
-## Version: 0.3.0
-## Author: Javi
+## Notes: Healing wheel on the party/raid frames for WoW Forever: press and drag to cast the right rank.
+## Notes-esES: Rueda de curas sobre los marcos de grupo/banda de WoW Forever: pulsa y arrastra para lanzar el rango justo.
+## Version: 0.9.0-beta
+## Author: JaviDrulas
 ## SavedVariables: ForeverHealDB
 ## IconTexture: Interface\AddOns\ForeverHeal\Media\logo
 
