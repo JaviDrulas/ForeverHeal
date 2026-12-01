@@ -7,8 +7,15 @@ mientras se prueba en mazmorra y banda; cuando esté probado, 1.0 y el vídeo pr
 1. **GitHub público**: hecho (2026-12-01), con la beta 0.9.0 en Releases.
 2. **Cuenta de CurseForge** (authors.curseforge.com) → *Create Project* → juego World of Warcraft,
    categoría *Healers* (y *Unit Frames*). Nombre `ForeverHeal`, licencia MIT, enlace al GitHub.
-   Descripción: la de abajo. Imágenes: 2-3 capturas del juego (rueda abierta, ventana `/fh`).
-   La revisión de CurseForge tarda 1-3 días.
+   Descripción: la de abajo. La revisión de CurseForge tarda 1-3 días.
+   - **Logo / avatar**: `docs/img/logo-400.png` (cuadrado, 400x400; se regenera con
+     `python tools/make-logo.py --curseforge`, sin tocar el `logo.tga` de 64 px del juego).
+   - **Imágenes de la ficha** (pestaña *Images*), en este orden: `wheels.png` (las tres ruedas;
+     marcarla como destacada), `wheel-heal.png`, `wheel-cds.png`, `wheel-buffs.png`,
+     `options-general.png`. Todas en `docs/img/`; salen de `python tools/make-screenshots.py`
+     (recorta las capturas del 1/12 y difumina los nombres de personaje).
+   - Las capturas tienen la interfaz en castellano; cuando haya tiempo, repetirlas con el juego en
+     inglés para la ficha.
 3. Comprobar en el desplegable de versiones de juego de CurseForge **cómo se llama WoW Forever**
    (el `.toc` dice `## Interface: 16001`). Si no sale, elegir la más cercana y apuntarlo aquí.
 

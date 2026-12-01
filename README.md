@@ -3,6 +3,8 @@
 **A healing wheel for WoW Forever.** Press on a party member's frame, drag towards a spell and
 release: that spell is cast on them, at the rank you picked. No macros, no action bars full of ranks.
 
+![The three wheels: heals, cooldowns (Shift) and buffs (Ctrl)](docs/img/wheels.png)
+
 > Beta (0.9). Works on the game's own party and raid frames. Found a bug? Open an issue here on
 > GitHub or leave a comment on CurseForge.
 
@@ -19,6 +21,8 @@ release: that spell is cast on them, at the rank you picked. No macros, no actio
   how many ranks, wheel size and colour, and hover keys (cast with the mouse over a frame).
 - **Your own frame when solo**, to practise without a group.
 - Ready for **priest, druid, shaman and paladin**. English and Spanish.
+
+<p align="center"><img src="docs/img/options-general.png" width="520" alt="Options window (/fh)"></p>
 
 ## Install
 
