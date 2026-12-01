@@ -26,7 +26,7 @@ release: that spell is cast on them, at the rank you picked. No macros, no actio
 
 ## Install
 
-- **CurseForge**: search for *ForeverHeal* in the CurseForge app.
+- **CurseForge**: search for *ForeverHeal Wheel* in the CurseForge app.
 - **Manually**: download the zip from [Releases](../../releases) and unzip it into
   `<game>\_forever_\Interface\AddOns` (you should end up with `AddOns\ForeverHeal\ForeverHeal.toc`).
 
@@ -46,7 +46,7 @@ ni barras llenas de rangos.
 - **Ventana de opciones** (`/fh` o el botón del minimapa): hechizos, orden, rangos, aspecto y teclas.
 - Sacerdote, druida, chamán y paladín. En castellano e inglés (sale en el idioma de tu juego).
 
-Instalar: con la app de CurseForge, o descomprimiendo el zip de Releases en `<juego>\_forever_\Interface\AddOns`.
+Instalar: con la app de CurseForge (busca *ForeverHeal Wheel*), o descomprimiendo el zip de Releases en `<juego>\_forever_\Interface\AddOns`.
 
 ---
 
