@@ -79,7 +79,7 @@ local TARGET_PAD = 3    -- px que sobresale del marco
 local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
 local TINTS = { h = { 0.30, 0.85, 0.40 }, c = { 1.00, 0.60, 0.20 }, b = { 0.35, 0.65, 1.00 } }
 ns.WHEEL_TINTS = TINTS      -- la ventana de opciones pinta con estos mismos colores
-local PASS_BUTTONS ={ "RightButton", "MiddleButton", "Button4", "Button5" }
+local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
 
 -- Ruedas: letra que viaja en el botón virtual (fh<letra><dir><franja>).
 local WHEELS = { { key = "heal", letter = "h" }, { key = "cd", letter = "c" }, { key = "buff", letter = "b" } }
