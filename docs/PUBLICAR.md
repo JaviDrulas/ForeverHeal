@@ -16,8 +16,8 @@ mientras se prueba en mazmorra y banda; cuando esté probado, 1.0 y el vídeo pr
      (recorta las capturas del 1/12 y difumina los nombres de personaje).
    - Las capturas tienen la interfaz en castellano; cuando haya tiempo, repetirlas con el juego en
      inglés para la ficha.
-3. Comprobar en el desplegable de versiones de juego de CurseForge **cómo se llama WoW Forever**
-   (el `.toc` dice `## Interface: 16001`). Si no sale, elegir la más cercana y apuntarlo aquí.
+3. **Versión de juego en CurseForge: `1.60.1`** (sale tal cual en el desplegable; comprobado 2026-12-01).
+   Si Forever sube de versión de cliente, elegir la nueva y subir `## Interface:` en el `.toc`.
 
 ## Cada versión
 1. Subir `## Version:` en `ForeverHeal/ForeverHeal.toc` (p. ej. `0.9.1-beta`, `1.0.0`).
