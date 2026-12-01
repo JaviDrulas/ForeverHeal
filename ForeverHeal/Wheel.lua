@@ -495,6 +495,23 @@ local function UpdateIconState(icon, id, unit)
     elseif inRange == false then
         TintIcon(icon, TINT_RANGE)
         tinted = true
+    elseif inRange == nil and unit and not UnitIsUnit(unit, "player") then
+        -- Compañero lejísimos (bug 2026-12-01): el juego ya no lo "ve" y IsSpellInRange da nil en vez
+        -- de false. Entonces: no visible = lejos; si se ve, el alcance de grupo (~40 m) de UnitInRange.
+        local okV, visible = pcall(UnitIsVisible, unit)
+        if okV and not IsSecret(visible) and visible == false then
+            TintIcon(icon, TINT_RANGE)
+            tinted = true
+        else
+            local okR, near, checked = pcall(UnitInRange, unit)
+            if okR and IsSecret(near) then
+                NoteSecret("UnitInRange")
+                tinted = TintFromSecret(icon, near, TINT_RANGE, false)
+            elseif okR and near == false and (checked == nil or IsSecret(checked) or checked) then
+                TintIcon(icon, TINT_RANGE)
+                tinted = true
+            end
+        end
     end
     -- 2) Maná / usable. En modo prueba los hechizos son fingidos (el juego dice "no usable"): se
     -- salta para no ver toda la rueda en gris.

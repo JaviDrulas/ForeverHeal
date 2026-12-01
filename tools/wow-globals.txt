@@ -81,3 +81,5 @@ GetSpellCooldown
 CreateColor
 Minimap
 UIErrorsFrame
+UnitIsVisible
+UnitInRange
