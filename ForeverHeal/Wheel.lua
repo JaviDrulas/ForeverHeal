@@ -777,7 +777,7 @@ local function Log(_, event, a, b, c)
         c = c ~= nil and tostring(c) or nil,
     }
     if #log > LOG_MAX then table.remove(log, 1) end
-    if ns.db.wheel.debug then ns.Print("rueda: %s %s %s %s", event, a or "", b or "", c or "") end
+    if ns.db.wheel.debug then ns.Print("wheel: %s %s %s %s", event, a or "", b or "", c or "") end
     if event == "pick" then
         local spell = castMap["fh" .. tostring(a) .. tostring(b) .. tostring(c)]
         if spell then

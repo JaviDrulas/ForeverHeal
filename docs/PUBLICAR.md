@@ -4,8 +4,7 @@ Decidido con Javi (2026-12-01): **CurseForge + GitHub**, saliendo primero como *
 mientras se prueba en mazmorra y banda; cuando esté probado, 1.0 y el vídeo promocional del moguri.
 
 ## Una sola vez
-1. **GitHub público**: el repo `JaviDrulas/ForeverHeal` es privado. Ojo: los commits llevan el email
-   personal como autor (ver «Email en los commits» abajo) antes de hacerlo público.
+1. **GitHub público**: hecho (2026-12-01), con la beta 0.9.0 en Releases.
 2. **Cuenta de CurseForge** (authors.curseforge.com) → *Create Project* → juego World of Warcraft,
    categoría *Healers* (y *Unit Frames*). Nombre `ForeverHeal`, licencia MIT, enlace al GitHub.
    Descripción: la de abajo. Imágenes: 2-3 capturas del juego (rueda abierta, ventana `/fh`).
@@ -24,13 +23,25 @@ mientras se prueba en mazmorra y banda; cuando esté probado, 1.0 y el vídeo pr
    CurseForge se puede automatizar en la misma Action (token `CF_API_TOKEN` + ID del proyecto).
 
 ## Email en los commits
-Todos los commits van firmados con el email personal. Opciones antes de hacerlo público:
-- Hacerlo público tal cual (el email queda visible en el historial).
-- Repo público nuevo con un único commit inicial (sin historial) y seguir ahí; este queda privado.
-- Reescribir el historial con un email `@users.noreply.github.com` (cambia todos los hashes; force push).
-Y para los commits nuevos: `git config user.email <id>+JaviDrulas@users.noreply.github.com` en este repo.
+Hecho (2026-12-01): historial reescrito con `11613036+JaviDrulas@users.noreply.github.com`
+(copia del antiguo en `Documents\Backups\ForeverHeal-antes-email-2026-12-01.bundle`) y ese email
+puesto en el `git config` de este repo. Repo público desde ese día.
 
 ## Descripción para CurseForge
+
+Inglés primero (es lo que lee casi todo el mundo); el castellano debajo.
+
+**EN**
+
+**A healing wheel for WoW Forever.** Press on a party member's frame, drag towards a spell and
+release: that spell is cast on them, at the rank you picked. No macros, no bars full of ranks.
+
+- Three wheels: drag = heals, Shift = cooldowns and dispels, Ctrl = buffs. A still click selects.
+- Your ranks at a glance: the closer to the centre, the stronger.
+- Warnings on the icons: out of range, no mana, unusable, on cooldown.
+- Options window (`/fh` or the minimap button) to pick spells, order, ranks and look.
+- Works on the game's own party and raid frames. Priest, druid, shaman and paladin.
+- Beta: if something breaks, tell us in the comments.
 
 **ES**
 
@@ -44,15 +55,3 @@ llenas de rangos.
 - Ventana de opciones (`/fh` o botón del minimapa) para elegir hechizos, orden, rangos y aspecto.
 - Funciona sobre los marcos de grupo y banda del juego. Sacerdote, druida, chamán y paladín.
 - Beta: si algo falla, déjalo en los comentarios.
-
-**EN**
-
-**A healing wheel for WoW Forever.** Press on a party member's frame, drag towards a spell and
-release: that spell is cast on them, at the rank you picked. No macros, no bars full of ranks.
-
-- Three wheels: drag = heals, Shift = cooldowns and dispels, Ctrl = buffs. A still click selects.
-- Your ranks at a glance: the closer to the centre, the stronger.
-- Warnings on the icons: out of range, no mana, unusable, on cooldown.
-- Options window (`/fh` or the minimap button) to pick spells, order, ranks and look.
-- Works on the game's own party and raid frames. Priest, druid, shaman and paladin.
-- Beta: if something breaks, tell us in the comments.
