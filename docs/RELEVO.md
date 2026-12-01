@@ -608,3 +608,10 @@ entra en cada rueda serán editables en ajustes más adelante). Puntos:
 - Si falla: `/fh wheel debug`, `/reload`, `node tools/read-probe.mjs` (sección "Rueda"). Riesgo
   principal: que el cliente no acepte el nombre del marco en `SetBindingClick` (la tecla no hace
   nada) o que la capa con `AnyDown` se coma algún clic que antes pasaba.
+
+## Hecho (2026-12-01): compañero lejísimos
+- Iconos en rojo: con el compañero fuera de la distancia de visión, `C_Spell.IsSpellInRange` da `nil`;
+  ahora se mira `UnitIsVisible` (no visible = lejos) y, si se ve, `UnitInRange` (commit 9e9c19f).
+  Sin probar en el juego.
+- La cura que cae en uno mismo (autolanzamiento del juego con objetivo no visible): Javi decide
+  dejarlo así; de cerca pero fuera de alcance los iconos ya avisan.
