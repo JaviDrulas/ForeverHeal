@@ -83,7 +83,7 @@ local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
 -- Ruedas: letra que viaja en el botón virtual (fh<letra><dir><franja>).
 local WHEELS = { { key = "heal", letter = "h" }, { key = "cd", letter = "c" }, { key = "buff", letter = "b" } }
 
-local bands, outer           -- franjas (configurable, se lee al cargar) y radio de cancelar
+local bands, outer           -- franjas (las fija Refresh: ver WantedBands) y radio de cancelar
 local header, wheel, deco    -- cabecera segura, rueda segura (invisible) y dibujo (normal)
 local waiter                 -- marco normal que enseña el dibujo tras la mini espera
 local pages = {}             -- [letra] = página de dibujo
@@ -141,6 +141,8 @@ local CLICK = [[
         local side = fw < fh and fw or fh
         local sc = side / REFSIDE
         if sc < MINSCALE then sc = MINSCALE elseif sc > 1 then sc = 1 end
+        -- Tamaño elegido en la ventana (1 = normal).
+        sc = sc * (owner:GetAttribute("fh-uscale") or 1)
         wheel:SetScale(sc)
         owner:CallMethod("Log", "scale", sc)
         wheel:SetPoint("CENTER", owner, "BOTTOMLEFT", (l + fw / 2) / sc, (b + fh / 2) / sc)
@@ -154,8 +156,9 @@ local CLICK = [[
         wheel:RegisterAutoHide(AUTOHIDE)
         self:ClearAllPoints()
         self:SetPoint("CENTER", wheel, "CENTER", 0, 0)
-        self:SetWidth(BIG)
-        self:SetHeight(BIG)
+        local big = owner:GetAttribute("fh-bigsize") or 400
+        self:SetWidth(big)
+        self:SetHeight(big)
         self:SetFrameLevel(TOPLEVEL)
         return false
     end
@@ -178,7 +181,7 @@ local CLICK = [[
         owner:CallMethod("Log", "quick", w)
         return
     end
-    if r2 > OUT2 then
+    if r2 > (owner:GetAttribute("fh-out2") or 0) then
         owner:CallMethod("Log", "cancel", w)
         return false
     end
@@ -200,8 +203,15 @@ local CLICK = [[
         if not s then s = n end
     end
     if not s then return false end
-    local k
-    BANDCODE
+    -- Franja según la distancia (comparando cuadrados: no hay raíz). fh-e<i> = Edge(i)^2.
+    local nb = owner:GetAttribute("fh-nb") or 1
+    local k = nb
+    for i = 1, nb - 1 do
+        if r2 < (owner:GetAttribute("fh-e" .. i) or 0) then
+            k = i
+            break
+        end
+    end
     owner:CallMethod("Log", "pick", w, s, k)
     return "fh" .. w .. s .. k
 ]]
@@ -234,18 +244,6 @@ local HIDE = [[
         end
     end
 ]]
-
--- Franja según la distancia (comparando cuadrados: no hay raíz). Franja k si r < Edge(k).
-local function BandCode(n)
-    if n <= 1 then return "k = 1" end
-    local parts = {}
-    for k = 1, n - 1 do
-        local r = Edge(k)
-        parts[#parts + 1] = ("%s r2 < %d then k = %d"):format(k == 1 and "if" or "elseif", r * r, k)
-    end
-    parts[#parts + 1] = ("else k = %d end"):format(n)
-    return table.concat(parts, " ")
-end
 
 ---------------------------------------------------------------------------
 -- Geometría compartida con el dibujo (misma cuenta que el código restringido)
@@ -288,14 +286,18 @@ end
 ---------------------------------------------------------------------------
 -- El orden y lo que se ve salen de la disposición de la clase (ns.WheelLayout, que edita la ventana
 -- de opciones): tantas porciones como habilidades conocidas y no ocultas (máx. MAXDIR), la 1 arriba.
-local function SlotsFor(wheelKey)
-    local layout, byLead = ns.WheelLayout()
+-- Rangos por hechizo (Javi, 2026-12-01): el general de la ventana, o el propio del hechizo si tiene.
+local function DefaultBands()
+    return math.max(1, math.min(5, tonumber(ns.db.wheel.bands) or 3))
+end
+
+local function SlotsFor(wheelKey, layout, byLead)
     local slots = {}
     for _, lead in ipairs(layout[wheelKey] or {}) do
         if #slots >= MAXDIR then break end
         if not layout.hidden[lead] then
-            local def = ns.ActiveDef(byLead[lead])
-            local ranks = ns.TopKnownRanks(def, bands)
+            local def = ns.ActiveDef(byLead[lead], layout.pick[lead])
+            local ranks = ns.TopKnownRanks(def, math.min(bands, layout.ranks[lead] or DefaultBands()))
             if #ranks > 0 then
                 -- Un solo rango (o uno conocido): solo dirección, toda la porción es ese hechizo.
                 slots[#slots + 1] = { def = def, ranks = ranks, single = #def.ids == 1 or #ranks == 1 }
@@ -388,8 +390,10 @@ local function Paint(piece, page, lit)
         piece:SetVertexColor(r, g, b, PIECE_LIT)
     else
         local d = PIECE_DARK ^ (k - 1)
-        local a = PIECE_IDLE * PIECE_FADE ^ (k - 1)
-        if lit == "col" then a = math.min(1, a * COLUMN_LIFT) end
+        -- tint = intensidad elegida en la ventana (1 = normal).
+        local a = PIECE_IDLE * PIECE_FADE ^ (k - 1) * (tonumber(ns.db.wheel.tint) or 1)
+        if lit == "col" then a = a * COLUMN_LIFT end
+        a = math.min(1, a)
         piece:SetVertexColor(c[1] * d, c[2] * d, c[3] * d, a)
     end
 end
@@ -527,10 +531,15 @@ end
 local function UpdateStates()
     local page = deco and deco.page
     if not page or not page.slots then return end
+    -- Avisos apagados en la ventana: iconos limpios (por si se apagaron con la rueda ya pintada).
+    local off = ns.db.wheel.states == false
     for _, slot in ipairs(page.slots) do
         for k, icon in ipairs(slot.icons or {}) do
             local r = slot.ranks[k]
-            if r then
+            if off then
+                TintIcon(icon, nil)
+                if icon.cd then ClearCooldown(icon.cd) end
+            elseif r then
                 local ok, err = pcall(UpdateIconState, icon, r.id, deco.unit)
                 if not ok then NoteSecret("error: " .. tostring(err)) end
             end
@@ -793,8 +802,7 @@ end
 ---------------------------------------------------------------------------
 function ns.BuildWheel()
     if header then return end
-    local cfg = ns.db.wheel
-    bands = math.max(1, math.min(5, tonumber(cfg.bands) or 3))
+    bands = DefaultBands()
     outer = Edge(bands) + MARGIN
     local size = outer * 2
     ns.db.wheelLog = ns.db.wheelLog or {}
@@ -874,14 +882,11 @@ function ns.BuildWheel()
     end)
 
     local code = CLICK
-        :gsub("BANDCODE", BandCode(bands))
         :gsub("REFSIDE", tostring(REFSIDE))
         :gsub("MINSCALE", tostring(MINSCALE))
         :gsub("DZ2", tostring(DEADZONE * DEADZONE))
-        :gsub("OUT2", tostring(outer * outer))
         :gsub("AUTOHIDE", tostring(AUTOHIDE))
         :gsub("TOPLEVEL", "500")
-        :gsub("BIG", tostring(size * 2))
     header.clickCode = code
     for n = 2, MAXDIR do
         for i = 1, n do
@@ -903,18 +908,54 @@ local function ApplyVirtual(o)
     for attr, value in pairs(virtual) do o:SetAttribute(attr, value or nil) end
 end
 
+-- Cuántas franjas tiene la rueda: el general o, si algún hechizo visible pide más, ese.
+local function WantedBands(layout)
+    local n = DefaultBands()
+    for _, w in ipairs(WHEELS) do
+        for _, lead in ipairs(layout[w.key] or {}) do
+            local own = layout.ranks[lead]
+            if own and own > n and not layout.hidden[lead] then n = own end
+        end
+    end
+    return n
+end
+
+-- Tamaño de la rueda y franjas (Javi, 2026-12-01: sin /reload). La rueda segura solo se puede
+-- cambiar fuera de combate; lo que decide el código seguro va en atributos de la cabecera.
+local function ApplyGeometry(n)
+    bands = n
+    outer = Edge(bands) + MARGIN
+    local size = outer * 2
+    wheel:SetSize(size, size)
+    header:SetAttribute("fh-nb", bands)
+    for i = 1, 5 do header:SetAttribute("fh-e" .. i, Edge(i) * Edge(i)) end
+    header:SetAttribute("fh-out2", outer * outer)
+    local uscale = math.max(0.6, math.min(1.5, tonumber(ns.db.wheel.scale) or 1))
+    header:SetAttribute("fh-uscale", uscale)
+    -- La capa crecida tiene que tapar la rueda entera, también agrandada.
+    header:SetAttribute("fh-bigsize", math.ceil(size * 2 * uscale))
+    deco.test:ClearAllPoints()
+    deco.test:SetPoint("BOTTOM", deco, "CENTER", 0, Edge(bands) + LABEL_GAP)
+    deco.label:ClearAllPoints()
+    deco.label:SetPoint("TOP", deco, "CENTER", 0, -(Edge(bands) + LABEL_GAP))
+    deco.labelUp = false
+end
+
 -- Botones virtuales y dibujo según los hechizos que conoces. Fuera de combate.
 local function Refresh()
     castMap = {}
+    local layout, byLead = ns.WheelLayout()
+    ApplyGeometry(WantedBands(layout))
     for _, def in ipairs(WHEELS) do
-        local slots = SlotsFor(def.key)
+        local slots = SlotsFor(def.key, layout, byLead)
         local any = false
         for s = 1, MAXDIR do
             local slot = slots[s]
             if slot then any = true end
-            for k = 1, bands do
+            -- Hasta 5 siempre: si bajan las franjas, las que sobran se borran.
+            for k = 1, 5 do
                 local id
-                if slot then
+                if slot and k <= bands then
                     local r = slot.ranks[slot.single and 1 or math.min(k, #slot.ranks)]
                     id = r.id
                     castMap["fh" .. def.letter .. s .. k] = r
@@ -1013,10 +1054,8 @@ function ns.SetWheelEnabled(on)
     if not done then ns.Print(L.QUEUED) end
 end
 
--- Para la ventana de opciones: cuántas porciones caben y cuántas franjas hay ahora (cambiar las
--- franjas pide /reload: el tamaño de la rueda y el código seguro se montan al cargar).
+-- Para la ventana de opciones: cuántas porciones caben.
 ns.WHEEL_MAXDIR = MAXDIR
-function ns.WheelBands() return bands end
 
 -- /fh wheel [on|off]
 function ns.WheelCommand(arg)

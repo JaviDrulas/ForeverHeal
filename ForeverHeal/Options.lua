@@ -6,7 +6,9 @@
 local _, ns = ...
 local L = ns.L
 
-local WIDTH = 470
+-- Ventana completa (2026-12-01): rangos sin /reload (general y por hechizo), fijar el hechizo de un
+-- hueco compartido, tamaño e intensidad de la rueda, avisos sí/no y mover el marco solo.
+local WIDTH = 620
 local ROW_H = 26
 local TOP = 64              -- px desde arriba hasta el contenido (título + pestañas)
 local WHEEL_NAMES = { heal = "OPT_TAB_HEAL", cd = "OPT_TAB_CD", buff = "OPT_TAB_BUFF" }
@@ -14,7 +16,6 @@ local WHEEL_NAMES = { heal = "OPT_TAB_HEAL", cd = "OPT_TAB_CD", buff = "OPT_TAB_
 local win, tabs, general, list, keysPanel
 local current = "general"
 local layout, byLead        -- copia de trabajo de la disposición de la clase
-local pendingBands          -- rangos elegidos en la ventana (se aplican al recargar)
 
 local function Text(parent, template, size)
     local fs = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlight")
@@ -48,6 +49,34 @@ local function Arrow(parent, up)
     if not ok or not b then b = Button(parent, up and "^" or "v", 22) end
     b:SetSize(20, 18)
     return b
+end
+
+-- Texto de ayuda al pasar el ratón (por función: algunos cambian según el estado).
+local function Tip(widget, text)
+    widget:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(type(text) == "function" and text() or text, 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+-- Siguiente valor de una lista que da la vuelta (nil cuenta como un valor más: "auto").
+local function CycleValue(values, cur, delta)
+    local at = 0
+    for i, v in ipairs(values) do
+        if v == cur then at = i end
+    end
+    local n = #values + 1
+    at = (at + delta) % n
+    return values[at]       -- values[0] = nil = auto
+end
+
+local function KnowsAny(def)
+    for _, id in ipairs(def.ids) do
+        if ns.IsKnown(id) then return true end
+    end
+    return false
 end
 
 local function Changed()
@@ -103,7 +132,7 @@ local function NewRow(i)
     r.icon:SetSize(20, 20)
     r.icon:SetPoint("LEFT", r.show, "RIGHT", 4, 0)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    r.name = Text(r, "GameFontHighlight", 170)
+    r.name = Text(r, "GameFontHighlight", 150)
     r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
     r.name:SetWordWrap(false)
     r.pos = Text(r, "GameFontNormalSmall", 54)
@@ -112,8 +141,18 @@ local function NewRow(i)
     r.up:SetPoint("LEFT", r.pos, "RIGHT", 2, 0)
     r.down = Arrow(r, false)
     r.down:SetPoint("LEFT", r.up, "RIGHT", 2, 0)
+    -- Rangos de este hechizo (clic = más, clic derecho = menos; tras el 5 vuelve a "auto").
+    r.ranks = Button(r, "", 88)
+    r.ranks:SetPoint("LEFT", r.down, "RIGHT", 6, 0)
+    r.ranks:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    Tip(r.ranks, L.OPT_RANKS_TIP)
+    -- Hueco compartido (Curación inferior / Curar...): automático o fijar uno.
+    r.pick = Button(r, "", 58)
+    r.pick:SetPoint("LEFT", r.ranks, "RIGHT", 2, 0)
+    r.pick:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     r.to1 = Button(r, "", 64)
-    r.to1:SetPoint("LEFT", r.down, "RIGHT", 6, 0)
+    r.to1:SetPoint("LEFT", r.pick, "RIGHT", 6, 0)
+    Tip(r.pick, function() return r.pickTip or "" end)
     r.to2 = Button(r, "", 64)
     r.to2:SetPoint("LEFT", r.to1, "RIGHT", 2, 0)
     -- Ratón sobre el icono o el nombre: descripción del hechizo (la del juego, ya traducida).
@@ -141,7 +180,15 @@ local function DrawWheel(wheelKey)
     local slot = 0
     for i, lead in ipairs(leads) do
         local r = rows[i] or NewRow(i)
-        local def, known = ns.ActiveDef(byLead[lead])
+        local group = byLead[lead]
+        local pick = layout.pick[lead]
+        local def, known = ns.ActiveDef(group, pick)
+        local onWheel = known     -- lo que hace la rueda (con el fijado sin aprender, va el automático)
+        -- Con un hechizo fijado se enseña ese, aunque aún no lo conozcas (la rueda, mientras tanto,
+        -- sigue con el automático).
+        for _, d in ipairs(group.defs) do
+            if d.key == pick then def, known = d, KnowsAny(d) end
+        end
         local hidden = layout.hidden[lead]
         local id = def.ids[#def.ids]
         r.spellID = id
@@ -153,7 +200,7 @@ local function DrawWheel(wheelKey)
         -- Posición en la rueda: solo cuentan los que conoces y no están ocultos (como en la rueda).
         if hidden then
             r.pos:SetText(L.OPT_HIDDEN)
-        elseif not known then
+        elseif not onWheel then
             r.pos:SetText(L.OPT_UNKNOWN)
         else
             slot = slot + 1
@@ -165,6 +212,35 @@ local function DrawWheel(wheelKey)
             Changed()
             Redraw()
         end)
+        -- Rangos: solo si el hueco tiene algún hechizo con más de un rango.
+        local multi = false
+        for _, d in ipairs(group.defs) do
+            if #d.ids > 1 then multi = true end
+        end
+        local own = layout.ranks[lead]
+        r.ranks:SetShown(multi)
+        r.ranks:SetText(own and L.OPT_RANKS_N:format(own) or L.OPT_RANKS_AUTO)
+        r.ranks:SetScript("OnClick", function(_, button)
+            layout.ranks[lead] = CycleValue({ 1, 2, 3, 4, 5 }, own, button == "RightButton" and -1 or 1)
+            Changed()
+            Redraw()
+        end)
+        -- Hechizo del hueco: solo si hay más de uno.
+        r.pick:SetShown(#group.defs > 1)
+        if #group.defs > 1 then
+            local keys, names = {}, {}
+            for _, d in ipairs(group.defs) do
+                keys[#keys + 1] = d.key
+                names[#names + 1] = ns.SpellName(d.ids[#d.ids]) or d.key
+            end
+            r.pick:SetText(pick and L.OPT_PICK_FIXED or L.OPT_PICK_AUTO)
+            r.pickTip = L.OPT_PICK_TIP:format(table.concat(names, " / "))
+            r.pick:SetScript("OnClick", function(_, button)
+                layout.pick[lead] = CycleValue(keys, pick, button == "RightButton" and -1 or 1)
+                Changed()
+                Redraw()
+            end)
+        end
         r.up:SetEnabled(i > 1)
         r.down:SetEnabled(i < #leads)
         r.up:SetScript("OnClick", function() Move(lead, wheelKey, -1) end)
@@ -184,45 +260,102 @@ end
 ---------------------------------------------------------------------------
 -- Pestaña General
 ---------------------------------------------------------------------------
+-- Un valor con botones - y + a la derecha (rangos, tamaño, intensidad).
+local function Stepper(parent, anchor, gap, onDelta)
+    local s = Text(parent)
+    s:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
+    s.minus = Button(parent, "-", 26)
+    s.minus:SetPoint("LEFT", s, "RIGHT", 10, 0)
+    s.plus = Button(parent, "+", 26)
+    s.plus:SetPoint("LEFT", s.minus, "RIGHT", 2, 0)
+    s.minus:SetScript("OnClick", function() onDelta(-1) end)
+    s.plus:SetScript("OnClick", function() onDelta(1) end)
+    return s
+end
+
+local function Help(parent, anchor, text, gap)
+    local h = Text(parent, "GameFontNormalSmall", WIDTH - 40)
+    h:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap or -4)
+    h:SetText(text)
+    return h
+end
+
+-- Aplica un cambio de la rueda (en combate, al salir) y repinta la ventana.
+local function WheelChanged()
+    ns.RefreshWheel()
+    if InCombatLockdown() then ns.Print(L.QUEUED) end
+    Redraw()
+end
+
+local SCALE_MIN, SCALE_MAX = 0.6, 1.5
+local TINT_MIN, TINT_MAX = 0.5, 2.0
+
+local function Pct(v)
+    return math.floor(v * 100 + 0.5)
+end
+
 local function BuildGeneral()
     general = CreateFrame("Frame", nil, win)
     general:SetPoint("TOPLEFT", 16, -TOP)
     general:SetPoint("BOTTOMRIGHT", -16, 16)
+    local cfg = ns.db.wheel
 
     general.enabled = Check(general, L.OPT_ENABLED)
     general.enabled:SetPoint("TOPLEFT", 0, 0)
     general.enabled:SetScript("OnClick", function(self) ns.SetWheelEnabled(self:GetChecked()) end)
-
-    general.controls = Text(general, "GameFontNormalSmall", WIDTH - 40)
+    general.controls = Help(general, general.enabled, L.OPT_CONTROLS)
     general.controls:SetPoint("TOPLEFT", general.enabled, "BOTTOMLEFT", 4, -4)
-    general.controls:SetText(L.OPT_CONTROLS)
 
-    general.bandsLabel = Text(general)
-    general.bandsLabel:SetPoint("TOPLEFT", general.controls, "BOTTOMLEFT", 0, -18)
-    general.minus = Button(general, "-", 26)
-    general.minus:SetPoint("LEFT", general.bandsLabel, "RIGHT", 10, 0)
-    general.plus = Button(general, "+", 26)
-    general.plus:SetPoint("LEFT", general.minus, "RIGHT", 2, 0)
-    local function Bands(delta)
-        pendingBands = math.max(1, math.min(5, pendingBands + delta))
-        ns.db.wheel.bands = pendingBands
+    -- Rangos por defecto: se aplican al momento (la rueda se rehace; en combate, al salir).
+    general.bands = Stepper(general, general.controls, -16, function(delta)
+        cfg.bands = math.max(1, math.min(5, (tonumber(cfg.bands) or 3) + delta))
+        WheelChanged()
+    end)
+    general.bandsHelp = Help(general, general.bands, L.OPT_BANDS_HELP)
+
+    -- Aspecto de la rueda.
+    general.scale = Stepper(general, general.bandsHelp, -16, function(delta)
+        local v = (tonumber(cfg.scale) or 1) + delta * 0.1
+        cfg.scale = math.max(SCALE_MIN, math.min(SCALE_MAX, math.floor(v * 10 + 0.5) / 10))
+        WheelChanged()
+    end)
+    general.tint = Stepper(general, general.scale, -10, function(delta)
+        local v = (tonumber(cfg.tint) or 1) + delta * 0.25
+        cfg.tint = math.max(TINT_MIN, math.min(TINT_MAX, v))
+        WheelChanged()
+    end)
+    general.lookHelp = Help(general, general.tint, L.OPT_LOOK_HELP)
+
+    general.states = Check(general, L.OPT_STATES)
+    general.states:SetPoint("TOPLEFT", general.lookHelp, "BOTTOMLEFT", -4, -10)
+    general.states:SetScript("OnClick", function(self)
+        cfg.states = self:GetChecked() and true or false
+    end)
+    general.statesHelp = Help(general, general.states, L.OPT_STATES_HELP)
+    general.statesHelp:SetPoint("TOPLEFT", general.states, "BOTTOMLEFT", 4, -4)
+
+    -- Marco solo.
+    general.solo = Check(general, L.OPT_SOLO)
+    general.solo:SetPoint("TOPLEFT", general.statesHelp, "BOTTOMLEFT", -4, -14)
+    general.solo:SetScript("OnClick", function(self)
+        ns.SetSoloEnabled(self:GetChecked())
         Redraw()
-    end
-    general.minus:SetScript("OnClick", function() Bands(-1) end)
-    general.plus:SetScript("OnClick", function() Bands(1) end)
-    general.bandsHelp = Text(general, "GameFontNormalSmall", WIDTH - 40)
-    general.bandsHelp:SetPoint("TOPLEFT", general.bandsLabel, "BOTTOMLEFT", 0, -6)
-    general.bandsHelp:SetText(L.OPT_BANDS_HELP)
-    general.reload = Button(general, L.OPT_RELOAD, 150)
-    general.reload:SetPoint("TOPLEFT", general.bandsHelp, "BOTTOMLEFT", 0, -8)
-    general.reload:SetScript("OnClick", function() ReloadUI() end)
-    general.reloadNote = Text(general, "GameFontNormalSmall", WIDTH - 210)
-    general.reloadNote:SetPoint("LEFT", general.reload, "RIGHT", 8, 0)
-    general.reloadNote:SetText(L.OPT_RELOAD_NOTE)
-    general.reloadNote:SetTextColor(1, 0.82, 0)
+    end)
+    general.soloHelp = Help(general, general.solo, L.OPT_SOLO_HELP)
+    general.soloHelp:SetPoint("TOPLEFT", general.solo, "BOTTOMLEFT", 4, -4)
+    general.soloMove = Button(general, "", 150)
+    general.soloMove:SetPoint("TOPLEFT", general.soloHelp, "BOTTOMLEFT", 0, -6)
+    general.soloMove:SetScript("OnClick", function()
+        ns.ToggleSoloMove()
+        Redraw()
+    end)
+    general.soloReset = Button(general, L.OPT_SOLO_RESET, 150)
+    general.soloReset:SetPoint("LEFT", general.soloMove, "RIGHT", 6, 0)
+    general.soloReset:SetScript("OnClick", function() ns.ResetSoloPosition() end)
 
-    general.reset = Button(general, L.OPT_RESET, 220)
-    general.reset:SetPoint("TOPLEFT", general.reload, "BOTTOMLEFT", 0, -26)
+    -- Restablecer: hechizos, orden, rangos propios y hechizos fijados de la clase.
+    general.reset = Button(general, L.OPT_RESET, 240)
+    general.reset:SetPoint("TOPLEFT", general.soloMove, "BOTTOMLEFT", 0, -22)
     general.reset:SetScript("OnClick", function()
         ns.ResetLayout()
         Reload()
@@ -231,27 +364,30 @@ local function BuildGeneral()
         ns.Print(L.OPT_RESET_DONE)
         Redraw()
     end)
-    general.resetHelp = Text(general, "GameFontNormalSmall", WIDTH - 40)
-    general.resetHelp:SetPoint("TOPLEFT", general.reset, "BOTTOMLEFT", 0, -6)
-    general.resetHelp:SetText(L.OPT_RESET_HELP)
+    general.resetHelp = Help(general, general.reset, L.OPT_RESET_HELP, -6)
+end
 
-    general.solo = Check(general, L.OPT_SOLO)
-    general.solo:SetPoint("TOPLEFT", general.resetHelp, "BOTTOMLEFT", -4, -18)
-    general.solo:SetScript("OnClick", function(self) ns.SetSoloEnabled(self:GetChecked()) end)
-    general.soloHelp = Text(general, "GameFontNormalSmall", WIDTH - 40)
-    general.soloHelp:SetPoint("TOPLEFT", general.solo, "BOTTOMLEFT", 4, -4)
-    general.soloHelp:SetText(L.OPT_SOLO_HELP)
+local function SetStepper(s, text, value, min, max)
+    s:SetText(text)
+    s.minus:SetEnabled(value > min + 0.001)
+    s.plus:SetEnabled(value < max - 0.001)
 end
 
 local function DrawGeneral()
-    general.enabled:SetChecked(ns.db.wheel.enabled and true or false)
-    general.solo:SetChecked(ns.db.solo and ns.db.solo.enabled and true or false)
-    general.bandsLabel:SetText(L.OPT_BANDS:format(pendingBands))
-    general.minus:SetEnabled(pendingBands > 1)
-    general.plus:SetEnabled(pendingBands < 5)
-    local needReload = ns.WheelBands() and pendingBands ~= ns.WheelBands()
-    general.reload:SetShown(needReload and true or false)
-    general.reloadNote:SetShown(needReload and true or false)
+    local cfg = ns.db.wheel
+    general.enabled:SetChecked(cfg.enabled and true or false)
+    local bands = math.max(1, math.min(5, tonumber(cfg.bands) or 3))
+    SetStepper(general.bands, L.OPT_BANDS:format(bands), bands, 1, 5)
+    local scale = tonumber(cfg.scale) or 1
+    SetStepper(general.scale, L.OPT_SCALE:format(Pct(scale)), scale, SCALE_MIN, SCALE_MAX)
+    local tint = tonumber(cfg.tint) or 1
+    SetStepper(general.tint, L.OPT_TINT:format(Pct(tint)), tint, TINT_MIN, TINT_MAX)
+    general.states:SetChecked(cfg.states ~= false)
+    local soloOn = ns.db.solo and ns.db.solo.enabled and true or false
+    general.solo:SetChecked(soloOn)
+    general.soloMove:SetText(ns.SoloMoving() and L.OPT_SOLO_LOCK or L.OPT_SOLO_MOVE)
+    general.soloMove:SetEnabled(soloOn)
+    general.soloReset:SetEnabled(soloOn)
 end
 
 ---------------------------------------------------------------------------
@@ -345,7 +481,7 @@ local function DrawKeys()
         if capturing ~= r then r.keyBtn:SetText(entry.key or L.OPT_KEY_NONE) end
         r.keyBtn:SetScript("OnClick", function() StartCapture(r, entry) end)
         local group = byLead[entry.lead]
-        local def, known = group and ns.ActiveDef(group)
+        local def, known = group and ns.ActiveDef(group, layout and layout.pick[entry.lead])
         local id = def and def.ids[#def.ids]
         r.icon:SetTexture(id and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id)
             or "Interface\\Icons\\INV_Misc_QuestionMark")
@@ -399,7 +535,7 @@ Redraw = function()
     general:SetShown(current == "general")
     keysPanel:SetShown(current == "keys")
     list:SetShown(current ~= "general" and current ~= "keys")
-    local height = 430   -- General (con la casilla del marco solo)
+    local height = 560   -- General
     if current == "general" then
         DrawGeneral()
     elseif current == "keys" then
@@ -478,7 +614,6 @@ end
 
 function ns.OpenOptions()
     if not win then BuildWindow() end
-    pendingBands = pendingBands or math.max(1, math.min(5, tonumber(ns.db.wheel.bands) or 3))
     if win:IsShown() then
         win:Hide()
     else

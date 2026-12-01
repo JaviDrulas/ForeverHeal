@@ -149,20 +149,35 @@ function ns.SetSoloEnabled(on, quiet)
     if not done and not quiet then ns.Print(L.QUEUED) end
 end
 
--- /fh solo [on|off|mover]
+-- Saca o guarda el asa para moverlo (comando y ventana de opciones). Fuera de combate.
+function ns.ToggleSoloMove()
+    if not handle then return end
+    if not ns.db.solo.enabled then ns.SetSoloEnabled(true) end
+    if InCombatLockdown() then ns.Print(L.QUEUED) return end
+    handle:SetShown(not handle:IsShown())
+    ns.Print(handle:IsShown() and L.SOLO_MOVE_ON or L.SOLO_MOVE_OFF)
+end
+
+function ns.SoloMoving()
+    return handle and handle:IsShown() or false
+end
+
+-- Vuelve a su sitio de serie.
+function ns.ResetSoloPosition()
+    ns.db.solo.pos = nil
+    if frame then ns.RunOutOfCombat("soloPlace", Place) end
+end
+
+-- /fh solo [on|off|mover|reset]
 function ns.SoloCommand(arg)
     arg = (arg or ""):lower()
     if arg == "on" or arg == "off" then
         ns.SetSoloEnabled(arg == "on")
     elseif arg == "mover" or arg == "move" then
-        if not ns.db.solo.enabled then ns.SetSoloEnabled(true) end
-        if InCombatLockdown() then ns.Print(L.QUEUED) return end
-        handle:SetShown(not handle:IsShown())
-        ns.Print(handle:IsShown() and L.SOLO_MOVE_ON or L.SOLO_MOVE_OFF)
+        ns.ToggleSoloMove()
         return
     elseif arg == "reset" then
-        ns.db.solo.pos = nil
-        ns.RunOutOfCombat("soloPlace", Place)
+        ns.ResetSoloPosition()
     end
     ns.Print(L.SOLO_STATUS, ns.db.solo.enabled and L.ON or L.OFF)
 end

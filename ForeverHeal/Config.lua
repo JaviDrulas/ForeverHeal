@@ -57,5 +57,7 @@ ns.Defaults = {
     probes = {},
     bindings = {}, -- [classToken] = { [clave] = spellID }; si falta la clase, se copian los defaults
     solo = { enabled = true },  -- marco propio con tu personaje cuando no vas en grupo (Solo.lua)
-    wheel = { enabled = true, bands = 3 }, -- bands = cuántos rangos salen por hechizo (1-5, /reload)
+    -- bands = rangos por hechizo de serie (1-5); scale = tamaño (0.6-1.5); tint = intensidad del color
+    -- (0.5-2); states = avisos en los iconos. Los que falten en partidas viejas se leen con su valor de serie.
+    wheel = { enabled = true, bands = 3 },
 }

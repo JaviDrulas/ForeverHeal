@@ -157,23 +157,36 @@ function ns.SpellGroups(class)
     return groups, byLead
 end
 
+local function KnowsAny(def)
+    for _, id in ipairs(def.ids) do
+        if ns.IsKnown(id) then return true end
+    end
+    return false
+end
+
 -- El hechizo del grupo que toca enseñar: el primero no sustituido del que conozcas algún rango
 -- (si no conoces ninguno, el primero no sustituido, para poner su nombre en la ventana).
-function ns.ActiveDef(group)
+-- `pick` = clave del hechizo fijado en la ventana (Javi, 2026-12-01: en un hueco compartido, elegir
+-- cuál va); si aún no conoces ninguno de sus rangos, se sigue con la elección automática.
+function ns.ActiveDef(group, pick)
+    if pick then
+        for _, def in ipairs(group.defs) do
+            if def.key == pick and KnowsAny(def) then return def, true end
+        end
+    end
     local fallback
     for _, def in ipairs(group.defs) do
         if not (def.replacedBy and ns.IsKnown(def.replacedBy)) then
             fallback = fallback or def
-            for _, id in ipairs(def.ids) do
-                if ns.IsKnown(id) then return def, true end
-            end
+            if KnowsAny(def) then return def, true end
         end
     end
     return fallback or group.defs[1], false
 end
 
 -- Disposición en uso: la guardada, completada con lo que falte (hechizos añadidos a Ranks después)
--- y sin lo que ya no exista. Devuelve { heal = {lead...}, cd = ..., buff = ..., hidden = {...} }.
+-- y sin lo que ya no exista. Devuelve { heal = {lead...}, cd = ..., buff = ..., hidden = {...},
+-- ranks = {[lead] = rangos propios (1-5)}, pick = {[lead] = clave del hechizo fijado} }.
 function ns.WheelLayout(class)
     class = class or ns.PlayerClass()
     local groups, byLead = ns.SpellGroups(class)
@@ -197,6 +210,16 @@ function ns.WheelLayout(class)
     for _, g in ipairs(rest) do out[g.wheel][#out[g.wheel] + 1] = g.lead end
     for lead in pairs(saved and saved.hidden or {}) do
         if byLead[lead] then out.hidden[lead] = true end
+    end
+    out.ranks, out.pick = {}, {}
+    for lead, n in pairs(saved and saved.ranks or {}) do
+        n = tonumber(n)
+        if byLead[lead] and n then out.ranks[lead] = math.max(1, math.min(5, math.floor(n))) end
+    end
+    for lead, key in pairs(saved and saved.pick or {}) do
+        for _, def in ipairs(byLead[lead] and byLead[lead].defs or {}) do
+            if def.key == key then out.pick[lead] = key end
+        end
     end
     return out, byLead
 end
@@ -232,6 +255,7 @@ function ns.KeySpell(k)
     local _, byLead = ns.SpellGroups(ns.PlayerClass())
     local group = byLead[k.lead]
     if not group then return nil end
-    local top = ns.TopKnownRanks(ns.ActiveDef(group), 1)[1]
+    local layout = ns.WheelLayout()
+    local top = ns.TopKnownRanks(ns.ActiveDef(group, layout.pick[k.lead]), 1)[1]
     return top and top.id
 end
