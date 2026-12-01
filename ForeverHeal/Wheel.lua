@@ -78,7 +78,8 @@ local TARGET_EDGE = 2   -- px de grosor del borde (marcos cuadrados)
 local TARGET_PAD = 3    -- px que sobresale del marco
 local MEDIA = "Interface\\AddOns\\ForeverHeal\\Media\\"
 local TINTS = { h = { 0.30, 0.85, 0.40 }, c = { 1.00, 0.60, 0.20 }, b = { 0.35, 0.65, 1.00 } }
-local PASS_BUTTONS = { "RightButton", "MiddleButton", "Button4", "Button5" }
+ns.WHEEL_TINTS = TINTS      -- la ventana de opciones pinta con estos mismos colores
+local PASS_BUTTONS ={ "RightButton", "MiddleButton", "Button4", "Button5" }
 
 -- Ruedas: letra que viaja en el botón virtual (fh<letra><dir><franja>).
 local WHEELS = { { key = "heal", letter = "h" }, { key = "cd", letter = "c" }, { key = "buff", letter = "b" } }
@@ -425,6 +426,7 @@ end
 local STATE_EVERY = 0.2     -- s entre repasos mientras la rueda está abierta (cuesta poco: ~20 iconos)
 local TINT_RANGE = { 1.00, 0.30, 0.30 }
 local TINT_MANA = { 0.30, 0.30, 0.80 }
+ns.STATE_TINTS = { range = TINT_RANGE, mana = TINT_MANA }   -- para la leyenda de la ventana
 local GCD_MAX = 1.6         -- s: reutilizaciones así de cortas son la global; no se pintan (ruido)
 local secretSeen = {}
 
