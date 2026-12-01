@@ -137,7 +137,7 @@ end
 local function Changed()
     ns.SaveLayout(layout)
     ns.RefreshWheel()
-    if InCombatLockdown() then ns.Print(L.QUEUED) end
+    if InCombatLockdown() then ns.Notice(L.QUEUED) end
 end
 
 local function Reload()
@@ -396,13 +396,13 @@ end
 -- Aplica un cambio de la rueda (en combate, al salir) y repinta la ventana.
 local function WheelChanged()
     ns.RefreshWheel()
-    if InCombatLockdown() then ns.Print(L.QUEUED) end
+    if InCombatLockdown() then ns.Notice(L.QUEUED) end
     Redraw()
 end
 
 local SCALE_MIN, SCALE_MAX = 0.6, 1.5
 local TINT_MIN, TINT_MAX = 0.5, 2.0
-local GENERAL_H = 474       -- alto del contenido de General (todo va a `y` fija: ver BuildGeneral)
+local GENERAL_H = 502       -- alto del contenido de General (todo va a `y` fija: ver BuildGeneral)
 
 local function Pct(v)
     return math.floor(v * 100 + 0.5)
@@ -462,18 +462,21 @@ local function BuildGeneral()
     last = Legend(general, last, nil, L.OPT_ST_MANA, mana[1], mana[2], mana[3])
     last = Legend(general, last, nil, L.OPT_ST_UNUSABLE, 0.45, 0.45, 0.45)
     Legend(general, last, nil, L.OPT_ST_CD, nil, nil, nil, "Interface\\Icons\\INV_Misc_PocketWatch_01")
+    general.minimap = Check(general, L.OPT_MINIMAP)
+    general.minimap:SetPoint("TOPLEFT", 0, -300)
+    general.minimap:SetScript("OnClick", function(self) ns.SetMinimapShown(self:GetChecked()) end)
 
     -- 3) Marco solo.
-    Section(general, -304, L.OPT_SEC_SOLO)
+    Section(general, -332, L.OPT_SEC_SOLO)
     general.solo = Check(general, L.OPT_SOLO)
-    general.solo:SetPoint("TOPLEFT", 0, -326)
+    general.solo:SetPoint("TOPLEFT", 0, -354)
     general.solo:SetScript("OnClick", function(self)
         ns.SetSoloEnabled(self:GetChecked())
         Redraw()
     end)
-    Help(general, 30, -352, L.OPT_SOLO_HELP)
+    Help(general, 30, -380, L.OPT_SOLO_HELP)
     general.soloMove = Button(general, "", 150)
-    general.soloMove:SetPoint("TOPLEFT", 30, -370)
+    general.soloMove:SetPoint("TOPLEFT", 30, -398)
     general.soloMove:SetScript("OnClick", function()
         ns.ToggleSoloMove()
         Redraw()
@@ -484,18 +487,17 @@ local function BuildGeneral()
     general.soloReset:SetScript("OnClick", function() ns.ResetSoloPosition() end)
 
     -- 4) Restablecer: hechizos, orden, rangos propios y hechizos fijados de la clase.
-    Section(general, -408, L.OPT_SEC_RESET)
+    Section(general, -436, L.OPT_SEC_RESET)
     general.reset = Button(general, L.OPT_RESET, 240)
-    general.reset:SetPoint("TOPLEFT", 6, -432)
+    general.reset:SetPoint("TOPLEFT", 6, -460)
     general.reset:SetScript("OnClick", function()
         ns.ResetLayout()
         Reload()
         ns.RefreshWheel()
-        if InCombatLockdown() then ns.Print(L.QUEUED) end
-        ns.Print(L.OPT_RESET_DONE)
+        if InCombatLockdown() then ns.Notice(L.QUEUED) end
         Redraw()
     end)
-    Help(general, 6, -460, L.OPT_RESET_HELP)
+    Help(general, 6, -488, L.OPT_RESET_HELP)
 end
 
 local function SetStepper(s, text, value, min, max)
@@ -514,6 +516,7 @@ local function DrawGeneral()
     local tint = tonumber(cfg.tint) or 1
     SetStepper(general.tint, Pct(tint) .. "%", tint, TINT_MIN, TINT_MAX)
     general.states:SetChecked(cfg.states ~= false)
+    general.minimap:SetChecked(not (ns.db.minimap and ns.db.minimap.hide))
     local soloOn = ns.db.solo and ns.db.solo.enabled and true or false
     general.solo:SetChecked(soloOn)
     general.soloMove:SetText(ns.SoloMoving() and L.OPT_SOLO_LOCK or L.OPT_SOLO_MOVE)
@@ -531,7 +534,7 @@ local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true
 
 local function KeysChanged()
     ns.RefreshWheel()
-    if InCombatLockdown() then ns.Print(L.QUEUED) end
+    if InCombatLockdown() then ns.Notice(L.QUEUED) end
     Redraw()
 end
 
@@ -553,7 +556,7 @@ end
 local function StartCapture(row, entry)
     StopCapture()
     -- En combate el juego no deja que un addon se quede con el teclado.
-    if InCombatLockdown() then ns.Print(L.OPT_KEYS_COMBAT) return end
+    if InCombatLockdown() then ns.Notice(L.OPT_KEYS_COMBAT) return end
     capturing = row
     row.keyBtn:SetText(L.OPT_KEY_PRESS)
     row.keyBtn:EnableKeyboard(true)

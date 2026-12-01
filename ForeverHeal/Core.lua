@@ -10,6 +10,13 @@ function ns.Print(fmt, ...)
     print(PREFIX .. (select("#", ...) > 0 and fmt:format(...) or fmt))
 end
 
+-- Aviso que no va al chat (Javi, 2026-12-01: el chat solo para lo que contesta a un /fh tecleado):
+-- sale en amarillo arriba de la pantalla, donde el juego pone "fuera de alcance", y se borra solo.
+function ns.Notice(fmt, ...)
+    local msg = select("#", ...) > 0 and fmt:format(...) or fmt
+    if UIErrorsFrame then UIErrorsFrame:AddMessage(msg, 1, 0.82, 0) end
+end
+
 ---------------------------------------------------------------------------
 -- Cola de combate: los marcos seguros no se pueden tocar en combate, así que
 -- cualquier reconfiguración pedida en combate se guarda y se aplica al salir.
@@ -90,8 +97,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.ScanFrames()
         ns.RefreshWheel()
         ns.BuildOptionsPanel()
+        ns.BuildMinimapButton()
         ns.ready = true
-        ns.Print(L.LOADED)
     elseif not ns.ready then
         return
     elseif event == "GROUP_ROSTER_UPDATE" then

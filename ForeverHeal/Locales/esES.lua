@@ -3,7 +3,6 @@ local _, ns = ...
 if GetLocale() ~= "esES" and GetLocale() ~= "esMX" then return end
 
 local L = ns.L
-L.LOADED = "ForeverHeal cargado: pulsa y arrastra sobre un marco de grupo para la rueda (Shift = CDs, Ctrl = bufos; clic sin arrastrar = seleccionar objetivo). /fh abre las opciones; /fh help, los comandos."
 L.HELP = {
     "/fh - ventana de opciones (ruedas, hechizos y su orden)",
     "/fh list - muestra tus asignaciones de clic",
@@ -93,6 +92,9 @@ L.OPT_SCALE_TIP = "Lo grande que se dibuja la rueda al abrirla."
 L.OPT_TINT = "Intensidad del color"
 L.OPT_TINT_TIP = "Más: las porciones se ven más.\nMenos: tapan menos los marcos de debajo."
 L.OPT_STATES = "Avisar en los iconos cuando un hechizo no se puede lanzar"
+L.OPT_MINIMAP = "Botón en el minimapa"
+L.MINIMAP_TIP_CLICK = "Clic: abrir o cerrar las opciones"
+L.MINIMAP_TIP_DRAG = "Arrastrar: moverlo alrededor del minimapa"
 L.OPT_STATES_TIP = "Solo es un aviso: el gesto lanza igual y el juego te dirá por qué no se puede."
 L.OPT_ST_RANGE = "lejos"
 L.OPT_ST_MANA = "sin maná"
@@ -106,7 +108,6 @@ L.OPT_SOLO_MOVE_TIP = "Sale una barra amarilla encima del marco: arrástrala.\nP
 L.OPT_SOLO_RESET = "Devolverlo a su sitio"
 L.OPT_RESET = "Restablecer las ruedas de mi clase"
 L.OPT_RESET_HELP = "Deja las tres ruedas como recién instaladas: hechizos, orden, rangos y huecos. Las teclas no se tocan."
-L.OPT_RESET_DONE = "Ruedas restablecidas a las de tu clase."
 -- Pestañas de rueda
 L.OPT_WHEEL_HELP = "Se abre con: %s. El n.º 1 va arriba y los demás siguen las agujas del reloj. Caben %d."
 L.OPT_WHEEL_TIP = "Los cambios se guardan para toda tu clase.\nEn combate se aplican al salir."

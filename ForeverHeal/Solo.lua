@@ -146,16 +146,17 @@ function ns.SetSoloEnabled(on, quiet)
             if handle then handle:Hide() end
         end
     end)
-    if not done and not quiet then ns.Print(L.QUEUED) end
+    if not done and not quiet then ns.Notice(L.QUEUED) end
 end
 
 -- Saca o guarda el asa para moverlo (comando y ventana de opciones). Fuera de combate.
-function ns.ToggleSoloMove()
+-- Solo contesta en el chat al comando; desde la ventana ya lo dice el texto del botón.
+function ns.ToggleSoloMove(fromCommand)
     if not handle then return end
     if not ns.db.solo.enabled then ns.SetSoloEnabled(true) end
-    if InCombatLockdown() then ns.Print(L.QUEUED) return end
+    if InCombatLockdown() then ns.Notice(L.QUEUED) return end
     handle:SetShown(not handle:IsShown())
-    ns.Print(handle:IsShown() and L.SOLO_MOVE_ON or L.SOLO_MOVE_OFF)
+    if fromCommand then ns.Print(handle:IsShown() and L.SOLO_MOVE_ON or L.SOLO_MOVE_OFF) end
 end
 
 function ns.SoloMoving()
@@ -174,7 +175,7 @@ function ns.SoloCommand(arg)
     if arg == "on" or arg == "off" then
         ns.SetSoloEnabled(arg == "on")
     elseif arg == "mover" or arg == "move" then
-        ns.ToggleSoloMove()
+        ns.ToggleSoloMove(true)
         return
     elseif arg == "reset" then
         ns.ResetSoloPosition()

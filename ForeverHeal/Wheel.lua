@@ -1053,7 +1053,7 @@ function ns.SetWheelEnabled(on)
     local done = ns.RunOutOfCombat("wheelToggle", function()
         for _, o in ipairs(overlayList) do o:SetShown(ns.db.wheel.enabled) end
     end)
-    if not done then ns.Print(L.QUEUED) end
+    if not done then ns.Notice(L.QUEUED) end
 end
 
 -- Para la ventana de opciones: cuántas porciones caben.

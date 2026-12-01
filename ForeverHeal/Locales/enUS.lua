@@ -2,7 +2,6 @@
 local _, ns = ...
 
 ns.L = {
-    LOADED = "ForeverHeal loaded: press and drag on a group frame for the wheel (Shift = cooldowns, Ctrl = buffs; a click without dragging selects the target). /fh opens the options; /fh help lists the commands.",
     HELP = {
         "/fh - options window (wheels, spells and their order)",
         "/fh list - show your click assignments",
@@ -91,6 +90,9 @@ ns.L = {
     OPT_TINT = "Colour strength",
     OPT_TINT_TIP = "Stronger: the slices stand out more.\nWeaker: they hide less of the frames below.",
     OPT_STATES = "Show on the icons when a spell can't be cast",
+    OPT_MINIMAP = "Minimap button",
+    MINIMAP_TIP_CLICK = "Click: open or close the options",
+    MINIMAP_TIP_DRAG = "Drag: move it around the minimap",
     OPT_STATES_TIP = "It is only a warning: the gesture still casts and the game will tell you why it failed.",
     OPT_ST_RANGE = "out of range",
     OPT_ST_MANA = "no mana",
@@ -104,7 +106,6 @@ ns.L = {
     OPT_SOLO_RESET = "Back to its default spot",
     OPT_RESET = "Reset my class wheels",
     OPT_RESET_HELP = "Puts the three wheels back as freshly installed: spells, order, ranks and slots. Keys are untouched.",
-    OPT_RESET_DONE = "Wheels restored to your class defaults.",
     -- Wheel tabs
     OPT_WHEEL_HELP = "Opens with: %s. #1 sits at the top and the rest go clockwise. Up to %d fit.",
     OPT_WHEEL_TIP = "Changes are saved for your whole class.\nIn combat they apply when it ends.",

@@ -5,6 +5,7 @@
 ## Version: 0.3.0
 ## Author: Javi
 ## SavedVariables: ForeverHealDB
+## IconTexture: Interface\AddOns\ForeverHeal\Media\logo
 
 Locales\enUS.lua
 Locales\esES.lua
@@ -20,3 +21,4 @@ Find.lua
 Test.lua
 Wheel.lua
 Options.lua
+Minimap.lua

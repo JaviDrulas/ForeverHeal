@@ -79,3 +79,5 @@ LOCALIZED_CLASS_NAMES_MALE
 IsUsableSpell
 GetSpellCooldown
 CreateColor
+Minimap
+UIErrorsFrame
