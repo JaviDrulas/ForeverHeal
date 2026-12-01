@@ -8,6 +8,7 @@ mientras se prueba en mazmorra y banda; cuando esté probado, 1.0 y el vídeo pr
 2. **Cuenta de CurseForge** (authors.curseforge.com) → *Create Project* (hecho 2026-12-01, nombre **ForeverHeal Wheel**: «ForeverHeal» ya lo tenía otro proyecto) → juego World of Warcraft,
    categoría *Healers* (y *Unit Frames*). Licencia MIT, distribución a terceros permitida, invitación de Discord sin caducidad, enlace al GitHub.
    Descripción: la de abajo. La revisión de CurseForge tarda 1-3 días.
+   **0.9.0-beta subida el 2026-12-01** (tipo Beta, publicación automática al aprobarse).
    - **Logo / avatar**: `docs/img/logo-400.png` (cuadrado, 400x400; se regenera con
      `python tools/make-logo.py --curseforge`, sin tocar el `logo.tga` de 64 px del juego).
    - **Imágenes de la ficha** (pestaña *Images*), en este orden: `wheels.png` (las tres ruedas;
