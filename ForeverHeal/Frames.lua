@@ -5,6 +5,7 @@ local _, ns = ...
 
 ns.frames = {}          -- [frame] = true: marcos registrados
 local onNewFrame        -- callback que pone ClickCast
+local HookGroupHeaders  -- definida abajo
 
 -- Nombres conocidos (retail). Lo que no exista en Forever simplemente no se encuentra;
 -- /fh frames dice cuáles aparecen de verdad.
@@ -50,10 +51,22 @@ local function IsInGroupHeader(frame)
     return false
 end
 
+-- Tu propio hueco cuando el addon lo pinta aparte de la cabecera (EllesmereUI: ERFPartySelfButton,
+-- unidad "player" colgando del mismo contenedor que la cabecera del grupo).
+local function IsSelfNextToHeader(frame)
+    if frame:GetAttribute("unit") ~= "player" then return false end
+    local parent = frame:GetParent()
+    if not (parent and parent.GetChildren) then return false end
+    for _, child in ipairs({ parent:GetChildren() }) do
+        if child ~= frame and child.GetAttribute and child:GetAttribute("showParty") ~= nil then return true end
+    end
+    return false
+end
+
 local function IsForeignGroupFrame(frame)
     if not IsUsable(frame) or not frame.GetAttribute then return false end
     if frame:GetAttribute("useparent-unit") then return false end  -- capas (también las nuestras)
-    return IsGroupUnit(frame:GetAttribute("unit")) or IsInGroupHeader(frame)
+    return IsGroupUnit(frame:GetAttribute("unit")) or IsInGroupHeader(frame) or IsSelfNextToHeader(frame)
 end
 
 -- ClickCastFrames: la lista estándar (de Clique) donde los addons de marcos apuntan los suyos
@@ -114,6 +127,14 @@ function ns.SetOnNewFrame(fn)
     onNewFrame = fn
 end
 
+-- Las cabeceras de grupo seguras (las de los otros addons) crean los huecos al cambiar el grupo:
+-- en cuanto se recolocan, buscamos (al salir de combate si hace falta).
+HookGroupHeaders = function()
+    if type(_G.SecureGroupHeader_Update) == "function" then
+        hooksecurefunc("SecureGroupHeader_Update", function() ns.ScanFramesSoon() end)
+    end
+end
+
 -- Marcos de banda que Blizzard crea más tarde. hooksecurefunc no "contamina" (taint) el
 -- código de Blizzard: solo nos avisa después de que se ejecute.
 function ns.HookFrameCreation()
@@ -123,7 +144,9 @@ function ns.HookFrameCreation()
         hooksecurefunc("CompactUnitFrame_SetUpFrame", function()
             ns.RunOutOfCombat("scan", ns.ScanFrames)
         end)
+        HookGroupHeaders()
         return true
     end
+    HookGroupHeaders()
     return false
 end
