@@ -2,7 +2,7 @@
 ## Title: ForeverHeal
 ## Notes: Healing wheel on the party/raid frames for WoW Forever: press and drag to cast the right rank.
 ## Notes-esES: Rueda de curas sobre los marcos de grupo/banda de WoW Forever: pulsa y arrastra para lanzar el rango justo.
-## Version: 0.9.2-beta
+## Version: 0.9.3-beta
 ## Author: JaviDrulas
 ## SavedVariables: ForeverHealDB
 ## IconTexture: Interface\AddOns\ForeverHeal\Media\logo

@@ -48,7 +48,7 @@ release: that spell is cast on them, at the rank you picked. No macros, no bars 
 - Your ranks at a glance: the closer to the centre, the stronger.
 - Warnings on the icons: out of range, no mana, unusable, on cooldown.
 - Options window (`/fh` or the minimap button) to pick spells, order, ranks and look.
-- Works on the game's own party and raid frames. Priest, druid, shaman and paladin.
+- Works on the game's own party and raid frames and on other addons' frames (EllesmereUI, ElvUI, Grid2...). Priest, druid, shaman and paladin.
 - Beta: if something breaks, tell us in the comments.
 
 **ES**
@@ -61,5 +61,5 @@ llenas de rangos.
 - Tus rangos a la vista: cuanto más cerca del centro, más fuerte.
 - Avisos en los iconos: fuera de alcance, sin maná, no usable, en reutilización.
 - Ventana de opciones (`/fh` o botón del minimapa) para elegir hechizos, orden, rangos y aspecto.
-- Funciona sobre los marcos de grupo y banda del juego. Sacerdote, druida, chamán y paladín.
+- Funciona sobre los marcos de grupo y banda del juego y sobre los de otros addons (EllesmereUI, ElvUI, Grid2...). Sacerdote, druida, chamán y paladín.
 - Beta: si algo falla, déjalo en los comentarios.

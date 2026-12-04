@@ -5,7 +5,7 @@ release: that spell is cast on them, at the rank you picked. No macros, no actio
 
 ![The three wheels: heals, cooldowns (Shift) and buffs (Ctrl)](docs/img/wheels.png)
 
-> Beta (0.9). Works on the game's own party and raid frames. Found a bug? Open an issue here on
+> Beta (0.9). Works on the game's own party and raid frames and on other addons' frames (EllesmereUI, ElvUI, Grid2...). Found a bug? Open an issue here on
 > GitHub or leave a comment on CurseForge.
 
 *[Español más abajo](#español)*
