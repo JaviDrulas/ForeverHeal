@@ -97,7 +97,6 @@ function ns.ScanFrames()
         if f then ns.RegisterFrame(f) end
     end
     ScanClickCastFrames()
-    ScanAllFrames()
     -- Party "clásico" (sin estilo banda): PartyFrame.MemberFrame1..4
     local party = _G.PartyFrame
     if type(party) == "table" then
@@ -119,8 +118,14 @@ function ns.ScanFramesSoon()
     scanQueued = true
     C_Timer.After(2, function()
         scanQueued = false
-        ns.RunOutOfCombat("scan", ns.ScanFrames)
+        ns.RunOutOfCombat("scanFull", ns.ScanFramesFull)
     end)
+end
+
+-- La búsqueda completa (recorre todos los marcos del juego): solo con espera agrupada.
+function ns.ScanFramesFull()
+    ns.ScanFrames()
+    ScanAllFrames()
 end
 
 function ns.SetOnNewFrame(fn)
@@ -131,7 +136,16 @@ end
 -- en cuanto se recolocan, buscamos (al salir de combate si hace falta).
 HookGroupHeaders = function()
     if type(_G.SecureGroupHeader_Update) == "function" then
-        hooksecurefunc("SecureGroupHeader_Update", function() ns.ScanFramesSoon() end)
+        -- OJO rendimiento: este aviso salta MUCHO (EllesmereUI recoloca sus cabeceras a menudo).
+        -- Aquí solo se miran los huecos de ESA cabecera; recorrer todos los marcos del juego
+        -- (ScanAllFrames) en cada aviso daba tirones de FPS (Javi, 2026-12-04).
+        hooksecurefunc("SecureGroupHeader_Update", function(hdr)
+            if InCombatLockdown() then ns.ScanFramesSoon() return end
+            if not (hdr and hdr.GetChildren) then return end
+            for _, child in ipairs({ hdr:GetChildren() }) do
+                if not ns.frames[child] and IsForeignGroupFrame(child) then ns.RegisterFrame(child) end
+            end
+        end)
     end
 end
 
