@@ -132,6 +132,12 @@ local CLICK = [[
         local mx, my = self:GetMousePosition()
         local l, b, fw, fh = self:GetRect()
         if not mx or not l then return false end
+        -- GetRect viene en las medidas del marco de Blizzard (la capa es hija suya), y si su escala
+        -- no es la de UIParent (marcos de banda/grupo escalados por el juego o por otro addon) la
+        -- rueda caía desplazada (comentario en CurseForge, 2026-12-04: "sale más abajo del ratón").
+        -- Se pasa todo a las medidas de la cabecera, que es donde se ancla la rueda.
+        local ratio = self:GetEffectiveScale() / owner:GetEffectiveScale()
+        l, b, fw, fh = l * ratio, b * ratio, fw * ratio, fh * ratio
         wheel:ClearAllPoints()
         -- Siempre desde el centro del marco (Javi, 2026-11-30), pulses donde pulses. Soltar dentro
         -- del círculo inscrito en el marco cuenta como clic quieto, aunque sea más
@@ -157,7 +163,8 @@ local CLICK = [[
         wheel:RegisterAutoHide(AUTOHIDE)
         self:ClearAllPoints()
         self:SetPoint("CENTER", wheel, "CENTER", 0, 0)
-        local big = owner:GetAttribute("fh-bigsize") or 400
+        -- fh-bigsize va en medidas de la cabecera; la capa mide en las de su marco.
+        local big = (owner:GetAttribute("fh-bigsize") or 400) / ratio
         self:SetWidth(big)
         self:SetHeight(big)
         self:SetFrameLevel(TOPLEVEL)
