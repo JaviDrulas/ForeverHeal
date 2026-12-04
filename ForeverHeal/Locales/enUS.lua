@@ -8,7 +8,7 @@ ns.L = {
         "/fh bind <key> <spell> - e.g. /fh bind shift-1 Renew  (1=left, 2=right, 3=middle; alt/ctrl/shift)",
         "/fh unbind <key> - remove an assignment (Blizzard's default click comes back)",
         "/fh reset - restore your class defaults",
-        "/fh frames - which Blizzard frames were found (diagnostics)",
+        "/fh frames - which group frames were found, Blizzard's or other addons' (diagnostics)",
         "/fh probe - save which game data is secret right now",
         "/fh wheel [on|off|debug] - turn the wheel on or off (off = plain M1 click-casting; debug = show its decisions in chat)",
         "/fh solo [on|off|mover|reset] - your own frame when not in a group, to try the wheel solo",
@@ -147,5 +147,5 @@ ns.L = {
     OPT_KEY_REMOVE = "Remove",
     OPT_KEY_ADD = "Add key (%d/%d)",
     OPT_KEYS_COMBAT = "Keys can't be set in combat: try again when it ends.",
-    FRAMES_SUMMARY = "%d Blizzard frames registered (late-frame hook: %s; game click bindings: %s). Visible:",
+    FRAMES_SUMMARY = "%d group frames registered (late-frame hook: %s; game click bindings: %s). Visible:",
 }

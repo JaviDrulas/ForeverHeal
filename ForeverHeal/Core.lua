@@ -79,6 +79,7 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("SPELLS_CHANGED")
 events:RegisterEvent("GROUP_ROSTER_UPDATE")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 events:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == addonName then
@@ -103,6 +104,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
         return
     elseif event == "GROUP_ROSTER_UPDATE" then
         ns.RunOutOfCombat("scan", ns.ScanFrames)
+        ns.ScanFramesSoon()  -- otra pasada para los marcos de otros addons, que llegan después
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        ns.ScanFramesSoon()
     elseif event == "SPELLS_CHANGED" then
         -- Al aprender un hechizo (subir de nivel) puede activarse una asignación o un rango nuevo.
         ns.ApplyAll()

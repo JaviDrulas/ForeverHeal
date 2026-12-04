@@ -1,5 +1,6 @@
--- Descubre los marcos de grupo/banda de Blizzard sobre los que se aplica el click-casting.
--- No dibuja nada: los marcos son de Blizzard (decisión de M1, ver PLAN §7b).
+-- Descubre los marcos de grupo/banda sobre los que se aplica el click-casting: los de Blizzard
+-- y los de otros addons de marcos (EllesmereUI, ElvUI, Grid2...). No dibuja nada propio en
+-- ellos: solo les pone encima la capa de la rueda (decisión de M1, ver PLAN §7b).
 local _, ns = ...
 
 ns.frames = {}          -- [frame] = true: marcos registrados
@@ -30,11 +31,60 @@ function ns.RegisterFrame(frame)
     if onNewFrame then onNewFrame(frame) end
 end
 
+-- ¿Es un marco de grupo/banda de OTRO addon (EllesmereUI, ElvUI, Grid2...)? Dos pistas:
+--  - su unidad es partyN o raidN;
+--  - es hijo de una cabecera de grupo segura (SecureGroupHeader), que es como esos addons
+--    pintan la lista del grupo. Así entra también el tuyo ("player") y los huecos aún vacíos.
+-- Así se descartan el marco del jugador, el del objetivo, el de foco... aunque estén apuntados.
+local function IsGroupUnit(unit)
+    return type(unit) == "string" and (unit:match("^party%d$") or unit:match("^raid%d+$")) and true or false
+end
+
+local function IsInGroupHeader(frame)
+    local parent = frame.GetParent and frame:GetParent()
+    if not (parent and parent.GetAttribute) then return false end
+    -- Atributos que solo lleva una cabecera de grupo (los pone el addon al configurarla).
+    for _, attr in ipairs({ "showRaid", "showParty", "showPlayer", "showSolo", "groupFilter", "nameList" }) do
+        if parent:GetAttribute(attr) ~= nil then return true end
+    end
+    return false
+end
+
+local function IsForeignGroupFrame(frame)
+    if not IsUsable(frame) or not frame.GetAttribute then return false end
+    if frame:GetAttribute("useparent-unit") then return false end  -- capas (también las nuestras)
+    return IsGroupUnit(frame:GetAttribute("unit")) or IsInGroupHeader(frame)
+end
+
+-- ClickCastFrames: la lista estándar (de Clique) donde los addons de marcos apuntan los suyos
+-- para que el click-casting se enganche. Solo se LEE: no le ponemos metatabla ni la
+-- sustituimos, porque la tabla puede ser del propio juego y tocarla podría contaminarla (taint).
+local function ScanClickCastFrames()
+    local list = _G.ClickCastFrames
+    if type(list) ~= "table" then return end
+    for frame, on in pairs(list) do
+        if on and type(frame) == "table" and IsForeignGroupFrame(frame) then ns.RegisterFrame(frame) end
+    end
+end
+
+-- Red de seguridad para addons que no usan ClickCastFrames: recorre todos los marcos del juego.
+-- Cuesta unos milisegundos, así que se hace solo al entrar y al cambiar el grupo, y como mucho
+-- una vez cada pocos segundos (ns.ScanFramesSoon).
+local function ScanAllFrames()
+    local f = EnumerateFrames()
+    while f do
+        if not ns.frames[f] and IsForeignGroupFrame(f) then ns.RegisterFrame(f) end
+        f = EnumerateFrames(f)
+    end
+end
+
 function ns.ScanFrames()
     for _, name in ipairs(NAMES) do
         local f = _G[name]
         if f then ns.RegisterFrame(f) end
     end
+    ScanClickCastFrames()
+    ScanAllFrames()
     -- Party "clásico" (sin estilo banda): PartyFrame.MemberFrame1..4
     local party = _G.PartyFrame
     if type(party) == "table" then
@@ -46,6 +96,18 @@ function ns.ScanFrames()
     -- Marco propio para cuando vas solo (Solo.lua).
     local solo = ns.SoloFrame and ns.SoloFrame()
     if solo then ns.RegisterFrame(solo) end
+end
+
+-- Los addons de marcos crean los suyos al entrar o al cambiar el grupo, a menudo DESPUÉS de
+-- que nos llegue el mismo evento: se escanea un poco más tarde y se agrupan las peticiones.
+local scanQueued = false
+function ns.ScanFramesSoon()
+    if scanQueued then return end
+    scanQueued = true
+    C_Timer.After(2, function()
+        scanQueued = false
+        ns.RunOutOfCombat("scan", ns.ScanFrames)
+    end)
 end
 
 function ns.SetOnNewFrame(fn)

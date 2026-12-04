@@ -9,7 +9,7 @@ L.HELP = {
     "/fh bind <tecla> <hechizo> - p. ej. /fh bind shift-1 Renovar  (1=izq., 2=der., 3=central; alt/ctrl/shift)",
     "/fh unbind <tecla> - quita una asignación (vuelve el clic normal de Blizzard)",
     "/fh reset - vuelve a las asignaciones por defecto de tu clase",
-    "/fh frames - qué marcos de Blizzard se han encontrado (diagnóstico)",
+    "/fh frames - qué marcos de grupo se han encontrado, de Blizzard o de otros addons (diagnóstico)",
     "/fh probe - guarda qué datos del juego son secretos ahora mismo",
     "/fh wheel [on|off|debug] - enciende o apaga la rueda (apagada = clic normal de M1; debug = qué decide, en el chat)",
     "/fh solo [on|off|mover|reset] - tu propio marco cuando vas sin grupo, para probar la rueda",
@@ -47,7 +47,7 @@ L.TEST_STATUS_ON = "El modo prueba está ENCENDIDO (%s)."
 L.TEST_USAGE = "/fh test all = tu clase con todos los rangos; /fh test sacerdote|druida|chaman|paladin = otra clase; /fh test off = salir. Nunca sobrevive a un /reload."
 L.TEST_NO_TABLE = "Tu clase aún no tiene tabla de rangos: usa /fh test sacerdote|druida|chaman|paladin."
 L.TEST_WOULD_CAST = "Prueba: habría lanzado %s (rango %d, ID %d)."
-L.FRAMES_SUMMARY = "%d marcos de Blizzard registrados (gancho para marcos nuevos: %s; click-casting del juego: %s). Visibles:"
+L.FRAMES_SUMMARY = "%d marcos de grupo registrados (gancho para marcos nuevos: %s; click-casting del juego: %s). Visibles:"
 L.WHEEL_STATUS = "Rueda: %s (%d marcos; %d rangos por hechizo; clic der. pasa al marco de Blizzard: %s)."
 L.WHEEL_QUICK = "Suelta aquí: seleccionar objetivo"
 L.WHEEL_CANCEL = "Suelta aquí: cancelar"
