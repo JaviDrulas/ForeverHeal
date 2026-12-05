@@ -256,3 +256,12 @@ Sustituye a los anillos de la primera versión de esta sección.
 Pasos: (1) sondas `/fh wheeltest` (hechas, v1-v5) → (2) tabla de rangos del
 sacerdote (hecho) → (3) rueda real (escrita: `Wheel.lua`, capa invisible sobre cada marco de
 Blizzard que crece al pulsar) → (4) prueba de Javi (15 min, `docs/PRUEBA-RUEDA.md`).
+
+## Ideas aparcadas
+
+- **Abrir la rueda con una tecla mantenida** (comentario de sergiosantanav, 2026-12-05): con el
+  ratón sobre el marco, mantener una tecla abre la rueda; soltarla lanza lo apuntado. Viable: las
+  teclas ya llegan a la capa con pulsar y soltar (ver `KEYS_ON` y `CLICK` en `Wheel.lua`); bastaría
+  con que una tecla configurable haga lo del clic izquierdo. Riesgo: al sacar el ratón de la capa
+  se sueltan las teclas y puede no llegar el soltar (la rueda se cierra sola a los 1,5 s). Unas
+  2-3 h más prueba en el juego. **Solo se retoma si el usuario contesta que le interesa mucho.**
